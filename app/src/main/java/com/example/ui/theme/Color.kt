@@ -5,11 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 
-// Standard static color primitives (Obsidian Cyber aesthetic)
-val ColorHighDensityCanvas = Color(0xFF0A0B10)
-val ColorHighDensityCard = Color(0xFF141722)
-val ColorHighDensityCardElevated = Color(0xFF1D2232)
-val ColorHighDensityBorder = Color(0xFF2B3248)
+// Tactical Telemetry Obsidian Palette
+val ColorHighDensityCanvas = Color(0xFF080A0F)
+val ColorHighDensityCard = Color(0xFF121621)
+val ColorHighDensityCardElevated = Color(0xFF1B2132)
+val ColorHighDensityBorder = Color(0xFF283148)
 
 val AccentLavender = Color(0xFFD0BCFF)
 val AccentPurple = Color(0xFF6366F1)
@@ -19,19 +19,19 @@ val AccentPurpleContainer = Color(0xFF312E81)
 
 val StatusGreen = Color(0xFF00E676)
 val WarningOrange = Color(0xFFFF9100)
-val CriticalRed = Color(0xFFFF1744)
+val CriticalRed = Color(0xFFFF3B5C)
 
 val NeonGreen = StatusGreen
 val NeonGreenDim = Color(0xFF00C853)
 val NeonGreenSubtle = Color(0x2600E676)
-val NeonCyan = Color(0xFF00F0FF)
+val NeonCyan = Color(0xFF00E5FF)
 val WarningAmber = WarningOrange
 
 // Gradient stops
 val GlowPurpleStart = AccentLavender
 val GlowPurpleEnd = AccentPurple
 val GlowGreenStart = StatusGreen
-val GlowGreenEnd = AccentLavender
+val GlowGreenEnd = NeonCyan
 
 // Adaptive Color Aliases resolving via MaterialTheme
 val HighDensityCanvas: Color
@@ -87,10 +87,34 @@ val TextSecondary: Color
 val TextTertiary: Color
     @Composable
     @ReadOnlyComposable
-    get() = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+    get() = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
 
 val TextNeon: Color
     @Composable
     @ReadOnlyComposable
     get() = MaterialTheme.colorScheme.primary
+
+val ChartGridLine: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+
+val AdaptiveAccent: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = MaterialTheme.colorScheme.primary
+
+val AdaptivePositive: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = MaterialTheme.colorScheme.secondary
+
+val AdaptiveCyan: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = if (MaterialTheme.colorScheme.surface == Color(0xFFFFFFFF)) {
+        Color(0xFF0284C7)
+    } else {
+        NeonCyan
+    }
 

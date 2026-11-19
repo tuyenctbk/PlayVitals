@@ -11,6 +11,7 @@ class GameRepository(private val dao: GameDao) {
     val allGames: Flow<List<GameItem>> = dao.getAllInstalledGames()
     val allSessions: Flow<List<GameSession>> = dao.getAllSessions()
     val bestReactionScore: Flow<Long?> = dao.getBestReactionScore()
+    val bestBlitzScore: Flow<Long?> = dao.getBestBlitzScore()
 
     fun getSessionsForGame(packageName: String): Flow<List<GameSession>> {
         return dao.getSessionsForGame(packageName)
@@ -55,7 +56,11 @@ class GameRepository(private val dao: GameDao) {
                 lastPlayedTimestamp = session.startTime + session.durationMillis,
                 minRamRecorded = if (existingGame.minRamRecorded == 0) session.minFreeRamPercent else minOf(existingGame.minRamRecorded, session.minFreeRamPercent),
                 peakTempRecorded = maxOf(existingGame.peakTempRecorded, session.peakBatteryTempC),
-                avgLatencyRecorded = if (existingGame.avgLatencyRecorded == 0) session.avgLatencyMs else (existingGame.avgLatencyRecorded + session.avgLatencyMs) / 2
+                avgLatencyRecorded = when {
+                    session.avgLatencyMs <= 0 -> existingGame.avgLatencyRecorded
+                    existingGame.avgLatencyRecorded <= 0 -> session.avgLatencyMs
+                    else -> (existingGame.avgLatencyRecorded + session.avgLatencyMs) / 2
+                }
             )
             dao.updateGame(updated)
         }
@@ -64,7 +69,24 @@ class GameRepository(private val dao: GameDao) {
 
     fun getTopScores(drillType: String): Flow<List<ReflexScore>> = dao.getTopScoresForDrill(drillType)
 
+    fun getRecentReflexScores(drillType: String, limit: Int = 30): Flow<List<ReflexScore>> =
+        dao.getRecentScoresForDrill(drillType, limit)
+
+    fun getAverageReflexScore(drillType: String): Flow<Double?> =
+        dao.getAverageScoreForDrill(drillType)
+
+    fun getReflexAttemptCount(drillType: String): Flow<Int> =
+        dao.getAttemptCountForDrill(drillType)
+
     suspend fun saveReflexScore(score: ReflexScore) {
         dao.insertReflexScore(score)
+    }
+
+    suspend fun deleteReflexScore(id: Long) {
+        dao.deleteReflexScoreById(id)
+    }
+
+    suspend fun clearReflexScores(drillType: String) {
+        dao.clearScoresForDrill(drillType)
     }
 }

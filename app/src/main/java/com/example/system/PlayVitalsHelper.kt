@@ -20,15 +20,16 @@ class PlayVitalsHelper(private val context: Context) {
     }
 
     fun getAllInstalledLaunchableApps(): List<GameItem> {
-        val allApps = mutableListOf<GameItem>()
+        // Query CATEGORY_GAME first so apps declaring the game intent category
+        // are never mistakenly marked non-game by an earlier CATEGORY_LAUNCHER pass.
         val categories = listOf(
+            CATEGORY_GAME,
             Intent.CATEGORY_LAUNCHER,
-            Intent.CATEGORY_LEANBACK_LAUNCHER,
-            CATEGORY_GAME
+            Intent.CATEGORY_LEANBACK_LAUNCHER
         )
 
         val myPackage = context.packageName
-        val seen = mutableSetOf<String>()
+        val discovered = LinkedHashMap<String, GameItem>()
 
         for (category in categories) {
             val intent = Intent(Intent.ACTION_MAIN, null).apply {
@@ -36,36 +37,45 @@ class PlayVitalsHelper(private val context: Context) {
             }
             val resolveInfos = try {
                 packageManager.queryIntentActivities(intent, 0)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 emptyList()
             }
 
             for (ri in resolveInfos) {
-                val pkg = ri.activityInfo.packageName
-                if (pkg == myPackage || seen.contains(pkg)) continue
-                seen.add(pkg)
+                val pkg = ri.activityInfo?.packageName ?: continue
+                if (pkg == myPackage) continue
 
-                val label = ri.loadLabel(packageManager).toString()
-                val isGame = try {
-                    val appInfo = packageManager.getApplicationInfo(pkg, 0)
-                    isApplicationGame(appInfo) || category == CATEGORY_GAME
-                } catch (e: Exception) {
-                    category == CATEGORY_GAME
+                val existing = discovered[pkg]
+                val isCategoryGame = category == CATEGORY_GAME
+                if (existing != null) {
+                    if (isCategoryGame && !existing.isAutoDetected) {
+                        discovered[pkg] = existing.copy(isAutoDetected = true, isInLauncher = true)
+                    }
+                    continue
                 }
 
-                allApps.add(
-                    GameItem(
-                        packageName = pkg,
-                        title = label,
-                        isAutoDetected = isGame,
-                        isInLauncher = isGame,
-                        iconPresetIndex = (pkg.hashCode() % 6).let { if (it < 0) it + 6 else it }
-                    )
+                val label = ri.loadLabel(packageManager)?.toString()?.takeIf { it.isNotBlank() } ?: pkg
+                val isGame = try {
+                    val appInfo = packageManager.getApplicationInfo(pkg, 0)
+                    isApplicationGame(appInfo) || isCategoryGame
+                } catch (_: Exception) {
+                    isCategoryGame
+                }
+
+                discovered[pkg] = GameItem(
+                    packageName = pkg,
+                    title = label,
+                    isAutoDetected = isGame,
+                    isInLauncher = isGame,
+                    iconPresetIndex = (pkg.hashCode() % 6).let { if (it < 0) it + 6 else it }
                 )
             }
         }
 
-        return allApps
+        return discovered.values.sortedWith(
+            compareByDescending<GameItem> { it.isAutoDetected }
+                .thenBy { it.displayName.lowercase() }
+        )
     }
 
     private fun isApplicationGame(app: ApplicationInfo): Boolean {
@@ -80,6 +90,7 @@ class PlayVitalsHelper(private val context: Context) {
     fun launchGame(packageName: String): Boolean {
         return try {
             val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+                ?: packageManager.getLeanbackLaunchIntentForPackage(packageName)
             if (launchIntent != null) {
                 launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(launchIntent)
@@ -87,7 +98,7 @@ class PlayVitalsHelper(private val context: Context) {
             } else {
                 false
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             false
         }
     }

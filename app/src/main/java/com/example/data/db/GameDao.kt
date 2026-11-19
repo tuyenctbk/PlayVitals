@@ -53,13 +53,31 @@ interface GameDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSession(session: GameSession): Long
 
-    // Reflex Scores
+    // Reflex Scores & Progress Tracking
     @Query("SELECT * FROM reflex_scores WHERE drillType = :drillType ORDER BY scoreValueMs ASC LIMIT 10")
     fun getTopScoresForDrill(drillType: String): Flow<List<ReflexScore>>
+
+    @Query("SELECT * FROM reflex_scores WHERE drillType = :drillType ORDER BY timestamp DESC LIMIT :limit")
+    fun getRecentScoresForDrill(drillType: String, limit: Int = 30): Flow<List<ReflexScore>>
+
+    @Query("SELECT AVG(scoreValueMs) FROM reflex_scores WHERE drillType = :drillType")
+    fun getAverageScoreForDrill(drillType: String): Flow<Double?>
+
+    @Query("SELECT COUNT(*) FROM reflex_scores WHERE drillType = :drillType")
+    fun getAttemptCountForDrill(drillType: String): Flow<Int>
 
     @Query("SELECT MIN(scoreValueMs) FROM reflex_scores WHERE drillType = 'REACTION_SPEED'")
     fun getBestReactionScore(): Flow<Long?>
 
+    @Query("SELECT MIN(scoreValueMs) FROM reflex_scores WHERE drillType = 'TARGET_BLITZ'")
+    fun getBestBlitzScore(): Flow<Long?>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertReflexScore(score: ReflexScore)
+
+    @Query("DELETE FROM reflex_scores WHERE id = :id")
+    suspend fun deleteReflexScoreById(id: Long)
+
+    @Query("DELETE FROM reflex_scores WHERE drillType = :drillType")
+    suspend fun clearScoresForDrill(drillType: String)
 }

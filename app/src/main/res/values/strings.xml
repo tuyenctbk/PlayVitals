@@ -40,8 +40,8 @@
 
     <!-- GFX Guide -->
     <string name="gfx_guide_title">GFX GUIDE &amp; HARDWARE TUNING</string>
-    <string name="gemini_advisor_title">GEMINI AI HARDWARE TUNING ADVISOR</string>
-    <string name="ai_analyze">AI ANALYZE</string>
+    <string name="gemini_advisor_title">AI PERFORMANCE COACH &amp; TUNING</string>
+    <string name="ai_analyze">ANALYZE NOW</string>
     <string name="run_check_again">RUN THE CHECK AGAIN</string>
 
     <!-- Game Mode -->
@@ -59,8 +59,8 @@
     <string name="onboarding_desc_1">Real-time FPS, Ping latency, RAM memory usage, and battery temperature overlay while playing games.</string>
     <string name="onboarding_title_2">Pro Game Booster &amp; Focus Mode</string>
     <string name="onboarding_desc_2">One-tap RAM cleanup, notification silencing, and background process optimization for maximum performance.</string>
-    <string name="onboarding_title_3">Gemini AI Hardware Advisor</string>
-    <string name="onboarding_desc_3">AI-powered analysis tailored to your exact GPU and CPU specs with intelligent graphic tuning recommendations.</string>
+    <string name="onboarding_title_3">Smart AI Coach &amp; BYOK Gemini</string>
+    <string name="onboarding_desc_3">Instant free on-device GPU/CPU tuning &amp; match coaching out of the box—plus optional Bring-Your-Own-Key Gemini Cloud analysis.</string>
     <string name="onboarding_title_4">Reflex Trainer &amp; Analytics</string>
     <string name="onboarding_desc_4">Sharpen your gaming reaction speed and analyze long-term performance trends across all your games.</string>
     <string name="onboarding_btn_next">NEXT</string>
@@ -74,7 +74,7 @@
     <string name="share_app_btn">SHARE APP</string>
     <string name="remind_later">REMIND ME LATER</string>
     <string name="never_ask_again">DON\'T ASK AGAIN</string>
-    <string name="share_app_message">Check out PlayVitals - The ultimate Android Game Booster with Live Telemetry, GFX Tuning &amp; Gemini AI Advisor!</string>
+    <string name="share_app_message">Check out PlayVitals - Real-time Gaming Telemetry, Floating HUD, Reflex Trainer &amp; Smart AI Coach!</string>
 
     <!-- Buttons & Labels -->
     <string name="btn_finish">FINISH</string>

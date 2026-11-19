@@ -1,138 +1,434 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.GpsFixed
-import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Timeline
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import com.example.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
+import com.example.data.model.ReflexScore
+import com.example.ui.components.ReflexProgressChart
 import com.example.ui.theme.*
-import com.example.viewmodel.ActiveScreen
 import com.example.viewmodel.PlayVitalsViewModel
 import com.example.viewmodel.ReactionState
 import com.example.viewmodel.ReflexDrillType
+import com.example.viewmodel.TargetPosition
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+private enum class ReflexScreenTab {
+    REACTION_SPEED,
+    TARGET_BLITZ,
+    PROGRESS
+}
 
 @Composable
 fun ReflexTrainerScreen(
     viewModel: PlayVitalsViewModel,
     modifier: Modifier = Modifier
 ) {
-    val drillType by viewModel.reflexDrillType.collectAsState()
-    val reactionState by viewModel.reactionState.collectAsState()
-    val reactionResultMs by viewModel.reactionTimeResultMs.collectAsState()
-    val bestReactionMs by viewModel.bestReactionScore.collectAsState()
+    val drillType by viewModel.reflexDrillType.collectAsStateWithLifecycle()
+    val reactionState by viewModel.reactionState.collectAsStateWithLifecycle()
+    val reactionResultMs by viewModel.reactionTimeResultMs.collectAsStateWithLifecycle()
+    val isNewPersonalBest by viewModel.isNewPersonalBest.collectAsStateWithLifecycle()
+    val bestReactionMs by viewModel.bestReactionScore.collectAsStateWithLifecycle()
+    val bestBlitzMs by viewModel.bestBlitzScore.collectAsStateWithLifecycle()
 
-    val blitzTargets by viewModel.blitzTargets.collectAsState()
-    val blitzRemaining by viewModel.blitzRemainingCount.collectAsState()
-    val blitzElapsedMs by viewModel.blitzTimeElapsedMs.collectAsState()
-    val isBlitzActive by viewModel.isBlitzActive.collectAsState()
-    val blitzFinalScore by viewModel.blitzFinalScore.collectAsState()
+    val avgReactionMs by viewModel.averageReactionScore.collectAsStateWithLifecycle()
+    val avgBlitzMs by viewModel.averageBlitzScore.collectAsStateWithLifecycle()
+    val reactionCount by viewModel.reactionAttemptCount.collectAsStateWithLifecycle()
+    val blitzCount by viewModel.blitzAttemptCount.collectAsStateWithLifecycle()
+    val reactionHistory by viewModel.reactionHistory.collectAsStateWithLifecycle()
+    val blitzHistory by viewModel.blitzHistory.collectAsStateWithLifecycle()
 
-    Column(
+    val blitzTargets by viewModel.blitzTargets.collectAsStateWithLifecycle()
+    val blitzRemaining by viewModel.blitzRemainingCount.collectAsStateWithLifecycle()
+    val blitzElapsedMs by viewModel.blitzTimeElapsedMs.collectAsStateWithLifecycle()
+    val isBlitzActive by viewModel.isBlitzActive.collectAsStateWithLifecycle()
+    val blitzFinalScore by viewModel.blitzFinalScore.collectAsStateWithLifecycle()
+
+    var activeTab by remember {
+        mutableStateOf(
+            if (drillType == ReflexDrillType.REACTION_SPEED) ReflexScreenTab.REACTION_SPEED
+            else ReflexScreenTab.TARGET_BLITZ
+        )
+    }
+    var progressDrillFilter by remember { mutableStateOf(ReflexDrillType.REACTION_SPEED) }
+    var showClearConfirmDialog by remember { mutableStateOf(false) }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) {
+                viewModel.resetReflexDrills()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            viewModel.resetReflexDrills()
+        }
+    }
+
+    val progressScores = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) reactionHistory else blitzHistory
+    val progressBest = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) bestReactionMs else bestBlitzMs
+    val progressAvg = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) avgReactionMs else avgBlitzMs
+    val progressCount = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) reactionCount else blitzCount
+    val reflexCoachSummary = remember(progressDrillFilter, progressScores, progressBest, progressAvg) {
+        viewModel.getReflexCoachSummary(
+            drillType = progressDrillFilter,
+            scores = progressScores,
+            bestMs = progressBest,
+            avgMs = progressAvg
+        )
+    }
+
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(HighDensityCanvas)
-            .padding(16.dp)
     ) {
-        // Top Bar
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(
-                onClick = { viewModel.navigateTo(ActiveScreen.DASHBOARD) },
-                modifier = Modifier
-                    .size(36.dp)
-                    .tvFocusHighlight(shape = CircleShape)
-                    .testTag("reflex_back_button")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = TextPrimary
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.reflex_trainer_title),
-                color = TextPrimary,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
-            )
-        }
+        val isWide = maxWidth >= 760.dp
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Drill Selector Tabs
-        Row(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(HighDensityCard)
-                .border(1.dp, HighDensityBorder, RoundedCornerShape(10.dp))
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
-            DrillTabButton(
-                title = stringResource(R.string.reaction_speed),
-                isSelected = drillType == ReflexDrillType.REACTION_SPEED,
-                onClick = { viewModel.setReflexDrillType(ReflexDrillType.REACTION_SPEED) },
-                modifier = Modifier.weight(1f)
-            )
-            DrillTabButton(
-                title = stringResource(R.string.targets_blitz_12),
-                isSelected = drillType == ReflexDrillType.TARGET_BLITZ,
-                onClick = { viewModel.setReflexDrillType(ReflexDrillType.TARGET_BLITZ) },
-                modifier = Modifier.weight(1f)
-            )
-        }
+            // Top Bar
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = { viewModel.navigateBack() },
+                        modifier = Modifier
+                            .size(44.dp)
+                            .tvFocusHighlight(shape = CircleShape)
+                            .testTag("reflex_back_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = TextPrimary
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.reflex_trainer_title),
+                        color = TextPrimary,
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    )
+                }
 
-        Spacer(modifier = Modifier.height(14.dp))
+                // Quick Room History count badge
+                val totalSaved = reactionCount + blitzCount
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = HighDensityCard,
+                    border = BorderStroke(1.dp, HighDensityBorder),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable {
+                            viewModel.resetReflexDrills()
+                            activeTab = ReflexScreenTab.PROGRESS
+                        }
+                        .testTag("reflex_saved_count_chip")
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Timeline,
+                            contentDescription = null,
+                            tint = AdaptivePositive,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "$totalSaved LOGS",
+                            color = TextPrimary,
+                            fontFamily = TelemetryMonoFontFamily,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
 
-        if (drillType == ReflexDrillType.REACTION_SPEED) {
-            // Reaction Speed Test Area
-            ReactionSpeedDrillContent(
-                state = reactionState,
-                resultMs = reactionResultMs,
-                bestScore = bestReactionMs,
-                onTap = { viewModel.handleReactionTap() }
-            )
-        } else {
-            // 12-Targets Blitz Test Area
-            TargetBlitzDrillContent(
-                targets = blitzTargets,
-                remaining = blitzRemaining,
-                elapsedMs = blitzElapsedMs,
-                isActive = isBlitzActive,
-                finalScore = blitzFinalScore,
-                onStart = { viewModel.startTargetBlitzDrill() },
-                onHitTarget = { viewModel.hitBlitzTarget() }
-            )
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Mode Tabs
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(HighDensityCard)
+                    .border(1.dp, HighDensityBorder, RoundedCornerShape(12.dp))
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                DrillTabButton(
+                    title = stringResource(R.string.reaction_speed),
+                    isSelected = activeTab == ReflexScreenTab.REACTION_SPEED,
+                    onClick = {
+                        activeTab = ReflexScreenTab.REACTION_SPEED
+                        progressDrillFilter = ReflexDrillType.REACTION_SPEED
+                        viewModel.setReflexDrillType(ReflexDrillType.REACTION_SPEED)
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("tab_reaction_speed")
+                )
+                DrillTabButton(
+                    title = stringResource(R.string.targets_blitz_12),
+                    isSelected = activeTab == ReflexScreenTab.TARGET_BLITZ,
+                    onClick = {
+                        activeTab = ReflexScreenTab.TARGET_BLITZ
+                        progressDrillFilter = ReflexDrillType.TARGET_BLITZ
+                        viewModel.setReflexDrillType(ReflexDrillType.TARGET_BLITZ)
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("tab_target_blitz")
+                )
+                if (!isWide) {
+                    DrillTabButton(
+                        title = "PROGRESS",
+                        isSelected = activeTab == ReflexScreenTab.PROGRESS,
+                        onClick = {
+                            viewModel.resetReflexDrills()
+                            activeTab = ReflexScreenTab.PROGRESS
+                        },
+                        modifier = Modifier
+                            .weight(0.85f)
+                            .testTag("tab_reflex_progress")
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            if (isWide) {
+                // Wide screen: Tap-to-test arena on the left, live Room Progress panel on the right
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Box(modifier = Modifier.weight(1.1f).fillMaxHeight()) {
+                        if (activeTab == ReflexScreenTab.TARGET_BLITZ) {
+                            TargetBlitzDrillContent(
+                                targets = blitzTargets,
+                                remaining = blitzRemaining,
+                                elapsedMs = blitzElapsedMs,
+                                isActive = isBlitzActive,
+                                finalScore = blitzFinalScore,
+                                isNewPersonalBest = isNewPersonalBest,
+                                bestBlitzScore = bestBlitzMs,
+                                avgBlitzScore = avgBlitzMs,
+                                attemptCount = blitzCount,
+                                onStart = { viewModel.startTargetBlitzDrill() },
+                                onHitTarget = { viewModel.hitBlitzTarget() },
+                                onOpenProgress = { progressDrillFilter = ReflexDrillType.TARGET_BLITZ }
+                            )
+                        } else {
+                            ReactionSpeedDrillContent(
+                                state = reactionState,
+                                resultMs = reactionResultMs,
+                                isNewPersonalBest = isNewPersonalBest,
+                                bestScore = bestReactionMs,
+                                avgScore = avgReactionMs,
+                                attemptCount = reactionCount,
+                                onTapDown = { viewModel.handleReactionTap() },
+                                onOpenProgress = { progressDrillFilter = ReflexDrillType.REACTION_SPEED }
+                            )
+                        }
+                    }
+
+                    Box(modifier = Modifier.weight(0.95f).fillMaxHeight()) {
+                        ReflexProgressContent(
+                            selectedFilter = progressDrillFilter,
+                            onFilterChanged = { progressDrillFilter = it },
+                            scores = progressScores,
+                            bestScore = progressBest,
+                            avgScore = progressAvg,
+                            attemptCount = progressCount,
+                            coachSummary = reflexCoachSummary,
+                            onDeleteScore = { viewModel.deleteReflexScore(it) },
+                            onRequestClearAll = { showClearConfirmDialog = true },
+                            onStartFirstTest = {
+                                activeTab = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) {
+                                    ReflexScreenTab.REACTION_SPEED
+                                } else {
+                                    ReflexScreenTab.TARGET_BLITZ
+                                }
+                                viewModel.setReflexDrillType(progressDrillFilter)
+                            }
+                        )
+                    }
+                }
+            } else {
+                // Compact phone layout: Full-height focus arena OR dedicated Progress tab
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    when (activeTab) {
+                        ReflexScreenTab.REACTION_SPEED -> {
+                            ReactionSpeedDrillContent(
+                                state = reactionState,
+                                resultMs = reactionResultMs,
+                                isNewPersonalBest = isNewPersonalBest,
+                                bestScore = bestReactionMs,
+                                avgScore = avgReactionMs,
+                                attemptCount = reactionCount,
+                                onTapDown = { viewModel.handleReactionTap() },
+                                onOpenProgress = {
+                                    viewModel.resetReflexDrills()
+                                    progressDrillFilter = ReflexDrillType.REACTION_SPEED
+                                    activeTab = ReflexScreenTab.PROGRESS
+                                }
+                            )
+                        }
+                        ReflexScreenTab.TARGET_BLITZ -> {
+                            TargetBlitzDrillContent(
+                                targets = blitzTargets,
+                                remaining = blitzRemaining,
+                                elapsedMs = blitzElapsedMs,
+                                isActive = isBlitzActive,
+                                finalScore = blitzFinalScore,
+                                isNewPersonalBest = isNewPersonalBest,
+                                bestBlitzScore = bestBlitzMs,
+                                avgBlitzScore = avgBlitzMs,
+                                attemptCount = blitzCount,
+                                onStart = { viewModel.startTargetBlitzDrill() },
+                                onHitTarget = { viewModel.hitBlitzTarget() },
+                                onOpenProgress = {
+                                    viewModel.resetReflexDrills()
+                                    progressDrillFilter = ReflexDrillType.TARGET_BLITZ
+                                    activeTab = ReflexScreenTab.PROGRESS
+                                }
+                            )
+                        }
+                        ReflexScreenTab.PROGRESS -> {
+                            ReflexProgressContent(
+                                selectedFilter = progressDrillFilter,
+                                onFilterChanged = { progressDrillFilter = it },
+                                scores = progressScores,
+                                bestScore = progressBest,
+                                avgScore = progressAvg,
+                                attemptCount = progressCount,
+                                coachSummary = reflexCoachSummary,
+                                onDeleteScore = { viewModel.deleteReflexScore(it) },
+                                onRequestClearAll = { showClearConfirmDialog = true },
+                                onStartFirstTest = {
+                                    activeTab = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) {
+                                        ReflexScreenTab.REACTION_SPEED
+                                    } else {
+                                        ReflexScreenTab.TARGET_BLITZ
+                                    }
+                                    viewModel.setReflexDrillType(progressDrillFilter)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    if (showClearConfirmDialog) {
+        val label = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) "Reaction Speed" else "12-Target Blitz"
+        AlertDialog(
+            onDismissRequest = { showClearConfirmDialog = false },
+            containerColor = HighDensityCard,
+            titleContentColor = TextPrimary,
+            textContentColor = TextSecondary,
+            title = {
+                Text(
+                    text = "Clear $label History?",
+                    fontFamily = DisplayFontFamily,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text("This permanently deletes all saved $label attempts from local Room storage.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.clearReflexHistory(progressDrillFilter)
+                        showClearConfirmDialog = false
+                    },
+                    modifier = Modifier.testTag("confirm_clear_reflex_history")
+                ) {
+                    Text("CLEAR", color = CriticalRed, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirmDialog = false }) {
+                    Text("CANCEL", color = TextSecondary)
+                }
+            }
+        )
     }
 }
 
@@ -143,21 +439,31 @@ private fun DrillTabButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val bg by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        label = "tab_bg"
+    )
+    val fg by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else TextSecondary,
+        label = "tab_fg"
+    )
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isSelected) AccentLavender else Color.Transparent)
+            .clip(RoundedCornerShape(9.dp))
+            .background(bg)
             .clickable { onClick() }
-            .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
-            .padding(vertical = 8.dp)
+            .tvFocusHighlight(shape = RoundedCornerShape(9.dp))
+            .padding(vertical = 10.dp, horizontal = 6.dp)
     ) {
         Text(
             text = title,
-            color = if (isSelected) AccentPurpleDark else TextSecondary,
+            color = fg,
+            fontFamily = DisplayFontFamily,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 0.5.sp
+            letterSpacing = 0.5.sp,
+            maxLines = 1
         )
     }
 }
@@ -166,21 +472,51 @@ private fun DrillTabButton(
 private fun ReactionSpeedDrillContent(
     state: ReactionState,
     resultMs: Long?,
+    isNewPersonalBest: Boolean,
     bestScore: Long?,
-    onTap: () -> Unit
+    avgScore: Long?,
+    attemptCount: Int,
+    onTapDown: () -> Unit,
+    onOpenProgress: () -> Unit
 ) {
     val targetBgColor by animateColorAsState(
         targetValue = when (state) {
             ReactionState.IDLE -> HighDensityCard
-            ReactionState.WAITING_FOR_GREEN -> Color(0xFF7A1C1C) // Red waiting
-            ReactionState.READY_TAP_NOW -> StatusGreen // Vibrant Green
-            ReactionState.EARLY_TAP -> Color(0xFF991B1B)
+            ReactionState.WAITING_FOR_GREEN -> Color(0xFF8B1D24)
+            ReactionState.READY_TAP_NOW -> StatusGreen
+            ReactionState.EARLY_TAP -> Color(0xFFB91C1C)
             ReactionState.RESULT -> HighDensityCard
         },
+        animationSpec = tween(durationMillis = if (state == ReactionState.READY_TAP_NOW) 35 else 220),
         label = "reactionBg"
     )
 
-    val interactionSource = remember { MutableInteractionSource() }
+    val pulseTransition = rememberInfiniteTransition(label = "wait_pulse")
+    val waitRingScale by pulseTransition.animateFloat(
+        initialValue = 0.85f,
+        targetValue = 1.35f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "wait_ring_scale"
+    )
+
+    val resultPopScale = remember(state, resultMs) { Animatable(0.7f) }
+    LaunchedEffect(state, resultMs) {
+        if (state == ReactionState.RESULT) {
+            resultPopScale.snapTo(0.7f)
+            resultPopScale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMedium
+                )
+            )
+        }
+    }
+
+    val latestOnTap by rememberUpdatedState(onTapDown)
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(
@@ -188,31 +524,50 @@ private fun ReactionSpeedDrillContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .background(targetBgColor)
-                .border(1.5.dp, if (state == ReactionState.READY_TAP_NOW) Color.White else HighDensityBorder, RoundedCornerShape(16.dp))
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null
-                ) { onTap() }
-                .tvFocusHighlight(shape = RoundedCornerShape(16.dp))
-                .padding(20.dp)
+                .border(
+                    1.5.dp,
+                    if (state == ReactionState.READY_TAP_NOW) Color.White else HighDensityBorder,
+                    RoundedCornerShape(20.dp)
+                )
+                // Fire immediately on finger DOWN for true zero-lag esports reaction measurement
+                .pointerInput(Unit) {
+                    while (true) {
+                        awaitPointerEventScope {
+                            awaitFirstDown(requireUnconsumed = false)
+                            latestOnTap()
+                        }
+                    }
+                }
+                .tvFocusHighlight(shape = RoundedCornerShape(20.dp))
+                .padding(24.dp)
                 .testTag("reaction_tap_area")
         ) {
             when (state) {
                 ReactionState.IDLE -> {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Default.Bolt,
-                            contentDescription = null,
-                            tint = AccentLavender,
-                            modifier = Modifier.size(54.dp)
-                        )
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(76.dp)
+                                .clip(CircleShape)
+                                .background(AccentPurple.copy(alpha = 0.2f))
+                                .border(1.5.dp, AccentLavender.copy(alpha = 0.5f), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Bolt,
+                                contentDescription = null,
+                                tint = AdaptiveAccent,
+                                modifier = Modifier.size(40.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = stringResource(R.string.tap_to_start),
                             color = TextPrimary,
-                            fontSize = 20.sp,
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 21.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 1.sp
                         )
@@ -220,26 +575,40 @@ private fun ReactionSpeedDrillContent(
                         Text(
                             text = stringResource(R.string.reaction_instruction),
                             color = TextSecondary,
-                            fontSize = 12.sp,
+                            fontSize = 13.sp,
                             textAlign = TextAlign.Center
                         )
                     }
                 }
                 ReactionState.WAITING_FOR_GREEN -> {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = stringResource(R.string.wait_for_green),
-                            color = Color.White,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp
+                    Box(contentAlignment = Alignment.Center) {
+                        Box(
+                            modifier = Modifier
+                                .size(130.dp)
+                                .graphicsLayer {
+                                    scaleX = waitRingScale
+                                    scaleY = waitRingScale
+                                }
+                                .alpha(0.25f)
+                                .clip(CircleShape)
+                                .border(2.dp, Color.White, CircleShape)
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = stringResource(R.string.dont_tap_yet),
-                            color = Color(0xFFFFCDD2),
-                            fontSize = 13.sp
-                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = stringResource(R.string.wait_for_green),
+                                color = Color.White,
+                                fontFamily = DisplayFontFamily,
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 1.sp
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = stringResource(R.string.dont_tap_yet),
+                                color = Color(0xFFFFCDD2),
+                                fontSize = 13.sp
+                            )
+                        }
                     }
                 }
                 ReactionState.READY_TAP_NOW -> {
@@ -247,7 +616,8 @@ private fun ReactionSpeedDrillContent(
                         Text(
                             text = stringResource(R.string.tap_now),
                             color = Color(0xFF003816),
-                            fontSize = 32.sp,
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 38.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 1.5.sp
                         )
@@ -258,115 +628,149 @@ private fun ReactionSpeedDrillContent(
                         Text(
                             text = stringResource(R.string.too_early),
                             color = Color.White,
-                            fontSize = 22.sp,
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 24.sp,
                             fontWeight = FontWeight.Black
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = stringResource(R.string.tapped_before_green),
                             color = Color(0xFFFFCDD2),
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
                 ReactionState.RESULT -> {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = resultPopScale.value
+                            scaleY = resultPopScale.value
+                        }
+                    ) {
+                        AnimatedVisibility(
+                            visible = isNewPersonalBest,
+                            enter = scaleIn() + fadeIn(),
+                            exit = fadeOut()
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = WarningOrange.copy(alpha = 0.18f),
+                                border = BorderStroke(1.dp, WarningOrange),
+                                modifier = Modifier.padding(bottom = 10.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.EmojiEvents,
+                                        contentDescription = null,
+                                        tint = WarningOrange,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    Text(
+                                        text = "NEW PERSONAL BEST!",
+                                        color = WarningOrange,
+                                        fontFamily = DisplayFontFamily,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        letterSpacing = 0.8.sp
+                                    )
+                                }
+                            }
+                        }
+
                         Text(
                             text = "${resultMs ?: 0} ms",
-                            color = StatusGreen,
-                            fontSize = 44.sp,
+                            color = AdaptivePositive,
+                            fontFamily = TelemetryMonoFontFamily,
+                            fontSize = 48.sp,
                             fontWeight = FontWeight.Black
                         )
                         val rank = when {
-                            (resultMs ?: 0) < 200 -> "GODLIKE (PRO ESPORTS)"
+                            (resultMs ?: 0) < 200 -> "GODLIKE • PRO ESPORTS"
                             (resultMs ?: 0) < 250 -> "MASTER SPEED"
                             (resultMs ?: 0) < 320 -> "SOLID GAMER"
-                            else -> "NEEDS WARMUP"
+                            else -> "WARMING UP"
                         }
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = rank,
                             color = TextPrimary,
-                            fontSize = 12.sp,
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp
                         )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(HighDensityCardElevated)
-                                .border(1.dp, HighDensityBorder, RoundedCornerShape(8.dp))
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.input_latency_note),
-                                color = TextSecondary,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium
-                            )
+
+                        if (avgScore != null && resultMs != null) {
+                            val delta = resultMs - avgScore
+                            val deltaText = when {
+                                delta < 0 -> "${abs(delta)} ms faster than your average"
+                                delta > 0 -> "+$delta ms vs your average"
+                                else -> "Right on your average"
+                            }
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(HighDensityCardElevated)
+                                    .border(1.dp, HighDensityBorder, RoundedCornerShape(8.dp))
+                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    text = deltaText,
+                                    color = if (delta <= 0) AdaptivePositive else TextSecondary,
+                                    fontFamily = TelemetryMonoFontFamily,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
+
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
                             text = stringResource(R.string.tap_anywhere_try_again),
-                            color = TextSecondary,
-                            fontSize = 11.sp
+                            color = AdaptiveAccent,
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        // Best Score Card
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(HighDensityCard)
-                .border(1.dp, HighDensityBorder, RoundedCornerShape(12.dp))
-                .padding(14.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        tint = WarningOrange,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.personal_best),
-                        color = TextPrimary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Text(
-                    text = if (bestScore != null) "$bestScore ms" else "--",
-                    color = if (bestScore != null) StatusGreen else TextSecondary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
+        // Compact Room-backed stats footer strip
+        ReflexCompactStatsStrip(
+            bestValue = if (bestScore != null) "$bestScore ms" else "--",
+            avgValue = if (avgScore != null) "$avgScore ms" else "--",
+            runsValue = "$attemptCount",
+            onClick = onOpenProgress
+        )
     }
 }
 
 @Composable
 private fun TargetBlitzDrillContent(
-    targets: List<com.example.viewmodel.TargetPosition>,
+    targets: List<TargetPosition>,
     remaining: Int,
     elapsedMs: Long,
     isActive: Boolean,
     finalScore: Long?,
+    isNewPersonalBest: Boolean,
+    bestBlitzScore: Long?,
+    avgBlitzScore: Long?,
+    attemptCount: Int,
     onStart: () -> Unit,
-    onHitTarget: () -> Unit
+    onHitTarget: () -> Unit,
+    onOpenProgress: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         // Status Bar
@@ -378,14 +782,16 @@ private fun TargetBlitzDrillContent(
             Text(
                 text = stringResource(R.string.targets_remaining_fmt, remaining),
                 color = TextPrimary,
+                fontFamily = DisplayFontFamily,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 0.5.sp
+                letterSpacing = 0.6.sp
             )
             Text(
-                text = String.format("%.2f s", elapsedMs / 1000f),
-                color = StatusGreen,
-                fontSize = 14.sp,
+                text = String.format(Locale.US, "%.2f s", elapsedMs / 1000f),
+                color = AdaptivePositive,
+                fontFamily = TelemetryMonoFontFamily,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -397,31 +803,41 @@ private fun TargetBlitzDrillContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .background(HighDensityCard)
-                .border(1.dp, HighDensityBorder, RoundedCornerShape(16.dp))
+                .border(1.dp, HighDensityBorder, RoundedCornerShape(20.dp))
         ) {
-            val arenaWidth = maxWidth
-            val arenaHeight = maxHeight
+            val targetDiameter = 60.dp
+            val maxOffsetX = (maxWidth - targetDiameter).coerceAtLeast(1.dp)
+            val maxOffsetY = (maxHeight - targetDiameter).coerceAtLeast(1.dp)
 
             if (!isActive && finalScore == null) {
-                // Pre-game launch prompt
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.GpsFixed,
-                        contentDescription = null,
-                        tint = AccentLavender,
-                        modifier = Modifier.size(50.dp)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(CircleShape)
+                            .background(AccentPurple.copy(alpha = 0.2f))
+                            .border(1.5.dp, AccentLavender.copy(alpha = 0.5f), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.GpsFixed,
+                            contentDescription = null,
+                            tint = AdaptiveAccent,
+                            modifier = Modifier.size(38.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(14.dp))
                     Text(
                         text = stringResource(R.string.targets_blitz_12),
                         color = TextPrimary,
-                        fontSize = 18.sp,
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 19.sp,
                         fontWeight = FontWeight.Black
                     )
                     Spacer(modifier = Modifier.height(6.dp))
@@ -431,82 +847,723 @@ private fun TargetBlitzDrillContent(
                         fontSize = 12.sp,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
                     Button(
                         onClick = onStart,
-                        colors = ButtonDefaults.buttonColors(containerColor = StatusGreen, contentColor = Color(0xFF003816)),
-                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = StatusGreen,
+                            contentColor = Color(0xFF003816)
+                        ),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
-                            .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
+                            .height(48.dp)
+                            .bounceClickScale()
+                            .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
                             .testTag("start_blitz_button")
                     ) {
-                        Text(stringResource(R.string.btn_start_blitz), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(R.string.btn_start_blitz),
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.8.sp
+                        )
                     }
                 }
             } else if (finalScore != null && !isActive) {
-                // Result screen
+                val blitzRank = when {
+                    finalScore < 4500 -> "LEGENDARY AIM"
+                    finalScore < 7000 -> "PRO ACCURACY"
+                    else -> "SOLID DRILL"
+                }
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
+                    if (isNewPersonalBest) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = WarningOrange.copy(alpha = 0.18f),
+                            border = BorderStroke(1.dp, WarningOrange),
+                            modifier = Modifier.padding(bottom = 10.dp)
+                        ) {
+                            Text(
+                                text = "NEW PERSONAL BEST!",
+                                color = WarningOrange,
+                                fontFamily = DisplayFontFamily,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
                     Text(
                         text = stringResource(R.string.drill_complete),
-                        color = StatusGreen,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Black
+                        color = AdaptivePositive,
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 1.sp
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = String.format("%.3f seconds", finalScore / 1000f),
+                        text = String.format(Locale.US, "%.3f s", finalScore / 1000f),
                         color = TextPrimary,
-                        fontSize = 28.sp,
+                        fontFamily = TelemetryMonoFontFamily,
+                        fontSize = 36.sp,
                         fontWeight = FontWeight.Black
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
+                        text = blitzRank,
+                        color = AdaptiveAccent,
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
                         text = stringResource(R.string.avg_target_time_fmt, finalScore / 12),
                         color = TextSecondary,
+                        fontFamily = TelemetryMonoFontFamily,
                         fontSize = 12.sp
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
                     Button(
                         onClick = onStart,
-                        colors = ButtonDefaults.buttonColors(containerColor = StatusGreen, contentColor = Color(0xFF003816)),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.tvFocusHighlight(shape = RoundedCornerShape(8.dp))
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = StatusGreen,
+                            contentColor = Color(0xFF003816)
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .height(48.dp)
+                            .bounceClickScale()
+                            .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
                     ) {
-                        Text(stringResource(R.string.btn_play_again), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(R.string.btn_play_again),
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             } else {
-                // Active Target Rendering
                 targets.forEach { target ->
-                    val offsetX = arenaWidth * target.xPercent
-                    val offsetY = arenaHeight * target.yPercent
+                    key(target.id) {
+                        val popScale = remember { Animatable(0.35f) }
+                        LaunchedEffect(target.id) {
+                            popScale.animateTo(
+                                targetValue = 1f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessHigh
+                                )
+                            )
+                        }
 
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .offset(x = offsetX - 28.dp, y = offsetY - 28.dp)
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(StatusGreen.copy(alpha = 0.25f))
-                            .border(2.dp, StatusGreen, CircleShape)
-                            .clickable { onHitTarget() }
-                            .tvFocusHighlight(shape = CircleShape)
-                    ) {
+                        val offsetX = maxOffsetX * target.xPercent.coerceIn(0f, 1f)
+                        val offsetY = maxOffsetY * target.yPercent.coerceIn(0f, 1f)
+
                         Box(
+                            contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(20.dp)
+                                .offset(x = offsetX, y = offsetY)
+                                .size(targetDiameter)
+                                .graphicsLayer {
+                                    scaleX = popScale.value
+                                    scaleY = popScale.value
+                                }
                                 .clip(CircleShape)
-                                .background(StatusGreen)
+                                .background(StatusGreen.copy(alpha = 0.22f))
+                                .border(2.dp, StatusGreen, CircleShape)
+                                .pointerInput(target.id) {
+                                    awaitPointerEventScope {
+                                        awaitFirstDown(requireUnconsumed = false)
+                                        onHitTarget()
+                                    }
+                                }
+                                .tvFocusHighlight(shape = CircleShape)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .clip(CircleShape)
+                                    .background(StatusGreen)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        ReflexCompactStatsStrip(
+            bestValue = if (bestBlitzScore != null) String.format(Locale.US, "%.2fs", bestBlitzScore / 1000f) else "--",
+            avgValue = if (avgBlitzScore != null) String.format(Locale.US, "%.2fs", avgBlitzScore / 1000f) else "--",
+            runsValue = "$attemptCount",
+            onClick = onOpenProgress
+        )
+    }
+}
+
+@Composable
+private fun ReflexCompactStatsStrip(
+    bestValue: String,
+    avgValue: String,
+    runsValue: String,
+    onClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = HighDensityCard,
+        border = BorderStroke(1.dp, HighDensityBorder),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable { onClick() }
+            .tvFocusHighlight(shape = RoundedCornerShape(14.dp))
+            .testTag("reflex_compact_stats_strip")
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CompactStatCell(
+                label = "BEST",
+                value = bestValue,
+                valueColor = if (bestValue != "--") AdaptivePositive else TextSecondary,
+                icon = Icons.Default.Star,
+                iconTint = WarningOrange
+            )
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(26.dp)
+                    .background(HighDensityBorder)
+            )
+            CompactStatCell(
+                label = "AVERAGE",
+                value = avgValue,
+                valueColor = AdaptiveAccent
+            )
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(26.dp)
+                    .background(HighDensityBorder)
+            )
+            CompactStatCell(
+                label = "SAVED",
+                value = runsValue,
+                valueColor = TextPrimary
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompactStatCell(
+    label: String,
+    value: String,
+    valueColor: Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    iconTint: Color = valueColor
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(12.dp)
+                )
+                Spacer(modifier = Modifier.width(3.dp))
+            }
+            Text(
+                text = label,
+                color = TextTertiary,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.6.sp
+            )
+        }
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = value,
+            color = valueColor,
+            fontFamily = TelemetryMonoFontFamily,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+    }
+}
+
+@Composable
+private fun ReflexProgressContent(
+    selectedFilter: ReflexDrillType,
+    onFilterChanged: (ReflexDrillType) -> Unit,
+    scores: List<ReflexScore>,
+    bestScore: Long?,
+    avgScore: Long?,
+    attemptCount: Int,
+    coachSummary: String,
+    onDeleteScore: (Long) -> Unit,
+    onRequestClearAll: () -> Unit,
+    onStartFirstTest: () -> Unit
+) {
+    val isSeconds = selectedFilter == ReflexDrillType.TARGET_BLITZ
+    val formatMs: (Long) -> String = { ms ->
+        if (isSeconds) String.format(Locale.US, "%.2fs", ms / 1000f) else "$ms ms"
+    }
+
+    // Compute progress trend comparing latest 5 attempts vs earlier attempts
+    val improvementDeltaMs = remember(scores) {
+        if (scores.size >= 4) {
+            val recentWindow = scores.take(minOf(5, scores.size / 2))
+            val earlierWindow = scores.drop(recentWindow.size)
+            if (earlierWindow.isNotEmpty()) {
+                val recentAvg = recentWindow.map { it.scoreValueMs }.average()
+                val earlierAvg = earlierWindow.map { it.scoreValueMs }.average()
+                (recentAvg - earlierAvg).roundToInt()
+            } else null
+        } else null
+    }
+
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("reflex_progress_list")
+    ) {
+        // Filter chips + Clear button
+        item(key = "progress_filter_header") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ProgressFilterPill(
+                        label = "Reaction",
+                        selected = selectedFilter == ReflexDrillType.REACTION_SPEED,
+                        onClick = { onFilterChanged(ReflexDrillType.REACTION_SPEED) }
+                    )
+                    ProgressFilterPill(
+                        label = "12-Target Blitz",
+                        selected = selectedFilter == ReflexDrillType.TARGET_BLITZ,
+                        onClick = { onFilterChanged(ReflexDrillType.TARGET_BLITZ) }
+                    )
+                }
+
+                if (scores.isNotEmpty()) {
+                    TextButton(
+                        onClick = onRequestClearAll,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.testTag("clear_reflex_history_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DeleteOutline,
+                            contentDescription = "Clear history",
+                            tint = CriticalRed,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Clear",
+                            color = CriticalRed,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        // KPI Summary Row
+        item(key = "progress_kpi_cards") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ProgressKpiCard(
+                    label = "PERSONAL BEST",
+                    value = bestScore?.let(formatMs) ?: "--",
+                    accent = AdaptivePositive,
+                    modifier = Modifier.weight(1f)
+                )
+                ProgressKpiCard(
+                    label = "AVERAGE",
+                    value = avgScore?.let(formatMs) ?: "--",
+                    accent = AdaptiveAccent,
+                    modifier = Modifier.weight(1f)
+                )
+                ProgressKpiCard(
+                    label = "ATTEMPTS",
+                    value = "$attemptCount",
+                    accent = AdaptiveCyan,
+                    modifier = Modifier.weight(0.85f)
+                )
+            }
+        }
+
+        // On-Device Reflex Coach Card
+        item(key = "reflex_coach_card") {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = AdaptiveCyan.copy(alpha = 0.08f),
+                border = BorderStroke(1.dp, AdaptiveCyan.copy(alpha = 0.32f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("reflex_coach_card")
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.AutoAwesome,
+                            contentDescription = null,
+                            tint = AdaptiveCyan,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "ON-DEVICE REFLEX COACH",
+                            color = AdaptiveCyan,
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.8.sp
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = coachSummary,
+                        color = TextPrimary,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp
+                    )
+                }
+            }
+        }
+
+        // Improvement Trend Banner (when enough Room attempts exist)
+        if (improvementDeltaMs != null) {
+            item(key = "improvement_trend_banner") {
+                val isFaster = improvementDeltaMs <= 0
+                val trendColor = if (isFaster) AdaptivePositive else WarningAmber
+                val deltaDisplay = if (isSeconds) {
+                    String.format(Locale.US, "%.2fs", abs(improvementDeltaMs) / 1000f)
+                } else {
+                    "${abs(improvementDeltaMs)} ms"
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = trendColor.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, trendColor.copy(alpha = 0.4f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isFaster) Icons.AutoMirrored.Filled.TrendingDown else Icons.AutoMirrored.Filled.TrendingUp,
+                            contentDescription = null,
+                            tint = trendColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (isFaster) {
+                                "Trending $deltaDisplay faster over your recent attempts."
+                            } else {
+                                "Recent runs are $deltaDisplay slower than your earlier baseline."
+                            },
+                            color = trendColor,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+        }
+
+        // Interactive Room Progression Chart
+        item(key = "reflex_progress_chart") {
+            ReflexProgressChart(
+                scores = scores,
+                isSecondsFormat = isSeconds
+            )
+        }
+
+        // Recent Attempts Section Header
+        item(key = "history_section_title") {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.History,
+                    contentDescription = null,
+                    tint = TextSecondary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "RECENT ATTEMPTS (STORED IN ROOM)",
+                    color = TextSecondary,
+                    fontFamily = DisplayFontFamily,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp
+                )
+            }
+        }
+
+        if (scores.isEmpty()) {
+            item(key = "reflex_empty_history") {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = HighDensityCard,
+                    border = BorderStroke(1.dp, HighDensityBorder),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(24.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Bolt,
+                            contentDescription = null,
+                            tint = AdaptiveAccent,
+                            modifier = Modifier.size(30.dp)
+                        )
+                        Text(
+                            text = "No reflex attempts recorded yet",
+                            color = TextPrimary,
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Run a quick tap-to-test drill to measure your reaction time and track your improvement over time.",
+                            color = TextSecondary,
+                            fontSize = 12.sp,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 17.sp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Button(
+                            onClick = onStartFirstTest,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = StatusGreen,
+                                contentColor = Color(0xFF003816)
+                            ),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .height(44.dp)
+                                .testTag("start_first_reflex_test_button")
+                        ) {
+                            Text(
+                                text = "RUN FIRST TEST",
+                                fontFamily = DisplayFontFamily,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            itemsIndexed(scores, key = { _, item -> item.id }) { index, score ->
+                val isBest = bestScore != null && score.scoreValueMs == bestScore
+                val formattedDate = remember(score.timestamp) {
+                    SimpleDateFormat("MMM d • h:mm:ss a", Locale.getDefault()).format(Date(score.timestamp))
+                }
+                val badgeColor = when (score.rankBadge.lowercase(Locale.US)) {
+                    "godlike", "legendary" -> WarningOrange
+                    "pro" -> AdaptivePositive
+                    "solid" -> AdaptiveAccent
+                    else -> TextSecondary
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = HighDensityCard,
+                    border = BorderStroke(
+                        1.dp,
+                        if (isBest) WarningOrange.copy(alpha = 0.55f) else HighDensityBorder
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animateItem()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(
+                                        if (isBest) WarningOrange.copy(alpha = 0.16f) else HighDensityCardElevated
+                                    )
+                            ) {
+                                if (isBest) {
+                                    Icon(
+                                        imageVector = Icons.Default.EmojiEvents,
+                                        contentDescription = "Personal Best",
+                                        tint = WarningOrange,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                } else {
+                                    Text(
+                                        text = "#${scores.size - index}",
+                                        color = TextSecondary,
+                                        fontFamily = TelemetryMonoFontFamily,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = formatMs(score.scoreValueMs),
+                                        color = if (isBest) WarningOrange else TextPrimary,
+                                        fontFamily = TelemetryMonoFontFamily,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .background(badgeColor.copy(alpha = 0.14f))
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = score.rankBadge.uppercase(Locale.US),
+                                            color = badgeColor,
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = formattedDate,
+                                    color = TextTertiary,
+                                    fontSize = 10.sp
+                                )
+                            }
+                        }
+
+                        IconButton(
+                            onClick = { onDeleteScore(score.id) },
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.DeleteOutline,
+                                contentDescription = "Delete attempt",
+                                tint = TextTertiary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProgressFilterPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = if (selected) AdaptivePositive.copy(alpha = 0.16f) else HighDensityCard,
+        border = BorderStroke(1.dp, if (selected) AdaptivePositive else HighDensityBorder),
+        modifier = Modifier
+            .clip(RoundedCornerShape(18.dp))
+            .clickable { onClick() }
+    ) {
+        Text(
+            text = label,
+            color = if (selected) AdaptivePositive else TextSecondary,
+            fontSize = 11.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        )
+    }
+}
+
+@Composable
+private fun ProgressKpiCard(
+    label: String,
+    value: String,
+    accent: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = HighDensityCard,
+        border = BorderStroke(1.dp, HighDensityBorder),
+        modifier = modifier
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp)
+        ) {
+            Text(
+                text = label,
+                color = TextTertiary,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.5.sp,
+                maxLines = 1
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = value,
+                color = accent,
+                fontFamily = TelemetryMonoFontFamily,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1
+            )
+        }
     }
 }

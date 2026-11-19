@@ -6,14 +6,13 @@
     android:viewportWidth="320"
     android:viewportHeight="180">
 
-    <!-- Deep Cyber Obsidian Canvas -->
+    <!-- Deep Cyber Obsidian Canvas (#0B1225 aligned with app icon) -->
     <path
         android:pathData="M0,0h320v180h-320z"
-        android:fillColor="#080911" />
+        android:fillColor="#080B14" />
 
-    <!-- Ambient Neon Laser Glow Gradients -->
-    <path
-        android:pathData="M0,0h320v180h-320z">
+    <!-- Ambient Cyber Gradient Wash -->
+    <path android:pathData="M0,0h320v180h-320z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:startX="0"
@@ -21,248 +20,217 @@
                 android:endX="320"
                 android:endY="180"
                 android:type="linear">
-                <item android:offset="0.0" android:color="#35160E3A"/>
-                <item android:offset="0.3" android:color="#200B172E"/>
-                <item android:offset="0.7" android:color="#1508101E"/>
-                <item android:offset="1.0" android:color="#40042436"/>
+                <item android:offset="0.0" android:color="#401A1040" />
+                <item android:offset="0.45" android:color="#220B1225" />
+                <item android:offset="1.0" android:color="#45052638" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Top & Bottom Glowing Cyber Border Highlights -->
-    <path
-        android:pathData="M0,1 L320,1"
-        android:strokeColor="#3000F0FF"
-        android:strokeWidth="1.5" />
-    <path
-        android:pathData="M0,179 L320,179"
-        android:strokeColor="#2000E676"
-        android:strokeWidth="1.5" />
-
-    <!-- Technical Perspective Grid Lines -->
+    <!-- Subtle Technical Perspective Grid -->
     <path
         android:pathData="M0,30h320 M0,60h320 M0,90h320 M0,120h320 M0,150h320 M40,0v180 M80,0v180 M120,0v180 M160,0v180 M200,0v180 M240,0v180 M280,0v180"
-        android:strokeColor="#1000F0FF"
+        android:strokeColor="#0D00E5FF"
         android:strokeWidth="0.6" />
 
-    <!-- Ambient Radial Halo Behind Controller Crest -->
+    <!-- Top & Bottom Laser Edge Accents -->
     <path
-        android:pathData="M70,90 m-55,0 a55,55 0 1,0 110,0 a55,55 0 1,0 -110,0">
+        android:pathData="M0,1.5 L320,1.5"
+        android:strokeColor="#4000E5FF"
+        android:strokeWidth="1.5" />
+    <path
+        android:pathData="M0,178.5 L320,178.5"
+        android:strokeColor="#3000E676"
+        android:strokeWidth="1.5" />
+
+    <!-- Left Ambient Radial Glow -->
+    <path android:pathData="M68,90 m-54,0 a54,54 0 1,0 108,0 a54,54 0 1,0 -108,0">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:centerX="70"
+                android:centerX="68"
                 android:centerY="90"
-                android:gradientRadius="55"
+                android:gradientRadius="54"
                 android:type="radial">
-                <item android:offset="0.0" android:color="#3500F0FF"/>
-                <item android:offset="0.5" android:color="#15A855F7"/>
-                <item android:offset="1.0" android:color="#00000000"/>
+                <item android:offset="0.0" android:color="#3A00E5FF" />
+                <item android:offset="0.55" android:color="#1A6366F1" />
+                <item android:offset="1.0" android:color="#00000000" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Left Side: Concentric Orbital HUD Rings -->
+    <!-- Concentric Orbital Rings -->
     <path
-        android:pathData="M70,90 m-48,0 a48,48 0 1,0 96,0 a48,48 0 1,0 -96,0"
-        android:strokeColor="#2500F0FF"
+        android:pathData="M68,90 m-46,0 a46,46 0 1,0 92,0 a46,46 0 1,0 -92,0"
+        android:strokeColor="#2800E5FF"
         android:strokeWidth="1.2" />
     <path
-        android:pathData="M26,90 A44,44 0 0,1 106,62"
-        android:strokeColor="#00F0FF"
-        android:strokeWidth="2.5"
+        android:pathData="M24,90 A44,44 0 0,1 104,60"
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="2.4"
         android:strokeLineCap="round" />
     <path
-        android:pathData="M34,118 A44,44 0 0,0 114,90"
+        android:pathData="M32,120 A44,44 0 0,0 112,90"
         android:strokeColor="#00E676"
-        android:strokeWidth="2.5"
+        android:strokeWidth="2.4"
         android:strokeLineCap="round" />
 
-    <!-- Corner Target Brackets for Left Crest -->
+    <!-- Protective Telemetry Shield Crest behind Controller -->
     <path
-        android:pathData="M24,46 L24,38 L32,38"
-        android:strokeColor="#00F0FF"
+        android:pathData="M68,52 L98,64 V89 C98,110 85,125 68,133 C51,125 38,110 38,89 V64 Z"
+        android:fillColor="#0E1528"
+        android:strokeColor="#6366F1"
         android:strokeWidth="2"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M116,38 L124,38 L124,46"
-        android:strokeColor="#00F0FF"
-        android:strokeWidth="2"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M24,134 L24,142 L32,142"
-        android:strokeColor="#00E676"
-        android:strokeWidth="2"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M116,142 L124,142 L124,134"
-        android:strokeColor="#00E676"
-        android:strokeWidth="2"
-        android:strokeLineCap="round" />
-
-    <!-- High-Performance Gamepad Controller Silhouette -->
-    <path
-        android:pathData="M52,70 C42,70 34,77 34,88 C34,103 40,114 50,114 C56,114 60,109 66,104 L74,104 C80,109 84,114 90,114 C100,114 106,103 106,88 C106,77 98,70 88,70 Z"
-        android:fillColor="#111424"
-        android:strokeColor="#00F0FF"
-        android:strokeWidth="2.5"
         android:strokeLineJoin="round" />
 
-    <!-- Controller Shoulder Bumpers L1/R1 -->
+    <!-- Gamepad Controller Core -->
     <path
-        android:pathData="M46,67 C48,63 56,62 63,64"
-        android:strokeColor="#A855F7"
-        android:strokeWidth="2.5"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M77,64 C84,62 92,63 94,67"
-        android:strokeColor="#A855F7"
-        android:strokeWidth="2.5"
-        android:strokeLineCap="round" />
+        android:pathData="M51,73 C43,73 37,79 37,88 C37,100 42,109 50,109 C55,109 58,105 63,101 L73,101 C78,105 81,109 86,109 C94,109 99,100 99,88 C99,79 93,73 85,73 Z"
+        android:fillColor="#0B1225"
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="2.2"
+        android:strokeLineJoin="round" />
 
-    <!-- D-Pad Left Plus Sign -->
+    <!-- D-Pad Left -->
     <path
-        android:pathData="M48,82 h6 v-6 h4 v6 h6 v4 h-6 v6 h-4 v-6 h-6 z"
+        android:pathData="M47,84 h5 v-5 h3.5 v5 h5 v3.5 h-5 v5 h-3.5 v-5 h-5 z"
         android:fillColor="#00E676" />
 
-    <!-- Action Buttons Right (Diamond Jewels) -->
+    <!-- Action Diamond Right -->
     <path
-        android:pathData="M92,80 a2.2,2.2 0 1,0 0.1,0 Z"
+        android:pathData="M86,81 a2,2 0 1,0 0.1,0 Z"
         android:fillColor="#FFD600" />
     <path
-        android:pathData="M85,87 a2.2,2.2 0 1,0 0.1,0 Z"
-        android:fillColor="#00F0FF" />
+        android:pathData="M80,87 a2,2 0 1,0 0.1,0 Z"
+        android:fillColor="#00E5FF" />
     <path
-        android:pathData="M99,87 a2.2,2.2 0 1,0 0.1,0 Z"
-        android:fillColor="#FF1744" />
+        android:pathData="M92,87 a2,2 0 1,0 0.1,0 Z"
+        android:fillColor="#FF3B5C" />
     <path
-        android:pathData="M92,94 a2.2,2.2 0 1,0 0.1,0 Z"
+        android:pathData="M86,93 a2,2 0 1,0 0.1,0 Z"
         android:fillColor="#00E676" />
 
-    <!-- PlayVitals Signature ECG Heartbeat Pulse across Controller Core -->
+    <!-- Signature ECG Heartbeat across Core -->
     <path
-        android:pathData="M61,89 L64,89 L67,80 L70,98 L73,85 L76,89 L79,89"
+        android:pathData="M58,88 L61,88 L64,79 L68,97 L72,83 L74,88 L77,88"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.4"
+        android:strokeWidth="2.3"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 
     <!-- ============================================== -->
-    <!-- RIGHT SIDE: BRANDING "PLAYVITALS" TYPOGRAPHY  -->
+    <!-- RIGHT SIDE: PLAYVITALS BRANDING                -->
     <!-- ============================================== -->
-
-    <!-- "PLAY" Letterforms (White) -->
-    <!-- P -->
+    <!-- P L A Y (White) -->
     <path
-        android:pathData="M140,54 v26 h5 v-10 h6 a8,8 0 0,0 8,-8 v0 a8,8 0 0,0 -8,-8 z M145,59 h6 a3,3 0 0,1 3,3 v0 a3,3 0 0,1 -3,3 h-6 z"
+        android:pathData="M138,44 v26 h5 v-10 h6 a8,8 0 0,0 8,-8 a8,8 0 0,0 -8,-8 z M143,49 h6 a3,3 0 0,1 3,3 a3,3 0 0,1 -3,3 h-6 z"
         android:fillColor="#FFFFFF" />
-    <!-- L -->
     <path
-        android:pathData="M161,54 v26 h13 v-5 h-8 v-21 z"
+        android:pathData="M159,44 v26 h13 v-5 h-8 v-21 z"
         android:fillColor="#FFFFFF" />
-    <!-- A -->
     <path
-        android:pathData="M176,80 h5 l2,-7 h8 l2,7 h5 l-8,-26 h-6 z M184,67 l2.5,-7 l2.5,7 z"
+        android:pathData="M174,70 h5 l2,-7 h8 l2,7 h5 l-8,-26 h-6 z M182,57 l2.5,-7 l2.5,7 z"
         android:fillColor="#FFFFFF" />
-    <!-- Y -->
     <path
-        android:pathData="M198,54 l6,13 v13 h5 v-13 l6,-13 h-5.5 l-3,7.5 l-3,-7.5 z"
+        android:pathData="M196,44 l6,13 v13 h5 v-13 l6,-13 h-5.5 l-3,7.5 l-3,-7.5 z"
         android:fillColor="#FFFFFF" />
 
-    <!-- "VITALS" Letterforms in Radiant Neon Cyan -->
-    <!-- V -->
+    <!-- V I T A L S (Neon Cyan) -->
     <path
-        android:pathData="M218,54 l5.5,26 h5 l5.5,-26 h-5 l-3,16 l-3,-16 z"
-        android:fillColor="#00F0FF" />
-    <!-- I -->
+        android:pathData="M216,44 l5.5,26 h5 l5.5,-26 h-5 l-3,16 l-3,-16 z"
+        android:fillColor="#00E5FF" />
     <path
-        android:pathData="M236,54 h5 v26 h-5 z"
-        android:fillColor="#00F0FF" />
-    <!-- T -->
+        android:pathData="M234,44 h5 v26 h-5 z"
+        android:fillColor="#00E5FF" />
     <path
-        android:pathData="M243,54 h14 v5 h-4.5 v21 h-5 v-21 h-4.5 z"
-        android:fillColor="#00F0FF" />
-    <!-- A -->
+        android:pathData="M241,44 h14 v5 h-4.5 v21 h-5 v-21 h-4.5 z"
+        android:fillColor="#00E5FF" />
     <path
-        android:pathData="M259,80 h5 l2,-7 h8 l2,7 h5 l-8,-26 h-6 z M267,67 l2.5,-7 l2.5,7 z"
-        android:fillColor="#00F0FF" />
-    <!-- L -->
+        android:pathData="M257,70 h5 l2,-7 h8 l2,7 h5 l-8,-26 h-6 z M265,57 l2.5,-7 l2.5,7 z"
+        android:fillColor="#00E5FF" />
     <path
-        android:pathData="M281,54 v26 h13 v-5 h-8 v-21 z"
-        android:fillColor="#00F0FF" />
-    <!-- S -->
+        android:pathData="M279,44 v26 h13 v-5 h-8 v-21 z"
+        android:fillColor="#00E5FF" />
     <path
-        android:pathData="M310,58 h-6 c-2,0 -4,1 -4,3 c0,2 1,3 4,4 l4,2 c4,2 6,5 6,8 c0,4 -3,7 -8,7 h-7 v-5 h7 c2,0 3,-1 3,-2 c0,-2 -1,-3 -4,-4 l-4,-2 c-4,-2 -6,-5 -6,-8 c0,-4 3,-7 8,-7 h7 z"
-        android:fillColor="#00F0FF" />
+        android:pathData="M308,48 h-6 c-2,0 -4,1 -4,3 c0,2 1,3 4,4 l4,2 c4,2 6,5 6,8 c0,4 -3,7 -8,7 h-7 v-5 h7 c2,0 3,-1 3,-2 c0,-2 -1,-3 -4,-4 l-4,-2 c-4,-2 -6,-5 -6,-8 c0,-4 3,-7 8,-7 h7 z"
+        android:fillColor="#00E5FF" />
 
-    <!-- Accent Underline with Laser Glow -->
+    <!-- Accent Underline -->
     <path
-        android:pathData="M140,88 L312,88"
-        android:strokeColor="#00F0FF"
-        android:strokeWidth="2.5"
+        android:pathData="M138,78 L308,78"
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="2.2"
         android:strokeLineCap="round" />
     <path
-        android:pathData="M140,88 L212,88"
+        android:pathData="M138,78 L212,78"
         android:strokeColor="#00E676"
-        android:strokeWidth="2.5"
+        android:strokeWidth="2.2"
         android:strokeLineCap="round" />
 
-    <!-- ============================================== -->
-    <!-- TAGLINE BADGE: "PRO GAME BOOSTER & HUD"        -->
-    <!-- ============================================== -->
+    <!-- Live Telemetry Strip Pill with Real Waveform & Pulse -->
     <path
-        android:pathData="M142,98 h166 a5,5 0 0,1 5,5 v14 a5,5 0 0,1 -5,5 h-166 a5,5 0 0,1 -5,-5 v-14 a5,5 0 0,1 5,-5 z"
-        android:fillColor="#151A2C"
-        android:strokeColor="#2B3248"
+        android:pathData="M143,88 h162 a5,5 0 0,1 5,5 v16 a5,5 0 0,1 -5,5 h-162 a5,5 0 0,1 -5,-5 v-16 a5,5 0 0,1 5,-5 z"
+        android:fillColor="#12182B"
+        android:strokeColor="#2A3452"
         android:strokeWidth="1.2" />
-
-    <!-- Pulsing Green Status LED Dot -->
     <path
-        android:pathData="M152,110 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"
+        android:pathData="M150,101 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"
         android:fillColor="#00E676" />
-
-    <!-- Badge Decorative Telemetry Bars -->
+    <!-- Crisp Live Telemetry Waveform inside Pill -->
     <path
-        android:pathData="M164,107 h35 v2 h-35 z M164,111 h25 v2 h-25 z M206,106 h1 v8 h-1 z M214,107 h40 v2 h-40 z M214,111 h28 v2 h-28 z M262,106 h1 v8 h-1 z M270,107 h34 v2 h-34 z M270,111 h22 v2 h-22 z"
-        android:fillColor="#D0BCFF" />
+        android:pathData="M160,101 L172,101 L176,94 L180,107 L184,96 L188,101 L202,101 L207,96 L212,104 L217,93 L222,107 L227,98 L231,101 L248,101 L252,95 L256,105 L260,97 L264,101 L298,101"
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 
     <!-- ============================================== -->
-    <!-- LIVE TELEMETRY CHIPS (Bottom Row, x: 142 -> 313) -->
+    <!-- BOTTOM 3 CRISP TELEMETRY CHIPS (HZ / MS / RAM) -->
     <!-- ============================================== -->
-    <!-- Chip 1: FPS (Green) -->
+    <!-- Chip 1: HZ (Green) -->
     <path
-        android:pathData="M142,128 h52 a4,4 0 0,1 4,4 v15 a4,4 0 0,1 -4,4 h-52 a4,4 0 0,1 -4,-4 v-15 a4,4 0 0,1 4,-4 z"
-        android:fillColor="#0D2418"
+        android:pathData="M142,122 h49 a4,4 0 0,1 4,4 v17 a4,4 0 0,1 -4,4 h-49 a4,4 0 0,1 -4,-4 v-17 a4,4 0 0,1 4,-4 z"
+        android:fillColor="#0C2418"
         android:strokeColor="#00E676"
         android:strokeWidth="1.2" />
+    <!-- Bolt Icon + HZ Glyphs -->
     <path
-        android:pathData="M148,135 h4 v8 h-4 z M155,135 h7 v2 h-7 z M155,138 h5 v2 h-5 z M165,135 h6 v4 h-6 z"
+        android:pathData="M149,129 l-3,6 h3 l-1,5 l4,-7 h-3 z"
         android:fillColor="#00E676" />
-
-    <!-- Chip 2: LATENCY PING (Cyan) -->
+    <!-- H Z -->
     <path
-        android:pathData="M202,128 h52 a4,4 0 0,1 4,4 v15 a4,4 0 0,1 -4,4 h-52 a4,4 0 0,1 -4,-4 v-15 a4,4 0 0,1 4,-4 z"
-        android:fillColor="#0D202D"
-        android:strokeColor="#00F0FF"
+        android:pathData="M159,130 v9 h2 v-3.8 h3.5 v3.8 h2 v-9 h-2 v3.5 h-3.5 v-3.5 z M169,130 h6.5 v1.7 l-4.2,5.6 h4.2 v1.7 h-6.5 v-1.7 l4.2,-5.6 h-4.2 z"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Chip 2: MS / PING (Cyan) -->
+    <path
+        android:pathData="M201,122 h49 a4,4 0 0,1 4,4 v17 a4,4 0 0,1 -4,4 h-49 a4,4 0 0,1 -4,-4 v-17 a4,4 0 0,1 4,-4 z"
+        android:fillColor="#0B202E"
+        android:strokeColor="#00E5FF"
         android:strokeWidth="1.2" />
+    <!-- Signal Bars -->
     <path
-        android:pathData="M208,135 h4 v8 h-4 z M215,135 h6 v2 h-6 z M215,138 h4 v2 h-4 z M224,135 h5 v8 h-5 z"
-        android:fillColor="#00F0FF" />
+        android:pathData="M205,137 h2 v3 h-2 z M208,134 h2 v6 h-2 z M211,131 h2 v9 h-2 z"
+        android:fillColor="#00E5FF" />
+    <!-- M S -->
+    <path
+        android:pathData="M217,139 v-9 h2 l2.2,4.5 l2.2,-4.5 h2 v9 h-1.8 v-5.5 l-1.9,3.8 h-1 l-1.9,-3.8 v5.5 z M229,130 h4.8 v1.6 h-4.2 v1.8 h3.8 c1.1,0 1.8,0.8 1.8,2 v1.6 c0,1.2 -0.8,2 -2,2 h-4.5 v-1.6 h4.2 v-1.9 h-3.8 c-1.1,0 -1.8,-0.8 -1.8,-2 v-1.5 c0,-1.2 0.7,-2 1.7,-2 z"
+        android:fillColor="#FFFFFF" />
 
-    <!-- Chip 3: RAM OPTIMIZED (Purple) -->
+    <!-- Chip 3: RAM (Purple) -->
     <path
-        android:pathData="M262,128 h50 a4,4 0 0,1 4,4 v15 a4,4 0 0,1 -4,4 h-50 a4,4 0 0,1 -4,-4 v-15 a4,4 0 0,1 4,-4 z"
-        android:fillColor="#221236"
+        android:pathData="M260,122 h46 a4,4 0 0,1 4,4 v17 a4,4 0 0,1 -4,4 h-46 a4,4 0 0,1 -4,-4 v-17 a4,4 0 0,1 4,-4 z"
+        android:fillColor="#211238"
         android:strokeColor="#A855F7"
         android:strokeWidth="1.2" />
+    <!-- Memory Chip Icon -->
     <path
-        android:pathData="M268,135 h5 v4 h-5 z M268,139 h5 v4 h-5 z M276,135 h6 v2 h-6 z M285,135 h5 v8 h-5 z"
-        android:fillColor="#D0BCFF" />
-
-    <!-- Right Side HUD Tech Crosshair -->
+        android:pathData="M263,131 h6 v7 h-6 z M264.5,129 v2 M267.5,129 v2 M264.5,138 v2 M267.5,138 v2"
+        android:fillColor="#D0BCFF"
+        android:strokeColor="#D0BCFF"
+        android:strokeWidth="1" />
+    <!-- R A M -->
     <path
-        android:pathData="M304,22 L312,22 M308,18 L308,26"
-        android:strokeColor="#00F0FF"
-        android:strokeWidth="1.5"
-        android:strokeLineCap="round" />
+        android:pathData="M273,130 v9 h1.8 v-3.6 h1.8 l1.8,3.6 h2 l-2,-3.9 c1,-0.4 1.6,-1.2 1.6,-2.3 c0,-1.7 -1.1,-2.8 -3,-2.8 z M274.8,131.6 h2 c0.8,0 1.4,0.4 1.4,1.2 c0,0.8 -0.6,1.2 -1.4,1.2 h-2 z M282,139 l2.6,-9 h1.9 l2.6,9 h-1.8 l-0.6,-2 h-2.3 l-0.6,2 z M284.8,135.5 h1.5 l-0.75,-2.8 z M291,139 v-9 h1.9 l2,4.4 l2,-4.4 h1.9 v9 h-1.7 v-5.4 l-1.8,3.8 h-0.9 l-1.8,-3.8 v5.4 z"
+        android:fillColor="#FFFFFF" />
 
 </vector>

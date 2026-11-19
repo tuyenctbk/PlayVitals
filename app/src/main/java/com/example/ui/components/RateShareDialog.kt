@@ -1,8 +1,8 @@
 package com.example.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -38,24 +39,22 @@ fun RateShareDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    var selectedRating by remember { mutableStateOf(5) }
+    var selectedRating by remember { mutableIntStateOf(5) }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(22.dp),
             color = DarkSurface,
             tonalElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, HighDensityBorder, RoundedCornerShape(20.dp))
+                .border(1.dp, HighDensityBorder, RoundedCornerShape(22.dp))
                 .testTag("rate_share_dialog")
         ) {
             Column(
-                modifier = Modifier
-                    .padding(20.dp),
+                modifier = Modifier.padding(22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Header with close button
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -63,40 +62,41 @@ fun RateShareDialog(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(40.dp)
                             .clip(CircleShape)
-                            .background(AccentPurple.copy(alpha = 0.2f)),
+                            .background(WarningAmber.copy(alpha = 0.16f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Star,
                             contentDescription = "Rating",
                             tint = WarningAmber,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(22.dp)
                         )
                     }
 
                     IconButton(
                         onClick = onDismiss,
                         modifier = Modifier
-                            .size(28.dp)
+                            .size(40.dp)
                             .tvFocusHighlight(shape = CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Close",
                             tint = TextSecondary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
                     text = stringResource(R.string.rate_share_title),
                     color = TextPrimary,
-                    fontSize = 17.sp,
+                    fontFamily = DisplayFontFamily,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
@@ -107,37 +107,53 @@ fun RateShareDialog(
                     text = stringResource(R.string.rate_share_subtitle),
                     color = TextSecondary,
                     fontSize = 12.sp,
-                    lineHeight = 16.sp,
+                    lineHeight = 18.sp,
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
-                // Star Rating Row
+                // Interactive Spring-Animated Star Rating Row
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     for (i in 1..5) {
                         val isSelected = i <= selectedRating
-                        Icon(
-                            imageVector = if (isSelected) Icons.Default.Star else Icons.Outlined.Star,
-                            contentDescription = "Star $i",
-                            tint = if (isSelected) WarningAmber else TextSecondary.copy(alpha = 0.5f),
+                        val starScale by animateFloatAsState(
+                            targetValue = if (isSelected) 1.12f else 0.94f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessMedium
+                            ),
+                            label = "star_scale_$i"
+                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(32.dp)
+                                .size(44.dp)
                                 .clip(CircleShape)
                                 .clickable { selectedRating = i }
                                 .tvFocusHighlight(shape = CircleShape)
-                                .padding(2.dp)
                                 .testTag("star_rating_$i")
-                        )
+                        ) {
+                            Icon(
+                                imageVector = if (isSelected) Icons.Default.Star else Icons.Outlined.Star,
+                                contentDescription = "Rate $i stars",
+                                tint = if (isSelected) WarningAmber else TextSecondary.copy(alpha = 0.45f),
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .graphicsLayer {
+                                        scaleX = starScale
+                                        scaleY = starScale
+                                    }
+                            )
+                        }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Action Buttons: Rate Now & Share App
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -146,28 +162,27 @@ fun RateShareDialog(
                         onClick = { viewModel.onRateAppClicked(context) },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = NeonGreen,
-                            contentColor = Color.Black
+                            contentColor = Color(0xFF003816)
                         ),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
-                            .height(42.dp)
-                            .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
+                            .height(48.dp)
+                            .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
                             .testTag("rate_now_button")
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Star,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.rate_app_btn),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.rate_app_btn),
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
 
                     Button(
@@ -176,32 +191,30 @@ fun RateShareDialog(
                             containerColor = AccentPurple,
                             contentColor = Color.White
                         ),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
-                            .height(42.dp)
-                            .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
+                            .height(48.dp)
+                            .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
                             .testTag("share_app_button")
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.share_app_btn),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.share_app_btn),
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                // Secondary Actions: Remind Later & Don't Ask Again
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -229,9 +242,8 @@ fun RateShareDialog(
                     ) {
                         Text(
                             text = stringResource(R.string.never_ask_again),
-                            color = TextSecondary.copy(alpha = 0.7f),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Normal
+                            color = TextTertiary,
+                            fontSize = 10.sp
                         )
                     }
                 }

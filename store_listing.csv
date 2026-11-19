@@ -1,0 +1,993 @@
+"Language Code","Language","App Title","Short Description","Full Description"
+"en-US","English (United States)","PlayVitals: Gaming HUD & Stats","Real-time gaming performance HUD, latency meter, and telemetry monitor.","PlayVitals is a dedicated gaming companion and performance monitor designed to help mobile gamers track device vitals, analyze session stability, and improve gameplay responsiveness.
+
+REAL-TIME GAMING OVERLAY (HUD)
+• Monitor key device performance metrics while playing.
+• Track live network ping latency, available RAM, battery temperature, and display refresh rate.
+• Compact, draggable floating HUD with customizable opacity, scaling, and color themes.
+• Minimized pill view and expanded metric panel modes.
+
+POST-SESSION PERFORMANCE REPORTS
+• Automatically record telemetry summaries after each gaming session.
+• Review minimum available memory, peak thermal readings, and average network stability.
+• Inspect historical trend graphs across sessions to detect thermal throttling patterns.
+
+GRAPHICS & HARDWARE GUIDELINES
+• Access tailored graphics settings advice based on your device hardware specifications.
+• Understand the impact of resolution, frame rates, anti-aliasing, and shadow rendering on performance.
+• Practical tips for balancing visual fidelity and sustained battery life.
+
+GAMER REACTION & REFLEX TRAINER
+• Measure and train your reaction speed with interactive reflex drills.
+• Target blitz and precision timing modes to warm up before competitive matches.
+• Track your reaction time progression and personal bests.
+
+SMART GAME LAUNCHER & LIBRARY
+• Organize your installed games in a streamlined, accessible launcher shelf.
+• Filter games by custom categories and tag favorites for quick launching.
+• View quick statistics and session history per title.
+
+PRIVACY & ON-DEVICE TELEMETRY
+• All device performance metrics and session history are processed locally on your device.
+• Lightweight background usage designed to minimize resource consumption during gameplay."
+"es-419","Spanish (Latin America)","PlayVitals: HUD de Juegos","Monitor de rendimiento en juegos, HUD en tiempo real y telemetría del sistema.","PlayVitals es una herramienta de monitoreo y rendimiento para jugadores móviles que permite supervisar las estadísticas del dispositivo, analizar sesiones y optimizar la experiencia de juego.
+
+HUD FLOTANTE EN TIEMPO REAL
+• Supervisa métricas clave del sistema mientras juegas.
+• Consulta latencia de red (ping), memoria RAM libre, temperatura de batería y tasa de refresco.
+• Ventana flotante personalizable en posición, opacidad, escala y colores.
+• Modo compacto y panel expandido según tus preferencias.
+
+REPORTES DE SESIÓN Y RENDIMIENTO
+• Registra resúmenes de rendimiento tras cada partida.
+• Analiza memoria mínima, temperatura máxima y estabilidad de conexión.
+• Visualiza gráficos de tendencias para detectar caídas de rendimiento.
+
+GUÍA DE AJUSTES GRÁFICOS Y HARDWARE
+• Recomendaciones de configuración basadas en las especificaciones del dispositivo.
+• Conoce el impacto de resolución, cuadros por segundo y sombras en la fluidez.
+• Consejos prácticos para equilibrar calidad gráfica y consumo de batería.
+
+ENTRENADOR DE REFLEJOS Y PRECISIÓN
+• Mide tu tiempo de respuesta con ejercicios de reacción interactivos.
+• Prácticas de velocidad y precisión para calentar antes de competir.
+• Guarda tus mejores marcas y sigue tu progreso.
+
+BIBLIOTECA Y LANZADOR DE JUEGOS
+• Organiza tus títulos instalados en un panel ágil y accesible.
+• Clasifica por etiquetas y favoritos para un acceso más rápido.
+• Consulta estadísticas individuales por juego.
+
+PRIVACIDAD Y RENDIMIENTO EFICIENTE
+• La telemetría se procesa de forma local en tu dispositivo.
+• Diseño ligero enfocado en un consumo mínimo de recursos durante las partidas."
+"es-ES","Spanish (Spain)","PlayVitals: HUD de Juegos","Monitor de rendimiento en juegos, HUD en tiempo real y telemetría del sistema.","PlayVitals es una herramienta de monitorización para jugadores móviles que permite supervisar las estadísticas del dispositivo, analizar sesiones y optimizar la experiencia de juego.
+
+HUD FLOTANTE EN TIEMPO REAL
+• Supervisa métricas clave del sistema mientras juegas.
+• Consulta latencia de red (ping), memoria RAM libre, temperatura de batería y tasa de refresco.
+• Ventana flotante personalizable en posición, opacidad, escala y colores.
+• Modo compacto y panel expandido según tus preferencias.
+
+INFORMES DE SESIÓN Y RENDIMIENTO
+• Registra resúmenes de rendimiento tras cada partida.
+• Analiza memoria mínima, temperatura máxima y estabilidad de conexión.
+• Visualiza gráficos de tendencias para detectar caídas de rendimiento.
+
+GUÍA DE AJUSTES GRÁFICOS Y HARDWARE
+• Recomendaciones de configuración basadas en las especificaciones del dispositivo.
+• Conoce el impacto de resolución, cuadros por segundo y sombras en la fluidez.
+• Consejos prácticos para equilibrar calidad gráfica y consumo de batería.
+
+ENTRENADOR DE REFLEJOS Y PRECISIÓN
+• Mide tu tiempo de respuesta con ejercicios de reacción interactivos.
+• Prácticas de velocidad y precisión para calentar antes de competir.
+• Guarda tus mejores marcas y sigue tu progreso.
+
+BIBLIOTECA Y LANZADOR DE JUEGOS
+• Organiza tus títulos instalados en un panel ágil y accesible.
+• Clasifica por etiquetas y favoritos para un acceso más rápido.
+• Consulta estadísticas individuales por juego.
+
+PRIVACIDAD Y RENDIMIENTO EFICIENTE
+• La telemetría se procesa de forma local en tu dispositivo.
+• Diseño ligero enfocado en un consumo mínimo de recursos durante las partidas."
+"pt-BR","Portuguese (Brazil)","PlayVitals: HUD de Jogos","Monitor de desempenho para jogos, HUD flutuante e telemetria em tempo real.","PlayVitals é um utilitário de monitoramento de desempenho para jogadores mobile acompanharem as métricas do dispositivo, analisarem sessões e aprimorarem sua experiência.
+
+HUD FLUTUANTE EM TEMPO REAL
+• Acompanhe métricas essenciais do sistema durante o jogo.
+• Monitore ping de rede, memória RAM livre, temperatura da bateria e taxa de atualização de tela.
+• Painel flutuante ajustável em posição, opacidade, tamanho e estilo visual.
+• Alternância simples entre exibição compacta e detalhada.
+
+RELATÓRIOS PÓS-JOGO
+• Registros automáticos de estabilidade após cada sessão.
+• Avalie temperatura de pico, memória mínima e consistência de rede.
+• Gráficos históricos para identificar variações térmicas e de uso de memória.
+
+GUIA DE HARDWARE E CONFIGURAÇÕES GRÁFICAS
+• Dicas de ajustes gráficos adequadas às especificações do seu aparelho.
+• Entenda como taxa de quadros, resolução e sombras afetam o rendimento.
+• Boas práticas para equilibrar fidelidade visual e temperatura.
+
+TREINO DE REFLEXOS E TEMPO DE REAÇÃO
+• Avalie e aprimore sua velocidade de resposta com desafios de reflexo.
+• Testes de precisão para aquecimento antes de partidas competitivas.
+• Acompanhe suas melhores pontuações e evolução.
+
+ORGANIZADOR E INICIALIZADOR DE JOGOS
+• Reúna seus jogos instalados em um espaço prático.
+• Filtre por favoritos e categorias personalizadas.
+• Consulte histórico e estatísticas individuais.
+
+PRIVACIDADE E BAIXO CONSUMO
+• Processamento de telemetria local no próprio dispositivo.
+• Desenvolvido para funcionar com leveza sem interferir na jogabilidade."
+"pt-PT","Portuguese (Portugal)","PlayVitals: HUD de Jogos","Monitor de desempenho para jogos, HUD flutuante e telemetria em tempo real.","PlayVitals é uma ferramenta de monitorização de desempenho concebida para jogadores que pretendem acompanhar métricas do dispositivo e analisar sessões de jogo.
+
+HUD FLUTUANTE EM TEMPO REAL
+• Acompanhe métricas essenciais do sistema durante o jogo.
+• Monitorize latência de rede (ping), RAM livre, temperatura da bateria e taxa de atualização do ecrã.
+• Painel flutuante configurável em posição, opacidade e dimensões.
+• Alternância rápida entre visualização compacta e painel detalhado.
+
+RELATÓRIOS DE SESSÃO
+• Registo de estatísticas após cada sessão de jogo.
+• Análise de temperatura máxima, memória mínima e estabilidade de ligação.
+• Gráficos históricos para compreender o comportamento do dispositivo.
+
+GUIA DE DEFINIÇÕES GRÁFICAS E HARDWARE
+• Recomendações de configuração ajustadas às capacidades do dispositivo.
+• Informação clara sobre o impacto de resolução, fotogramas e sombras.
+• Orientações para equilibrar qualidade gráfica e autonomia de bateria.
+
+TREINADOR DE REFLEXOS E REAÇÃO
+• Teste e treine o tempo de reação com exercícios dinâmicos.
+• Módulos de precisão para aquecimento antes de jogos competitivos.
+• Acompanhamento de recordes pessoais.
+
+BIBLIOTECA E LANÇADOR DE JOGOS
+• Organize os seus jogos instalados num painel prático.
+• Filtros por etiquetas e lista de favoritos.
+• Estatísticas detalhadas por título.
+
+PRIVACIDADE E EFICIÊNCIA
+• Dados de telemetria processados localmente no dispositivo.
+• Execução leve com foco no baixo impacto de recursos."
+"fr-FR","French (France)","PlayVitals: HUD & Stats Jeu","Affichage tête haute en jeu, suivi du ping, de la RAM et de la température.","PlayVitals est un outil de suivi de performances pour joueurs mobiles, conçu pour surveiller les statistiques système, analyser les sessions et optimiser le confort de jeu.
+
+AFFICHAGE FLOTTANT EN TEMPS RÉEL (HUD)
+• Surveillez les métriques essentielles pendant vos parties.
+• Affichez le ping réseau, la mémoire RAM disponible, la température de la batterie et le taux de rafraîchissement.
+• Fenêtre flottante repositionnable avec réglages d'opacité, d'échelle et de thèmes.
+• Basculez entre un mode pilule minimaliste et un panneau complet.
+
+RAPPORTS DE SESSION ET STATISTIQUES
+• Enregistrement automatique des bilans de performance après chaque session.
+• Consultez la RAM minimale, la température maximale et la stabilité de latence.
+• Graphiques d'évolution pour détecter d'éventuelles baisses de régime thermique.
+
+GUIDE GRAPHIQUE ET MATÉRIEL
+• Recommandations de paramètres graphiques adaptées à la configuration de votre appareil.
+• Comprenez l'impact de la résolution, des IPS et des ombres sur la fluidité.
+• Conseils pratiques pour concilier qualité visuelle et autonomie de batterie.
+
+ENTRAÎNEMENT DES RÉFLEXES
+• Mesurez et améliorez votre temps de réaction grâce à des exercices interactifs.
+• Épreuves de vitesse et de précision idéales pour l'échauffement compétitif.
+• Historique des meilleurs temps et suivi des progrès.
+
+BIBLIOTHÈQUE ET LANCEUR DE JEUX
+• Regroupez l'ensemble de vos jeux installés dans une interface claire.
+• Classement par favoris et filtres par catégories.
+• Fiches détaillées et historique de jeu par titre.
+
+CONFIDENTIALITÉ ET LÉGÈRETÉ
+• Traitement local de toutes les données de télémétrie sur votre appareil.
+• Consommation de ressources optimisée pour préserver les performances."
+"de-DE","German (Germany)","PlayVitals: Gaming-HUD & Info","Echtzeit-Gaming-HUD, Latenzmesser und System-Telemetrie-Monitor.","PlayVitals ist ein Begleiter für Mobile-Gamer zur Überwachung von Gerätedaten, Analyse von Spielsitzungen und Optimierung der Leistung.
+
+ECHTZEIT-GAMING-OVERLAY (HUD)
+• Behalten Sie wichtige Leistungswerte während des Spielens im Blick.
+• Überwachen Sie Netzwerk-Ping, verfügbaren Arbeitsspeicher (RAM), Akkutemperatur und Bildwiederholfrequenz.
+• Frei verschiebbares Overlay mit anpassbarer Transparenz, Skalierung und Farbschemata.
+• Wechsel zwischen kompakter Pillenansicht und erweitertem Wertebereich.
+
+SITZUNGSBERICHTE & TELEMETRIE
+• Automatische Zusammenfassungen nach Beendigung Ihrer Spielsitzungen.
+• Analyse von minimalem RAM, Maximaltemperatur und Verbindungskonstanz.
+• Verlaufskurven zur Überprüfung von Leistungsstabilität und Throttling.
+
+GRAFIK- & HARDWARE-LEITFADEN
+• Hilfreiche Empfehlungen zur Grafikeinstellung passend zu den Spezifikationen Ihres Geräts.
+• Einfluss von Auflösung, Bildrate (FPS) und Schatteneffekten verständlich erklärt.
+• Tipps für das Gleichgewicht zwischen Darstellungsqualität und Akkulaufzeit.
+
+REAKTIONS- & REFLEXTRAINER
+• Testen und trainieren Sie Ihre Reaktionsgeschwindigkeit mit interaktiven Übungen.
+• Ziel- und Timing-Drills für das Aufwärmen vor Wettkampfmatches.
+• Übersicht über persönliche Bestzeiten und Trainingsfortschritte.
+
+SPIELBIBLIOTHEK & LAUNCHER
+• Strukturierte Übersicht aller installierten Spiele an einem zentralen Ort.
+• Filtern nach Favoriten und individuellen Kategorien für schnellen Start.
+• Detaillierte Statistiken zu jedem Spieltitel.
+
+DATENSCHUTZ & EFFIZIENZ
+• Lokale Verarbeitung aller Telemetriedaten direkt auf Ihrem Gerät.
+• Ressourcenschonender Betrieb ohne Beeinträchtigung des Spielablaufs."
+"it-IT","Italian (Italy)","PlayVitals: HUD di Gioco","Monitor delle prestazioni di gioco, HUD in tempo reale e telemetria di sistema.","PlayVitals è un'applicazione di monitoraggio delle prestazioni per videogiocatori su dispositivi mobili, creata per tenere traccia dei parametri di sistema e analizzare le sessioni di gioco.
+
+HUD FLUTTUANTE IN TEMPO REALE
+• Controlla i principali parametri di prestazione mentre giochi.
+• Monitora latenza di rete (ping), RAM libera, temperatura della batteria e frequenza di aggiornamento dello schermo.
+• Finestra mobile riposizionabile con regolazione di opacità, dimensioni e colori.
+• Modalità compatta o pannello esteso per una lettura agevole.
+
+REPORT E STATISTICHE DI SESSIONE
+• Registrazione automatica dei riepiloghi al termine di ogni sessione.
+• Analisi di memoria minima, picchi di temperatura e stabilità della connessione.
+• Grafici di andamento per verificare la costanza delle prestazioni nel tempo.
+
+GUIDA A HARDWARE E GRAFICA
+• Consigli di configurazione grafica su misura per le caratteristiche del tuo dispositivo.
+• Indicazioni sull'impatto di risoluzione, framerate e ombre sulle prestazioni.
+• Suggerimenti pratici per bilanciare qualità visiva e durata della batteria.
+
+ALLENAMENTO DEI RIFLESSI
+• Misura e allena i tempi di reazione con esercizi dedicati.
+• Prove di rapidità e precisione per il riscaldamento prima delle partite competitive.
+• Monitoraggio dei record personali e dei miglioramenti.
+
+LAUNCHER E LIBRERIA GIOCHI
+• Organizza i tuoi giochi installati in una schermata ordinata e immediata.
+• Filtra per preferiti e categorie personalizzate per un avvio rapido.
+• Statistiche dettagliate per ciascun titolo.
+
+PRIVATEZZA ED EFFICIENZA
+• Elaborazione interamente locale dei dati di telemetria sul dispositivo.
+• Struttura leggera progettata per ridurre al minimo l'utilizzo delle risorse di sistema."
+"vi","Vietnamese (Vietnam)","PlayVitals: HUD Game & Bộ nhớ","Theo dõi hiệu năng game, ping mạng, RAM và nhiệt độ pin thời gian thực.","PlayVitals là tiện ích theo dõi hiệu năng và quản lý trò chơi dành cho game thủ di động, hỗ trợ giám sát thông số phần cứng, phân tích phiên chơi và rèn luyện phản xạ.
+
+HUD NỔI THỜI GIAN THỰC
+• Theo dõi các chỉ số phần cứng quan trọng ngay trong khi chơi game.
+• Hiển thị độ trễ mạng (ping), dung lượng RAM khả dụng, nhiệt độ pin và tần số quét màn hình.
+• Cửa sổ nổi có thể di chuyển, tùy chỉnh độ mờ, kích thước và màu sắc.
+• Chuyển đổi linh hoạt giữa giao diện thu nhỏ gọn gàng và bảng chi tiết.
+
+BÁO CÁO VÀ THỐNG KÊ PHIÊN CHƠI
+• Tự động lưu trữ tổng kết hiệu năng sau mỗi phiên chơi game.
+• Xem lại mức RAM tối thiểu, nhiệt độ cao nhất và độ ổn định của đường truyền.
+• Biểu đồ xu hướng giúp phát hiện tình trạng giảm hiệu năng do nhiệt độ.
+
+HƯỚNG DẪN CÀI ĐẶT ĐỒ HỌA & PHẦN CỨNG
+• Gợi ý thiết lập đồ họa phù hợp với cấu hình thiết bị của bạn.
+• Hiểu rõ tác động của độ phân giải, tốc độ khung hình và hiệu ứng đổ bóng.
+• Lời khuyên thực tế để cân bằng giữa chất lượng hình ảnh và thời lượng pin.
+
+LUYỆN TẬP PHẢN XẠ & TỐC ĐỘ
+• Đo lường và cải thiện thời gian phản xạ thông qua các bài tập tương tác.
+• Chế độ luyện phản xạ nhanh và căn thời gian chuẩn xác trước trận đấu.
+• Lưu lại kỷ lục cá nhân và theo dõi tiến độ luyện tập.
+
+TRÌNH KHỞI CHẠY & QUẢN LÝ THƯ VIỆN GAME
+• Tập hợp các trò chơi đã cài đặt vào một kệ khởi chạy gọn gàng.
+• Lọc theo danh mục và đánh dấu trò chơi yêu thích để mở nhanh chóng.
+• Xem lịch sử và thông số từng trò chơi.
+
+BẢO MẬT & TIẾT KIỆM TÀI NGUYÊN
+• Mọi dữ liệu giám sát đều được xử lý cục bộ trên thiết bị của bạn.
+• Thiết kế tối ưu nhẹ nhàng, hạn chế tiêu tốn tài nguyên khi chơi game."
+"ja-JP","Japanese (Japan)","PlayVitals: ゲームHUD＆情報","ゲームプレイ中のリアルタイムHUD、Ping測定、システム情報モニター。","PlayVitalsは、モバイルゲーマー向けに端末の稼働状況を可視化し、セッション分析とゲーム体験の向上をサポートするパフォーマンスモニターアプリです。
+
+リアルタイム オーバーレイHUD
+• ゲームプレイ中に端末の重要ステータスを即座に確認できます。
+• ネットワークPing（レイテンシ）、空きRAM容量、バッテリー温度、画面リフレッシュレートを表示。
+• 位置を自由に移動できるフローティングHUD。透明度、サイズ、テーマカラーの変更に対応。
+• 画面を邪魔しないコンパクト表示と詳細パネルを切り替え可能。
+
+セッションレポートと履歴分析
+• プレイ終了後にパフォーマンス概要を自動集計。
+• 最低空きメモリ、最高バッテリー温度、ネットワーク安定性の履歴を確認。
+• トレンドグラフにより長時間のプレイに伴う発熱や負荷の傾向を把握。
+
+グラフィック設定＆ハードウェアガイド
+• お使いの端末スペックに合わせたグラフィック設定のヒントを提供。
+• 解像度、フレームレート、影の描写などが動作に与える影響を解説。
+• 描画品質とバッテリー持ちのバランスを考慮した実践的なアドバイス。
+
+反射神経＆リアクショントレーナー
+• インタラクティブな反射テストで反応速度を計測・トレーニング。
+• 対戦前のウォームアップに適したスピード＆タイミング練習機能。
+• ベストタイムの記録と成長の推移を管理。
+
+ゲームランチャー＆ライブラリ管理
+• インストール済みゲームを一覧で整理できる専用シェルフ。
+• お気に入り登録やタグ分類により素早い起動が可能。
+• ゲームごとのプレイ統計とセッション履歴を表示。
+
+プライバシーと軽量設計
+• テレメトリデータはすべて端末内で安全に処理されます。
+• ゲーム中の負荷を最小限に抑える省リソース設計。"
+"ko-KR","Korean (South Korea)","PlayVitals: 게임 HUD 및 모니터","실시간 게임 성능 HUD, 네트워크 핑 측정, 메모리 및 배터리 온도 모니터.","PlayVitals는 모바일 게이머가 기기 상태를 실시간으로 확인하고 플레이 세션을 분석할 수 있도록 돕는 게임 성능 모니터링 도구입니다.
+
+실시간 플로팅 게임 HUD
+• 게임 플레이 중 주요 기기 성능 지표를 화면 위에 표시합니다.
+• 네트워크 핑(지연 시간), 사용 가능한 RAM, 배터리 온도, 화면 주사율 확인.
+• 자유롭게 위치를 이동할 수 있는 오버레이로 투명도, 크기 및 테마 색상 설정 지원.
+• 컴팩트 모드와 상세 패널 모드를 필요에 따라 전환.
+
+세션 분석 및 성능 리포트
+• 게임 세션 종료 후 기기 성능 요약 정보를 자동으로 정리.
+• 최소 여유 메모리, 최고 배터리 온도, 네트워크 안정성 확인.
+• 추세 그래프를 통해 장시간 플레이 시 발열 및 성능 변화 분석.
+
+그래픽 설정 및 기기 가이드
+• 기기 사양에 맞춘 그래픽 옵션 설정 팁 제공.
+• 해상도, 프레임 레이트, 그림자 효과가 성능에 미치는 영향 안내.
+• 그래픽 품질과 배터리 효율의 균형을 맞추는 실용적인 조언.
+
+반응 속도 트레이너
+• 반응 속도를 측정하고 단축할 수 있는 미니 트레이닝 기능.
+• 경쟁전 시작 전 손풀기에 적합한 타이밍 연습 모드.
+• 최고 기록 저장 및 기록 향상 추적.
+
+게임 런처 및 라이브러리 관리
+• 설치된 게임들을 한곳에 깔끔하게 모아두는 런처 선반.
+• 즐겨찾기 지정과 카테고리 필터로 빠른 게임 실행 지원.
+• 타이틀별 플레이 시간 및 세션 기록 확인.
+
+개인정보 보호 및 경량화
+• 기기 모니터링 데이터는 외부 전송 없이 기기 내부에서만 처리됩니다.
+• 게임 실행에 지장을 주지 않도록 리소스 소모를 최소화한 최적화 구조."
+"zh-CN","Chinese (Simplified)","PlayVitals: 游戏HUD与监测","实时游戏性能HUD悬浮窗，网络Ping延迟与内存温度监控工具。","PlayVitals 是一款专为移动游戏玩家打造的硬件监控与游戏辅助工具，帮助玩家实时了解设备状态、分析对局性能并提升反应速度。
+
+实时游戏性能悬浮窗 (HUD)
+• 游戏过程中随时查看设备运行关键指标。
+• 实时监测网络延迟(Ping)、可用运行内存(RAM)、电池温度与屏幕刷新率。
+• 支持自由拖动位置，可自定义透明度、缩放比例与主题颜色。
+• 提供极简胶囊视图与完整数据面板两种模式。
+
+对局总结与性能报告
+• 游戏结束后自动记录并生成性能统计摘要。
+• 查阅最低剩余内存、最高发热温度与网络连接稳定性。
+• 历史趋势图表帮助分析长时间游玩时的性能变化。
+
+画质设置与硬件参考指南
+• 结合设备硬件规格提供实用的游戏画质配置建议。
+• 深入解析分辨率、帧率、抗锯齿及阴影渲染对流畅度的影响。
+• 协助玩家在画面效果与续航发热之间取得良好平衡。
+
+反应力与手速训练器
+• 通过互动测试测量并训练玩家的视觉反应时间。
+• 适合在竞技排位赛前进行手指预热与专注度练习。
+• 记录个人历史最佳成绩并追踪提升走势。
+
+游戏管理与快速启动架
+• 集中管理已安装的游戏，打造清爽快捷的游戏库。
+• 支持收藏夹标记与标签过滤，快速开启常用游戏。
+• 查看单款游戏的游玩时长与对局记录。
+
+本地处理与轻量化设计
+• 所有设备监控数据均在本地安全处理。
+• 软件经过轻量化优化，在后台运行时尽量减少资源占用。"
+"zh-TW","Chinese (Traditional)","PlayVitals: 遊戲HUD與監測","即時遊戲效能HUD懸浮窗，網路Ping延遲與記憶體溫度監控工具。","PlayVitals 是一款專為手機遊戲玩家設計的硬體監控與遊戲輔助工具，協助玩家即時掌握裝置狀態、分析遊玩效能並提升反應敏捷度。
+
+即時遊戲效能懸浮窗 (HUD)
+• 遊戲過程中隨時掌握裝置運行的關鍵數據。
+• 即時監控網路延遲 (Ping)、可用記憶體 (RAM)、電池溫度與螢幕更新率。
+• 支援自由拖曳位置，可自訂透明度、縮放比例與主題色彩。
+• 提供極簡膠囊外觀與詳細數據面板兩種顯示方式。
+
+遊玩總結與效能報告
+• 遊戲結束後自動整理並記錄效能統計摘要。
+• 檢視最低可用記憶體、最高發熱溫度與網路連線穩定度。
+• 透過歷史趨勢圖表評估長時間遊玩時的效能表現。
+
+畫質設定與硬體參考指南
+• 根據裝置硬體規格提供合適的遊戲畫質設定建議。
+• 說明解析度、幀率及陰影效果對流暢度的影響。
+• 協助在畫面細緻度與電池續航力之間取得良好平衡。
+
+反應速度與敏捷度訓練
+• 透過互動測驗量測並訓練玩家的視覺反應時間。
+• 適合在競技對戰前進行手感暖身與專注力練習。
+• 紀錄個人歷史最佳成績並追蹤進步歷程。
+
+遊戲管理與快速啟動架
+• 集中整理已安裝的遊戲，建立乾淨便捷的遊戲庫。
+• 支援常用最愛標記與標籤分類，快速啟動遊戲。
+• 瀏覽各款遊戲的遊玩歷史與統計數據。
+
+本機處理與輕巧架構
+• 所有監控數據均於本機端處理，保障個人隱私。
+• 輕量化架構設計，降低在遊戲執行期間的系統負擔。"
+"ar","Arabic","PlayVitals: مراقب أداء الألعاب","مراقبة أداء الألعاب في الوقت الفعلي ومتابعة زمن الاستجابة والذاكرة.","تطبيق PlayVitals هو أداة مخصصة للاعبي الهواتف الذكية لمتابعة حالة الجهاز أثناء اللعب وتحليل استقرار الأداء.
+
+واجهة مراقبة عائمة أثناء اللعب (HUD)
+• متابعة مؤشرات الأداء الحيوية للجهاز أثناء تشغيل الألعاب.
+• مراقبة زمن استجابة الشبكة (Ping)، الذاكرة العشوائية المتاحة، حرارة البطارية ومعدل تحديث الشاشة.
+• نافذة عائمة قابلة للتحريك مع إمكانية تعديل الشفافية والحجم والألوان.
+• التبديل السهل بين العرض المصغر والشاشة المفصلة.
+
+تقارير الأداء بعد انتهاء اللعب
+• تسجيل تلقائي لملخصات الأداء بعد كل جلسة لعب.
+• مراجعة أدنى مستوى للذاكرة، وأعلى درجة حرارة، واستقرار الاتصال.
+• رسوم بيانية لمتابعة استقرار الأداء بمرور الوقت.
+
+دليل إعدادات الرسوميات والعتاد
+• نصائح مخصصة لضبط الرسوميات وفق إمكانيات جهازك.
+• فهم تأثير الدقة ومعدل الإطارات والظلال على سلاسة التجربة.
+• إرشادات عملية لتحقيق التوازن بين جودة الصورة وعمر البطارية.
+
+تدريب سرعة الاستجابة وردود الفعل
+• قياس وتطوير سرعة رد الفعل من خلال تدريبات تفاعلية.
+• تمارين دقة وسرعة للإحماء قبل المباريات التنافسية.
+• متابعة أفضل النتائج وتطور مستواك الشخصي.
+
+مكتبة ومشغل الألعاب
+• تنظيم الألعاب المثبتة في واجهة سهلة وسريعة الوصول.
+• تصنيف الألعاب حسب الفئات والمفضلة لتشغيل أسرع.
+• إحصائيات مفصلة لكل لعبة بشكل مستقل.
+
+الخصوصية والكفاءة
+• معالجة جميع بيانات القياس محلياً على جهازك.
+• تصميم خفيف ومحسن لتقليل استهلاك الموارد أثناء اللعب."
+"ru-RU","Russian (Russia)","PlayVitals: Игровой HUD","Мониторинг производительности в играх, оверлей HUD, пинг и температура.","PlayVitals — инструмент мониторинга производительности для мобильных геймеров, помогающий отслеживать параметры устройства и анализировать стабильность игровых сессий.
+
+ПЛАВАЮЩИЙ ИГРОВОЙ HUD ОВЕРЛЕЙ
+• Контролируйте ключевые показатели прямо во время игры.
+• Отслеживайте пинг сети, свободную оперативную память, температуру аккумулятора и частоту обновления экрана.
+• Настраиваемое окно: свободное перемещение, регулировка прозрачности, масштаба и цветовых тем.
+• Переключение между компактным мини-режимом и подробной панелью.
+
+ОТЧЕТЫ ПО ИТОГАМ ИГРОВЫХ СЕССИЙ
+• Автоматическое сохранение статистики после завершения игры.
+• Анализ минимального запаса памяти, пиковой температуры и стабильности связи.
+• Наглядные графики для выявления просадок и нагрева при длительных сессиях.
+
+РУКОВОДСТВО ПО ГРАФИКЕ И ОБОРУДОВАНИЮ
+• Рекомендации по настройке графики под характеристики вашего устройства.
+• Оценка влияния разрешения, частоты кадров и теней на плавность геймплея.
+• Практические советы для баланса между качеством картинки и автономностью.
+
+ТРЕНИРОВКА РЕАКЦИИ И РЕФЛЕКСОВ
+• Измерение и тренировка скорости реакции с помощью интерактивных упражнений.
+• Упражнения на скорость и точность для разминки перед соревновательными матчами.
+• Сохранение личных рекордов и отслеживание прогресса.
+
+ЛАУНЧЕР И БИБЛИОТЕКА ИГР
+• Удобный каталог для запуска всех установленных игр из одного места.
+• Быстрый доступ к избранным проектам и фильтрация по категориям.
+• Детальная статистика времени и сессий для каждой игры.
+
+КОНФИДЕНЦИАЛЬНОСТЬ И БЫСТРОДЕЙСТВИЕ
+• Вся телеметрия обрабатывается локально на вашем устройстве.
+• Оптимизированный легкий код без лишней нагрузки на систему."
+"hi-IN","Hindi (India)","PlayVitals: गेमिंग HUD","रीयल-टाइम गेमिंग परफॉर्मेंस HUD, पिंग लेटेंसी, मेमोरी और तापमान मॉनिटर।","PlayVitals मोबाइल गेमर्स के लिए एक उपयोगी परफॉर्मेंस मॉनिटर ऐप है, जिसकी मदद से आप गेम खेलते समय डिवाइस की स्थिति देख सकते हैं और खेल के अनुभव को बेहतर बना सकते हैं।
+
+रीयल-टाइम गेमिंग HUD ओवरले
+• गेमिंग के दौरान डिवाइस के मुख्य परफॉर्मेंस मेट्रिक्स पर नजर रखें।
+• नेटवर्क पिंग, उपलब्ध RAM मेमोरी, बैटरी तापमान और स्क्रीन रिफ्रेश रेट देखें।
+• कस्टमाइज़ करने योग्य फ्लोटिंग विंडो: ट्रांसपेरेंसी, साइज़ और रंगों में बदलाव की सुविधा।
+• कॉम्पैक्ट व्यू और विस्तृत पैनल के बीच आसान स्विचिंग।
+
+गेम सेशन रिपोर्ट्स और विश्लेषण
+• हर गेम सेशन के बाद परफॉर्मेंस का संक्षिप्त विवरण देखें।
+• न्यूनतम उपलब्ध मेमोरी, अधिकतम तापमान और नेटवर्क स्थिरता की जांच करें।
+• समय के साथ डिवाइस के व्यवहार को समझने के लिए ट्रेंड ग्राफ देखें।
+
+ग्राफिक्स और हार्डवेयर गाइड
+• डिवाइस की क्षमता के अनुसार सही ग्राफिक्स सेटिंग्स के सुझाव।
+• रिज़ॉल्यूशन, फ्रेम रेट और शैडो इफेक्ट्स का गेमप्ले पर प्रभाव समझें।
+• बेहतर विजुअल क्वालिटी और बैटरी लाइफ में संतुलन बनाने के सुझाव।
+
+रिफ्लेक्स और रिएक्शन स्पीड ट्रेनर
+• प्रतिक्रिया समय मापने और सुधारने के लिए इंटरएक्टिव अभ्यास।
+• प्रतिस्पर्धी मैचों से पहले हाथ और नजरों के वॉर्म-अप के लिए उपयोगी।
+• अपने व्यक्तिगत रिकॉर्ड और प्रगति को ट्रैक करें।
+
+स्मार्ट गेम लॉन्चर
+• इंस्टॉल किए गए सभी गेम्स को एक साफ-सुथरी लाइब्रेरी में व्यवस्थित करें।
+• पसंदीदा गेम्स को टैग करें और तेजी से लॉन्च करें।
+• प्रत्येक गेम के खेलने का समय और आंकड़े देखें।
+
+प्राइवेसी और हल्का डिज़ाइन
+• सभी मॉनिटरिंग डेटा आपके डिवाइस पर ही प्रोसेस होते हैं।
+• गेमिंग के दौरान डिवाइस पर न्यूनतम लोड डालने वाला अनुकूलित ढांचा।"
+"id","Indonesian (Indonesia)","PlayVitals: HUD Game & Info","Monitor performa game real-time, pengukur ping, RAM, dan suhu perangkat.","PlayVitals adalah aplikasi pemantau performa untuk gamer ponsel guna memonitor statistik perangkat, menganalisis sesi bermain, dan mengoptimalkan kenyamanan bermain game.
+
+OVERLAY HUD GAME REAL-TIME
+• Pantau metrik performa penting saat sedang bermain game.
+• Cek latensi jaringan (ping), sisa RAM yang tersedia, suhu baterai, dan refresh rate layar.
+• Panel mengambang yang dapat digeser, disesuaikan transparansi, ukuran, dan warnanya.
+• Pilihan tampilan ringkas berbentuk pil atau panel metrik lengkap.
+
+LAPORAN SESI PERMAINAN
+• Rekap performa otomatis setelah setiap sesi permainan selesai.
+• Periksa catatan RAM minimum, suhu puncak, dan kestabilan koneksi.
+• Grafik riwayat untuk melihat konsistensi performa dari waktu ke waktu.
+
+PANDUAN GRAFIK & PERANGKAT KERAS
+• Saran pengaturan grafis berdasarkan spesifikasi perangkat Anda.
+• Pahami pengaruh resolusi, frame rate, dan efek bayangan terhadap kelancaran game.
+• Tips praktis untuk menyeimbangkan kualitas visual dan daya tahan baterai.
+
+LATIHAN REFLEKS & KECEPATAN REAKSI
+• Ukur dan latih waktu reaksi visual melalui latihan interaktif.
+• Latihan kecepatan dan ketepatan waktu untuk pemanasan sebelum pertandingan kompetitif.
+• Pantau rekor terbaik pribadi dan progres latihan Anda.
+
+PELUNCUR & PENGELOLA GAME
+• Susun game yang terpasang dalam satu rak peluncur yang rapi.
+• Filter berdasarkan kategori dan tandai game favorit untuk akses cepat.
+• Lihat riwayat sesi dan statistik bermain untuk setiap judul game.
+
+PRIVASI DAN PENGGUNAAN RINGAN
+• Seluruh data telemetri diproses secara lokal di perangkat Anda.
+• Dirancang ringan agar tidak membebani performa saat bermain game."
+"th","Thai (Thailand)","PlayVitals: เกม HUD และสถานะ","มอนิเตอร์ประสิทธิภาพการเล่นเกมแบบเรียลไทม์ ตรวจสอบปิง แรม และอุณหภูมิ","PlayVitals คือเครื่องมือตรวจสอบประสิทธิภาพสำหรับผู้เล่นเกมมือถือ ช่วยติดตามสถานะของอุปกรณ์ วิเคราะห์ข้อมูลการเล่น และเสริมประสบการณ์การเล่นเกมให้ราบรื่นยิ่งขึ้น
+
+หน้าต่างลอยแสดงสถานะแบบเรียลไทม์ (HUD)
+• ตรวจสอบข้อมูลประสิทธิภาพการทำงานหลักได้ตลอดการเล่นเกม
+• แสดงค่าความหน่วงของเครือข่าย (Ping), แรมที่พร้อมใช้งาน, อุณหภูมิแบตเตอรี่ และอัตรารีเฟรชหน้าจอ
+• หน้าต่างลอยปรับตำแหน่งได้อย่างอิสระ พร้อมตัวเลือกปรับความโปร่งแสง ขนาด และโทนสี
+• สลับระหว่างมุมมองขนาดกะทัดรัดและแผงข้อมูลแบบเต็มได้อย่างสะดวก
+
+รายงานสรุปผลหลังการเล่น
+• บันทึกสรุปประสิทธิภาพโดยอัตโนมัติหลังจบการเล่นแต่ละเซสชัน
+• ตรวจสอบระดับแรมน้อยที่สุด อุณหภูมิสูงสุด และความเสถียรของสัญญาณ
+• กราฟแนวโน้มช่วยวิเคราะห์พฤติกรรมของอุปกรณ์เมื่อเล่นเกมเป็นเวลานาน
+
+คำแนะนำด้านกราฟิกและฮาร์ดแวร์
+• คำแนะนำการปรับแต่งกราฟิกให้สอดคล้องกับสเปกของอุปกรณ์
+• ทำความเข้าใจผลกระทบของความละเอียด เฟรมเรต และการประมวลผลเงาต่อความลื่นไหล
+• เคล็ดลับการสร้างสมดุลระหว่างคุณภาพกราฟิกและการประหยัดพลังงานแบตเตอรี่
+
+ฝึกฝนปฏิกิริยาตอบสนองและความแม่นยำ
+• วัดผลและฝึกฝนความเร็วในการตอบสนองด้วยแบบทดสอบเชิงโต้ตอบ
+• โหมดฝึกความเร็วและความแม่นยำ เหมาะสำหรับการวอร์มอัปก่อนลงแข่ง
+• บันทึกสถิติที่ดีที่สุดและติดตามพัฒนาการส่วนตัว
+
+ตัวเปิดเกมและจัดระเบียบคลังเกม
+• รวบรวมเกมทั้งหมดที่ติดตั้งไว้ในหน้าเปิดเกมที่ใช้งานง่าย
+• คัดกรองตามหมวดหมู่และตั้งค่าเกมโปรดเพื่อการเข้าถึงที่รวดเร็ว
+• ตรวจสอบระยะเวลาการเล่นและสถิติแยกตามรายชื่อเกม
+
+ความเป็นส่วนตัวและการทำงานที่เบาเครื่อง
+• ข้อมูลการตรวจวัดทั้งหมดได้รับการประมวลผลภายในอุปกรณ์ของคุณเท่านั้น
+• ออกแบบให้ทำงานอย่างมีประสิทธิภาพโดยใช้ทรัพยากรระบบน้อยที่สุด"
+"tr-TR","Turkish (Turkey)","PlayVitals: Oyun HUD ve Durum","Gerçek zamanlı oyun performans göstergesi, ping, RAM ve sıcaklık monitörü.","PlayVitals, mobil oyuncuların cihaz durumunu takip etmelerine, oyun oturumlarını analiz etmelerine ve oyun deneyimini iyileştirmelerine yardımcı olan bir performans monitörüdür.
+
+GERÇEK ZAMANLI OYUN HUD GÖSTERGESİ
+• Oyun sırasında temel performans verilerini anlık olarak izleyin.
+• Ağ gecikmesi (ping), boş RAM miktarı, pil sıcaklığı ve ekran yenileme hızını takip edin.
+• Konumu değiştirilebilir, şeffaflık, boyut ve renk temaları ayarlanabilir kayan panel.
+• Kompakt hap görünümü veya genişletilmiş metrik paneli seçenekleri.
+
+OTURUM SONU PERFORMANS RAPORLARI
+• Her oyun oturumunun ardından performans özetlerini otomatik kaydedin.
+• Minimum boş bellek, en yüksek sıcaklık ve bağlantı kararlılığı değerlerini inceleyin.
+• Zaman içindeki eğilim grafikleriyle cihazın ısınma ve performans değişimlerini görün.
+
+GRAFİK VE DONANIM REHBERİ
+• Cihazınızın donanım özelliklerine uygun grafik ayarı önerileri.
+• Çözünürlük, kare hızı (FPS) ve gölge ayarlarının akıcılığa etkisini öğrenin.
+• Görsel kalite ile pil ömrünü dengelemeye yönelik pratik tavsiyeler.
+
+REFLEKS VE TEPKİ SÜRESİ ÇALIŞMASI
+• Etkileşimli alıştırmalarla tepki sürenizi ölçün ve geliştirin.
+• Rekabetçi maçlar öncesinde el ve göz koordinasyonunu ısıtmak için hız çalışmaları.
+• En iyi derecelerinizi kaydedin ve ilerlemenizi takip edin.
+
+OYUN BAŞLATICI VE KÜTÜPHANE
+• Yüklü oyunlarınızı düzenli bir başlatıcı rafında toplayın.
+• Hızlı başlatma için favorileri etiketleyin ve kategorilere göre filtreleyin.
+• Oyun bazında oynama süresi ve oturum geçmişini görüntüleyin.
+
+GİZLİLİK VE DÜŞÜK KAYNAK TÜKETİMİ
+• Tüm telemetri verileri yerel olarak cihazınızda işlenir.
+• Oyun performansını etkilememek için hafif ve optimize bir yapıda çalışır."
+"pl-PL","Polish (Poland)","PlayVitals: HUD do Gier","Monitor wydajności w grach w czasie rzeczywistym, licznik pingu, RAM i bateria.","PlayVitals to narzędzie do monitorowania wydajności dla graczy mobilnych, umożliwiające śledzenie parametrów urządzenia, analizę sesji i optymalizację rozgrywki.
+
+PŁYWAJĄCY HUD W CZASIE RZECZYWISTYM
+• Kontroluj kluczowe wskaźniki urządzenia podczas grania.
+• Śledź ping sieciowy, dostępną pamięć RAM, temperaturę baterii i częstotliwość odświeżania ekranu.
+• Pływające okno z opcją przesuwania, dostosowania przezroczystości, skali i motywów kolorystycznych.
+• Szybkie przełączanie między trybem kompaktowym a pełnym panelem statystyk.
+
+RAPORTY Z SESJI GRY
+• Automatyczne podsumowania stabilności po zakończeniu rozgrywki.
+• Wgląd w minimalną pamięć RAM, szczytową temperaturę oraz stabilność połączenia.
+• Wykresy trendów ułatwiające ocenę zachowania telefonu podczas dłuższych rozgrywek.
+
+PRZEWODNIK PO GRAFICE I SPRZĘCIE
+• Wskazówki dotyczące ustawień graficznych dopasowane do możliwości telefonu.
+• Wpływ rozdzielczości, klatkażu (FPS) i cieni na płynność animacji.
+• Porady pomagające pogodzić jakość grafiki z czasem pracy na baterii.
+
+TRENING REFLEKSU I CZASU REAKCJI
+• Mierz i poprawiaj czas reakcji za pomocą interaktywnych ćwiczeń.
+• Zadania na szybkość i precyzję idealne do rozgrzewki przed meczami rankingowymi.
+• Śledzenie najlepszych wyników i postępów w treningu.
+
+BIBLIOTEKA I LAUNCHER GIER
+• Uporządkuj zainstalowane gry w przejrzystym launcherze.
+• Filtruj według kategorii i oznaczaj ulubione tytuły dla szybkiego startu.
+• Szczegółowe statystyki czasu gry dla każdej pozycji.
+
+PRYWATNOŚĆ I LEKKOŚĆ DZIAŁANIA
+• Wszystkie dane telemetryczne są przetwarzane wyłącznie lokalnie na urządzeniu.
+• Zoptymalizowana konstrukcja minimalizująca zużycie zasobów w trakcie gry."
+"nl-NL","Dutch (Netherlands)","PlayVitals: Gaming HUD & Stats","Realtime gaming-prestatiemonitor, HUD-overlay, ping, RAM en temperatuur.","PlayVitals is een prestatiemonitor voor mobiele gamers om apparaatstatistieken bij te houden, spelsessies te analyseren en gameplay-stabiliteit te evalueren.
+
+REALTIME GAMING OVERLAY (HUD)
+• Bekijk essentiële prestatiegegevens rechtstreeks tijdens het gamen.
+• Houd netwerkping, beschikbaar RAM-geheugen, batterijtemperatuur en schermverversingssnelheid in de gaten.
+• Zwevend venster met instelbare positie, transparantie, grootte en kleurenthema's.
+• Wissel eenvoudig tussen een compacte weergave en een uitgebreid gegevenspaneel.
+
+SESSIERAPPORTEN EN PRESTATIE-INZICHT
+• Automatische overzichten na afloop van elke speelsessie.
+• Bekijk het minimale vrije geheugen, piektemperaturen en netwerkstabiliteit.
+• Trendgrafieken om prestatieverloop bij langdurig spelen in kaart te brengen.
+
+GRAFISCHE EN HARDWAREGIDS
+• Praktische tips voor grafische instellingen afgestemd op de specificaties van uw toestel.
+• Inzicht in de invloed van resolutie, framerate en schaduwen op de soepelheid van spellen.
+• Advies voor een goede balans tussen visuele kwaliteit en batterijverbruik.
+
+REACTIE- EN REFLEXTRAINER
+• Meet en train uw reactiesnelheid met interactieve oefeningen.
+• Snelheids- en precisietrainingen ter voorbereiding op competitieve wedstrijden.
+• Houd persoonlijke records en vooruitgang bij.
+
+GAME LAUNCHER EN BIBLIOTHEEK
+• Beheer geïnstalleerde spellen in een overzichtelijke gamelauncher.
+• Filter op categorieën en markeer favorieten voor snelle toegang.
+• Bekijk statistieken en speeltijd per spel.
+
+PRIVACY EN LICHT GEWICHT
+• Alle telemetriegegevens worden uitsluitend lokaal op uw toestel verwerkt.
+• Geoptimaliseerd voor een minimaal batterij- en systeemverbruik tijdens het spelen."
+"sv-SE","Swedish (Sweden)","PlayVitals: Spel-HUD & Monitor","Prestandamonitor för spel i realtid, HUD-overlay, ping, RAM och temperatur.","PlayVitals är ett prestandaverktyg för mobilspelare som vill övervaka enhetsstatistik, analysera spelsessioner och optimera spelupplevelsen.
+
+FLYTTBAR SPEL-HUD I REALTID
+• Följ enhetens prestanda direkt medan du spelar.
+• Se nätverksping (latens), ledigt RAM-minne, batteritemperatur och skärmens uppdateringsfrekvens.
+• Anpassningsbar flytande ruta: justera opacitet, storlek och färgteman.
+• Växla smidigt mellan kompakt läge och detaljerad panel.
+
+SESSIONSRAPPORTER OCH STATISTIK
+• Automatiska sammanfattningar efter avslutade spelsessioner.
+• Se lägsta lediga minne, maxtemperatur och nätverksstabilitet.
+• Trenddiagram för att upptäcka prestandaförändringar vid längre spelsessioner.
+
+GRAFIK- OCH HÅRDVARUGUIDE
+• Rekommendationer för grafikinställningar anpassade efter din enhets hårdvara.
+• Förstå hur upplösning, bildfrekvens (FPS) och skuggor påverkar flytet i spelet.
+• Tips för att balansera grafiknivå mot batteriförbrukning.
+
+REAKTIONSTRÄNARE OCH REFLEXER
+• Mät och förbättra din reaktionssnabbhet med interaktiva övningar.
+• Träna snabbhet och precision som uppvärmning inför tävlingsmatcher.
+• Spara personbästa och följ din utveckling.
+
+SPELHANTERARE OCH BIBLIOTEK
+• Samla dina installerade spel i en överskådlig meny.
+• Sortera med taggar och favoritmarkera för snabb uppstart.
+• Se speltid och sessionshistorik för varje spel.
+
+INTEGRITET OCH LÅG RESURSFÖRBRUKNING
+• All telemetridata bearbetas lokalt på din enhet.
+• Lättviktig design med minimal resursanvändning under spel."
+"da-DK","Danish (Denmark)","PlayVitals: Spil-HUD & Status","Realtidsovervågning af spilydelse, HUD-overlay, ping, RAM og temperatur.","PlayVitals er en ydelsesmonitor til mobilgamere, som gør det muligt at følge enhedens status, analysere spilsessioner og forbedre spiloplevelsen.
+
+FLYDENDE SPIL-HUD I REALTID
+• Følg vigtige ydelsesparametre direkte under spillet.
+• Overvåg netværksping, tilgængelig RAM, batteritemperatur og skærmopdateringshastighed.
+• Justerbar flydende boks med mulighed for at ændre gennemsigtighed, størrelse og farver.
+• Skift let mellem kompakt visning og et detaljeret panel.
+
+SESSIONSRAPPORTER OG ANALYSE
+• Gemmer automatisk oversigter over ydelsen efter hver spilsession.
+• Gennemse minimum hukommelse, spidsbelastning for temperatur og forbindelsesstabilitet.
+• Grafer til overvågning af enhedens adfærd over tid.
+
+GRAFIK- OG HARDWAREGUIDE
+• Forslag til grafikindstillinger tilpasset enhedens hardware.
+• Forstå hvordan opløsning, billedhastighed og skygger påvirker flydende gameplay.
+• Praktiske råd til at afveje grafikdetaljer over for batteriforbrug.
+
+REAKTIONSTRÆNING OG REFLEKSER
+• Mål og træn din reaktionshastighed med interaktive øvelser.
+• Træn præcision og hurtighed inden konkurrenceprægede kampe.
+• Gem dine personlige rekorder og følg dine fremskridt.
+
+SPILBIBLIOTEK OG LAUNCHER
+• Saml installerede spil i en overskuelig oversigt.
+• Filtrer efter kategorier og marker favoritter for hurtig start.
+• Detaljeret historik og statistik for hvert spil.
+
+PRIVATLIV OG LAVT RESSOURCEFORBRUG
+• Alle data behandles udelukkende lokalt på din enhed.
+• Udviklet til at køre let i baggrunden uden at belaste spillet."
+"fi-FI","Finnish (Finland)","PlayVitals: Peli-HUD & Mittari","Reaaliaikainen pelisuorituskyvyn HUD, viiveen mittaus, RAM ja lämpötila.","PlayVitals on mobiilipelaajille suunniteltu suorituskyvyn seurantatyökalu laitteen tilan tarkkailuun ja pelisessioiden analysointiin.
+
+REAALIAIKAINEN KELLUVA PELI-HUD
+• Seuraa laitteen tärkeitä suoritusarvoja pelatessasi.
+• Tarkkaile verkon viivettä (ping), vapaata RAM-muistia, akun lämpötilaa ja virkistystaajuutta.
+• Vapaasti siirrettävä kelluva ikkuna: säädä läpinäkyvyyttä, kokoa ja väriteemoja.
+• Vaihda vaivattomasti kompaktin ja laajan näkymän välillä.
+
+SESSIORAPORTIT JA ANALYSIIKKA
+• Tallentaa automaattisesti yhteenvedon jokaisen pelisession jälkeen.
+• Tarkastele minimimuistia, huippulämpötiloja ja verkon vakautta.
+• Trendikaaviot auttavat seuraamaan laitteen toimintaa pitkissä pelisessioissa.
+
+GRAFIIKKA- JA LAITTEISTOOPAS
+• Laitteistosi tehoihin suositellut grafiikka-asetukset.
+• Opi, miten resoluutio, ruudunpäivitysnopeus (FPS) ja varjot vaikuttavat sulavuuteen.
+• Käytännön vinkkejä kuvanlaadun ja akun keston tasapainottamiseen.
+
+REAKTIONOPEUDEN JA REFLEKSIEN HARJOITTELU
+• Mittaa ja kehitä reaktionopeuttasi interaktiivisilla harjoituksilla.
+• Tarkkuus- ja nopeusharjoitteita lämmittelyyn ennen otteluita.
+• Seuraa omia ennätyksiäsi ja kehittymistäsi.
+
+PELIKIRJASTO JA KÄYNNISTIN
+• Järjestä laitteelle asennetut pelit selkeään valikkoon.
+• Merkitse suosikit ja suodata kategorioittain nopeaa avaamista varten.
+• Yksityiskohtaiset tilastot ja peliajat peleittäin.
+
+YKSITYISYYS JA KEVYT RAKENNE
+• Kaikki mittaustiedot käsitellään paikallisesti laitteellasi.
+• Kevyt taustakäyttö säästää laitteen resursseja pelien aikana."
+"nb-NO","Norwegian (Bokmål)","PlayVitals: Spill-HUD & Stats","Sanntidsovervåking av spillytelse, HUD-overlay, ping, RAM og temperatur.","PlayVitals er et ytelsesverktøy for mobilspillere som ønsker å følge med på enhetsstatistikk, analysere spilløkter og optimalisere flyten.
+
+FLYTTBAR SPILL-HUD I SANNTID
+• Følg med på viktige ytelsestall mens du spiller.
+• Overvåk nettverksping, ledig RAM, batteritemperatur og oppdateringsfrekvens.
+• Flytende vindu med justerbar plassering, gjennomsiktighet, størrelse og farger.
+• Veksle mellom en kompakt visning og et utvidet infopanel.
+
+ØKTRAPPORTER OG YTELSESINSIKT
+• Automatiske sammendrag etter hver spilløkt.
+• Se minimum ledig minne, topptemperatur og nettverksstabilitet.
+• Trendgrafer for å oppdage svingninger i ytelse ved lengre økter.
+
+GRAFIKK- OG MASKINVAREGUIDE
+• Forslag til grafikkinnstillinger tilpasset enhetens spesifikasjoner.
+• Forstå hvordan oppløsning, bildefrekvens (FPS) og skygger påvirker flyten.
+• Tips for å balansere grafisk kvalitet og batterilevetid.
+
+REAKSJONSTRENER OG REFLEKSER
+• Mål og tren reaksjonstiden din med interaktive øvelser.
+• Øvelser for hurtighet og presisjon til oppvarming før matcher.
+• Lagre personlige rekorder og følg utviklingen din.
+
+SPILLIBLIOTEK OG STARTSKJERM
+• Samle alle installerte spill i en ryddig og rask meny.
+• Filtrer etter kategorier og merk favoritter for rask oppstart.
+• Se spilletid og historikk for hvert enkelt spill.
+
+PERSONVERN OG LAVT RESSURSBRUK
+• All telemetridata behandles lokalt på enheten din.
+• Lett og optimalisert for minimal belastning under spilling."
+"hu-HU","Hungarian (Hungary)","PlayVitals: Játék HUD és Infó","Valós idejű játék teljesítmény HUD, ping mérő, RAM és hőmérséklet figyelő.","A PlayVitals egy teljesítményfigyelő eszköz mobiljátékosok számára, amellyel valós időben követhetők az eszköz adatai, elemezhetők a játékmenetek és optimalizálható a játékélmény.
+
+VALÓS IDEJŰ LEBEGŐ JÁTÉK HUD
+• Kövesse figyelemmel a kulcsfontosságú teljesítményadatokat játék közben.
+• Ellenőrizze a hálózati pinget, a szabad RAM memóriát, az akkumulátor hőmérsékletét és a kijelző frissítési gyakoriságát.
+• Mozgatható lebegő ablak állítható átlátszósággal, mérettel és színtémákkal.
+• Egyszerű váltás a kompakt és a részletes nézet között.
+
+JÁTÉKMENET JELENTÉSEK ÉS STATISZTIKA
+• Automatikus összefoglalók mentése minden játék után.
+• Minimális szabad memória, csúcshőmérséklet és kapcsolati stabilitás megtekintése.
+• Trenddiagramok a hosszabb játék alatti terhelés és melegedés vizsgálatára.
+
+GRAFIKAI ÉS HARDVER ÚTMUTATÓ
+• Készülékspecifikus grafikai beállítási javaslatok.
+• Ismerje meg a felbontás, a képkockasebesség (FPS) és az árnyékok hatását a játék futására.
+• Gyakorlati tanácsok a látványvilág és az akkumulátoridő kiegyensúlyozására.
+
+REFLEX ÉS REAKCIÓIDŐ TRÉNER
+• Mérje és fejlessze reakciósebességét interaktív gyakorlatokkal.
+• Gyorsasági és időzítési feladatok bemelegítéshez a mérkőzések előtt.
+• Saját rekordok és fejlődés nyomon követése.
+
+JÁTÉKINDÍTÓ ÉS KÖNYVTÁR
+• Rendszerezze a telepített játékokat egy áttekinthető indítópulton.
+• Szűrés kategóriák szerint és kedvencek megjelölése a gyors indításhoz.
+• Részletes játékidő és előzmények játékonként.
+
+ADATVÉDELEM ÉS ALACSONY ERŐFORRÁS-HASZNÁLAT
+• Minden mérési adat helyben, az eszközön kerül feldolgozásra.
+• Könnyű működés a játék közbeni minimális terhelés érdekében."
+"ro","Romanian (Romania)","PlayVitals: HUD Jocuri & Info","Monitor de performanță în jocuri, HUD în timp real, ping, RAM și temperatură.","PlayVitals este o aplicație de monitorizare a performanței pentru jucătorii pe mobil, creată pentru a urmări starea dispozitivului, a analiza sesiunile și a optimiza experiența de joc.
+
+HUD FLOTANT ÎN TIMP REAL
+• Monitorizează parametrii esențiali de performanță în timpul jocului.
+• Urmărește ping-ul de rețea, memoria RAM disponibilă, temperatura bateriei și rata de reîmprospătare a ecranului.
+• Fereastră plutitoare repoziționabilă, cu reglaje pentru opacitate, scalare și culori.
+• Comutare facilă între afișajul compact și panoul extins.
+
+RAPOARTE DE SESIUNE ȘI ANALIZĂ
+• Salvează automat rezumate de stabilitate după fiecare sesiune de joc.
+• Verifică memoria minimă disponibilă, temperatura maximă și stabilitatea conexiunii.
+• Grafice istorice pentru a observa variațiile de temperatură și performanță în timp.
+
+GHID PENTRU SETĂRI GRAFICE ȘI HARDWARE
+• Recomandări grafice adaptate la specificațiile hardware ale dispozitivului tău.
+• Înțelege impactul rezoluției, al ratei de cadre și al umbrelor asupra fluidității.
+• Sfaturi practice pentru echilibrarea calității vizuale cu autonomia bateriei.
+
+ANTRENAMENT DE REFLEXE ȘI TIMP DE REACȚIE
+• Măsoară și îmbunătățește timpul de reacție prin exerciții interactive.
+• Probe de viteză și precizie potrivite pentru încălzire înainte de meciuri competitive.
+• Înregistrează recordurile personale și urmărește progresul.
+
+LANCIATOR ȘI GESTIONAR DE JOCURI
+• Organizează jocurile instalate într-o interfață curată și ușor de accesat.
+• Filtrează după categorii și marchează favoritele pentru lansare rapidă.
+• Vizualizează timpul de joc și istoricul pentru fiecare titlu.
+
+CONFIDENȚIALITATE ȘI CONSUM REDUS
+• Datele de telemetrie sunt procesate exclusiv local pe dispozitiv.
+• Conceput pentru o funcționare ușoară fără a afecta fluiditatea jocului."
+"cs-CZ","Czech (Czech Republic)","PlayVitals: Herní HUD & Info","Sledování herního výkonu v reálném čase, odezva sítě, RAM a teplota.","PlayVitals je nástroj pro sledování výkonu mobilních her, který pomáhá sledovat stav zařízení, analyzovat herní relace a zlepšovat herní zážitek.
+
+PLOVOUCÍ HERNÍ HUD V REÁLNÉM ČASE
+• Sledujte klíčové ukazatele výkonu přímo během hraní.
+• Měření odezvy sítě (ping), volné paměti RAM, teploty baterie a obnovovací frekvence displeje.
+• Volně posuvné plovoucí okno s nastavitelnou průhledností, velikostí a barevnými motivy.
+• Rychlé přepínání mezi kompaktním a detailním zobrazením.
+
+PŘEHLEDY A HISTORIE HERNÍCH RELACÍ
+• Automatický záznam souhrnu výkonu po každé hře.
+• Zkontrolujte minimální volnou paměť, maximální teplotu a stabilitu sítě.
+• Grafy trendů pro vyhodnocení chování zařízení při delším hraní.
+
+PRŮVODCE GRAFIKOU A HARDWAREM
+• Doporučení pro nastavení grafiky na míru vašemu zařízení.
+• Pochopte vliv rozlišení, snímkové frekvence (FPS) a stínů na plynulost hry.
+• Tipy pro vyvážení kvality obrazu a výdrže baterie.
+
+TRÉNINK REAKCÍ A REFLEXŮ
+• Změřte a trénujte svůj reakční čas pomocí interaktivních cvičení.
+• Rychlostní a přesnostní úkoly pro zahřátí před kompetitivními zápasy.
+• Ukládání osobních rekordů a sledování zlepšení.
+
+HERNÍ KNIHOVNA A SPOUŠTĚČ
+• Mějte všechny nainstalované hry přehledně na jednom místě.
+• Filtrování podle kategorií a označení oblíbených her pro rychlé spuštění.
+• Zobrazení herního času a statistik jednotlivých titulů.
+
+SOUKROMÍ A NÍZKÁ ZÁTĚŽ
+• Všechna telemetrická data se zpracovávají lokálně ve vašem zařízení.
+• Optimalizovaný a lehký provoz bez zatěžování herního výkonu."
+"el-GR","Greek (Greece)","PlayVitals: HUD Παιχνιδιών","Ζωντανή παρακολούθηση απόδοσης παιχνιδιών, μετρητής ping, RAM και θερμοκρασίας.","Το PlayVitals είναι ένα εργαλείο παρακολούθησης απόδοσης για παίκτες κινητών συσκευών, σχεδιασμένο για την καταγραφή των στατιστικών του συστήματος και την ανάλυση των περιόδων παιχνιδιού.
+
+ΕΠΙΠΛΕΟΝ ΠΑΡΑΘΥΡΟ HUD ΣΕ ΠΡΑΓΜΑΤΙΚΟ ΧΡΟΝΟ
+• Παρακολουθήστε βασικές μετρήσεις απόδοσης κατά τη διάρκεια του παιχνιδιού.
+• Έλεγχος καθυστέρησης δικτύου (ping), διαθέσιμης μνήμης RAM, θερμοκρασίας μπαταρίας και ρυθμού ανανέωσης οθόνης.
+• Μετακινούμενο πλωτό παράθυρο με ρυθμίσεις διαφάνειας, μεγέθους και χρωμάτων.
+• Εύκολη εναλλαγή μεταξύ συμπαγούς και αναλυτικής προβολής.
+
+ΑΝΑΦΟΡΕΣ ΚΑΙ ΣΤΑΤΙΣΤΙΚΑ ΣΥΝΕΔΡΙΩΝ
+• Αυτόματη καταγραφή σύνοψης απόδοσης μετά από κάθε παιχνίδι.
+• Έλεγχος ελάχιστης διαθέσιμης μνήμης, μέγιστης θερμοκρασίας και σταθερότητας σύνδεσης.
+• Διαγράμματα τάσεων για τον έλεγχο της απόδοσης σε πολύωρο παιχνίδι.
+
+ΟΔΗΓΟΣ ΓΡΑΦΙΚΩΝ ΚΑΙ ΥΛΙΚΟΥ
+• Συμβουλές ρύθμισης γραφικών προσαρμοσμένες στις προδιαγραφές της συσκευής σας.
+• Κατανοήστε την επίδραση της ανάλυσης, του ρυθμού καρέ και των σκιών στην ομαλότητα.
+• Πρακτικές προτάσεις για ισορροπία μεταξύ ποιότητας εικόνας και διάρκειας μπαταρίας.
+
+ΕΚΠΑΙΔΕΥΣΗ ΑΝΤΑΝΑΚΛΑΣΤΙΚΩΝ ΚΑΙ ΑΝΤΙΔΡΑΣΗΣ
+• Μετρήστε και βελτιώστε την ταχύτητα αντίδρασης με διαδραστικές ασκήσεις.
+• Ασκήσεις ταχύτητας και ακρίβειας για προθέρμανση πριν από ανταγωνιστικούς αγώνες.
+• Καταγραφή προσωπικών ρεκόρ και παρακολούθηση της προόδου.
+
+ΕΚΚΙΝΗΤΗΣ ΚΑΙ ΒΙΒΛΙΟΘΗΚΗ ΠΑΙΧΝΙΔΙΩΝ
+• Οργανώστε τα εγκατεστημένα παιχνίδια σε ένα καθαρό περιβάλλον.
+• Φιλτράρισμα ανά κατηγορίες και επιλογή αγαπημένων για γρήγορη εκκίνηση.
+• Προβολή χρόνου παιχνιδιού και ιστορικού για κάθε τίτλο.
+
+ΙΔΙΩΤΙΚΟΤΗΤΑ ΚΑΙ ΧΑΜΗΛΗ ΚΑΤΑΝΑΛΩΣΗ
+• Όλα τα δεδομένα τηλεμετρίας επεξεργάζονται τοπικά στη συσκευή σας.
+• Ελαφρύς σχεδιασμός που ελαχιστοποιεί την κατανάλωση πόρων."
+"he-IL","Hebrew (Israel)","PlayVitals: מוניטור גיימינג","ניטור ביצועי משחקים בזמן אמת, מד פינג, מעקב זיכרון RAM וטמפרטורה.","PlayVitals הוא כלי לניטור ביצועים עבור שחקני מובייל, המאפשר מעקב אחר נתוני המכשיר בזמן אמת וניתוח של יציבות המשחק.
+
+חלון צף בזמן אמת (HUD)
+• מעקב אחר מדדי ביצועים חיוניים תוך כדי משחק.
+• בדיקת זמן תגובת רשת (פינג), זיכרון RAM פנוי, טמפרטורת סוללה וקצב רענון מסך.
+• חלון צף הניתן להזזה והתאמה אישית של שקיפות, גודל וצבעים.
+• מעבר מהיר בין תצוגה קומפקטית ללוח נתונים מורחב.
+
+דוחות ביצועים וסיכומי משחק
+• רישום אוטומטי של סיכומי יציבות בסיום כל סשן משחק.
+• בדיקת זיכרון מינימלי, טמפרטורת שיא ויציבות חיבור הרשת.
+• גרפים היסטוריים לזיהוי שינויים בביצועים לאורך זמן.
+
+מדריך הגדרות גרפיקה וחומרה
+• המלצות להתאמת הגדרות הגרפיקה לפי מפרט המכשיר שלך.
+• הבנת ההשפעה של רזולוציה, קצב פריימים והצללות על חלקות המשחק.
+• טיפים מעשיים לאיזון בין איכות התמונה לבין חיי הסוללה.
+
+אימון רפלקסים וזמן תגובה
+• מדידה ושיפור של מהירות התגובה באמצעות תרגילים אינטראקטיביים.
+• אימוני דיוק ומהירות לחימום לפני משחקים תחרותיים.
+• שמירת שיאים אישיים ומעקב אחר התקדמות.
+
+ספריית משחקים ומפעיל מהיר
+• ארגון המשחקים המותקנים בתצוגה נוחה ומסודרת.
+• סינון לפי קטגוריות ותיוג משחקים מועדפים להפעלה מהירה.
+• צפייה בזמן המשחק ובסטטיסטיקות לכל כותר.
+
+פרטיות ויעילות מערכת
+• כל נתוני המדידה מעובדים באופן מקומי בלבד על גבי המכשיר.
+• פעולה קלה המיועדת להשפיע במינימוم על משאבי המכשיר."
+"ms-MY","Malay (Malaysia)","PlayVitals: HUD & Info Game","Pantau prestasi game masa nyata, meter ping, RAM dan suhu peranti.","PlayVitals ialah alat pemantau prestasi permainan mudah alih untuk menjejak statistik peranti, menganalisis sesi permainan dan meningkatkan kestabilan peranti.
+
+HUD TERAPUNG MASA NYATA
+• Pantau metrik prestasi utama semasa bermain game.
+• Semak latensi rangkaian (ping), memori RAM bebas, suhu bateri dan kadar segar semula skrin.
+• Tingkap terapung boleh alih dengan tetapan kelegapan, saiz dan tema warna.
+• Beralih mudah antara paparan ringkas dan panel terperinci.
+
+LAPORAN SESI PERMAINAN
+• Ringkasan prestasi direkod secara automatik selepas setiap sesi.
+• Semak RAM minimum, suhu puncak dan kestabilan sambungan.
+• Graf trend untuk melihat prestasi peranti sepanjang sesi bermain yang panjang.
+
+PANDUAN GRAFIK & PERKAKASAN
+• Cadangan tetapan grafik mengikut spesifikasi perkakasan peranti anda.
+• Fahami kesan resolusi, kadar bingkai (FPS) dan bayang-bayang terhadap kelancaran.
+• Nasihat praktikal untuk mengimbangi kualiti visual dan ketahanan bateri.
+
+LATIHAN REFLEKS & MASA TINDAK BALAS
+• Ukur dan latih kepantasan tindak balas melalui latihan interaktif.
+• Latihan kepantasan dan ketepatan masa untuk memanaskan badan sebelum perlawanan.
+• Rekod catatan terbaik dan jejak kemajuan diri.
+
+PELANCAR & PERPUSTAKAAN GAME
+• Susun game yang dipasang dalam satu paparan yang kemas.
+• Tapis mengikut kategori dan tandakan game kegemaran untuk akses pantas.
+• Lihat statistik masa bermain dan sejarah setiap judul game.
+
+PRIVASI & PENGGUNAAN SUMBER RENDAH
+• Semua data telemetri diproses secara setempat pada peranti anda.
+• Dioptimumkan agar ringan dan tidak mengganggu kelancaran permainan."
+"uk","Ukrainian (Ukraine)","PlayVitals: Ігровий HUD","Моніторинг продуктивності в іграх у реальному часі, пінг, RAM і температура.","PlayVitals — це інструмент моніторингу продуктивності для мобільних геймерів, створений для відстеження стану пристрою, аналізу ігрових сесій та оптимізації комфорту гри.
+
+ПЛАВАЮЧИЙ ІГРОВИЙ HUD У РЕАЛЬНОМУ ЧАСІ
+• Контролюйте ключові показники системи безпосередньо під час гри.
+• Відстежуйте мережевий пінг, вільну оперативну пам'ять (RAM), температуру акумулятора та частоту оновлення екрана.
+• Зручне плаваюче вікно з налаштуванням прозорості, масштабу та колірних тем.
+• Швидке перемикання між компактним виглядом і детальною панеллю.
+
+ЗВІТИ ТА СТАТИСТИКА ІГРОВИХ СЕСІЙ
+• Автоматичне збереження підсумків продуктивності після кожної гри.
+• Перегляд мінімального залишку пам'яті, пікової температури та стабільності зв'язку.
+• Графіки тенденцій для виявлення перегріву та просідання продуктивності.
+
+ПОСІБНИК З ГРАФІКИ ТА ОБЛАДНАННЯ
+• Рекомендації щодо налаштування графіки відповідно до можливостей вашого пристрою.
+• Оцінка впливу роздільної здатності, частоти кадрів (FPS) і тіней на плавність гри.
+• Практичні поради для балансу між якістю зображення та зарядом акумулятора.
+
+ТРЕНУВАННЯ РЕАКЦІЇ ТА РЕФЛЕКСІВ
+• Вимірюйте та тренуйте швидкість реакції за допомогою інтерактивних вправ.
+• Завдання на швидкість і точність для розминки перед змагальними матчами.
+• Збереження особистих рекордів та відстеження прогресу.
+
+ЛАУНЧЕР ТА БІБЛІОТЕКА ІГОР
+• Упорядкуйте всі встановлені ігри в єдиному зручному каталозі.
+• Фільтруйте за категоріями та позначайте улюблені ігри для швидкого запуску.
+• Детальна статистика часу та сесій для кожної гри.
+
+КОНФІДЕНЦІЙНІСТЬ ТА ЛЕГКІСТЬ
+• Усі дані телеметрії обробляються виключно локально на вашому пристрої.
+• Оптимізована робота з мінімальним споживанням ресурсів під час гри."

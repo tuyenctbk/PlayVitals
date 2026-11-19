@@ -1,32 +1,54 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import com.example.R
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
+import com.example.system.AiEngineMode
 import com.example.system.LiveDeviceStats
+import com.example.ui.components.AiEngineConfigDialog
 import com.example.ui.theme.*
-import com.example.viewmodel.ActiveScreen
-import com.example.viewmodel.PlayVitalsViewModel
 import com.example.viewmodel.GfxRecommendation
+import com.example.viewmodel.PlayVitalsViewModel
+import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GfxGuideScreen(
     viewModel: PlayVitalsViewModel,
@@ -37,8 +59,499 @@ fun GfxGuideScreen(
     val scrollState = rememberScrollState()
     val totalRamGb = liveStats.totalRamBytes / (1024.0 * 1024.0 * 1024.0)
 
-    val geminiAdvice by viewModel.geminiAdvice.collectAsState()
-    val isGeneratingGemini by viewModel.isGeneratingGeminiAdvice.collectAsState()
+    val adviceResult by viewModel.geminiAdviceResult.collectAsStateWithLifecycle()
+    val isGeneratingGemini by viewModel.isGeneratingGeminiAdvice.collectAsStateWithLifecycle()
+    val aiConfig by viewModel.aiEngineConfig.collectAsStateWithLifecycle()
+    val launcherGames by viewModel.launcherGames.collectAsStateWithLifecycle()
+    val selectedGame by viewModel.selectedGfxGame.collectAsStateWithLifecycle()
+
+    var showAiConfigDialog by remember { mutableStateOf(false) }
+    var customQuestion by remember { mutableStateOf("") }
+
+    val quickPrompts = remember {
+        listOf(
+            "Why is FPS dropping?",
+            "Lower ping jitter",
+            "Safe battery temp?",
+            "Best settings for battery life"
+        )
+    }
+
+    val recommendationsSection: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Tune,
+                        contentDescription = null,
+                        tint = AdaptivePositive,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "RECOMMENDED IN-GAME PRESETS",
+                        color = AdaptivePositive,
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(AdaptiveAccent.copy(alpha = 0.16f))
+                        .border(1.dp, AdaptiveAccent.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        text = gfx.hardwareTier.uppercase(Locale.US),
+                        color = AdaptiveAccent,
+                        fontFamily = TelemetryMonoFontFamily,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = DarkSurface,
+                border = BorderStroke(1.dp, DarkBorder),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    GfxRow("Graphics Quality", gfx.graphicsLevel)
+                    HorizontalDivider(color = DarkBorder.copy(alpha = 0.4f))
+                    GfxRow("Target Frame Rate", gfx.frameRate)
+                    HorizontalDivider(color = DarkBorder.copy(alpha = 0.4f))
+                    GfxRow("Resolution Scale", gfx.resolutionScale)
+                    HorizontalDivider(color = DarkBorder.copy(alpha = 0.4f))
+                    GfxRow("Shadows", gfx.shadows)
+                }
+            }
+        }
+    }
+
+    val hardwareSpecsSection: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Memory,
+                    contentDescription = null,
+                    tint = AdaptivePositive,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "DETECTED DEVICE HARDWARE",
+                    color = AdaptivePositive,
+                    fontFamily = DisplayFontFamily,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp
+                )
+            }
+
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = DarkSurface,
+                border = BorderStroke(1.dp, DarkBorder),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    SpecRow("Total RAM", if (totalRamGb > 0) String.format(Locale.US, "%.1f GB", totalRamGb) else "--")
+                    SpecRow("CPU Cores", "${liveStats.cpuCores}")
+                    SpecRow("Peak Refresh Rate", "${liveStats.screenRefreshRateHz} Hz")
+                    SpecRow("Display Resolution", liveStats.screenResolution)
+                    SpecRow("GPU / SoC", liveStats.gpuRenderer)
+                }
+            }
+        }
+    }
+
+    val advisorAndActionsSection: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            // Hybrid AI Performance Advisor Card (On-Device Free + Optional BYOK)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                HighDensityCard,
+                                HighDensityCardElevated
+                            )
+                        )
+                    )
+                    .border(
+                        1.dp,
+                        AdaptiveCyan.copy(alpha = 0.45f),
+                        RoundedCornerShape(18.dp)
+                    )
+                    .padding(16.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(AdaptiveCyan.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = AdaptiveCyan,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column {
+                                Text(
+                                    text = "AI PERFORMANCE COACH",
+                                    color = AdaptiveCyan,
+                                    fontFamily = DisplayFontFamily,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.8.sp
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = if (aiConfig.mode == AiEngineMode.BYOK_GEMINI && aiConfig.hasUsableKey) {
+                                        "Active: ${aiConfig.modelTier.displayName} (BYOK)"
+                                    } else {
+                                        "Active: On-Device Smart Engine (Free)"
+                                    },
+                                    color = TextSecondary,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = DarkSurface,
+                            border = BorderStroke(1.dp, AdaptiveCyan.copy(alpha = 0.5f)),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { showAiConfigDialog = true }
+                                .testTag("configure_ai_engine_button")
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Key,
+                                    contentDescription = "Configure AI Engine",
+                                    tint = AdaptiveCyan,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text(
+                                    text = if (aiConfig.mode == AiEngineMode.BYOK_GEMINI) "BYOK" else "ENGINE",
+                                    color = AdaptiveCyan,
+                                    fontFamily = DisplayFontFamily,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+
+                    // Target Scope / Per-Game Selector
+                    if (launcherGames.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "TUNE FOR GAME",
+                                color = TextTertiary,
+                                fontSize = 9.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.7.sp
+                            )
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                item(key = "all_games_scope") {
+                                    ScopeChip(
+                                        label = "System Wide",
+                                        selected = selectedGame == null,
+                                        onClick = { viewModel.selectGfxTargetGame(null) }
+                                    )
+                                }
+                                items(launcherGames, key = { it.packageName }) { game ->
+                                    ScopeChip(
+                                        label = game.displayName,
+                                        selected = selectedGame?.packageName == game.packageName,
+                                        onClick = { viewModel.selectGfxTargetGame(game) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Primary Analyze CTA
+                    Button(
+                        onClick = { viewModel.generateGeminiHardwareAdvice() },
+                        enabled = !isGeneratingGemini,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AdaptiveCyan.copy(alpha = 0.16f),
+                            contentColor = AdaptiveCyan
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, AdaptiveCyan.copy(alpha = 0.65f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(46.dp)
+                            .bounceClickScale()
+                            .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
+                            .testTag("generate_gemini_tips_button")
+                    ) {
+                        if (isGeneratingGemini) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                color = AdaptiveCyan,
+                                strokeWidth = 2.dp
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("ANALYZING TELEMETRY...", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = selectedGame?.let { "ANALYZE FOR ${it.displayName.uppercase(Locale.US)}" }
+                                    ?: stringResource(R.string.btn_ai_analyze),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    // Quick Question Chips
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        quickPrompts.forEach { prompt ->
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = DarkSurface,
+                                border = BorderStroke(1.dp, DarkBorder),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable(enabled = !isGeneratingGemini) {
+                                        viewModel.generateGeminiHardwareAdvice(prompt)
+                                    }
+                            ) {
+                                Text(
+                                    text = prompt,
+                                    color = TextSecondary,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    // Custom Question Input
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = customQuestion,
+                            onValueChange = { if (it.length <= 140) customQuestion = it },
+                            placeholder = {
+                                Text(
+                                    "Ask about FPS, heat, RAM, or settings...",
+                                    fontSize = 11.sp,
+                                    color = TextTertiary
+                                )
+                            },
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = AdaptiveCyan,
+                                unfocusedBorderColor = DarkBorder,
+                                focusedTextColor = TextPrimary,
+                                unfocusedTextColor = TextPrimary
+                            ),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 48.dp)
+                                .testTag("ai_custom_question_input")
+                        )
+                        IconButton(
+                            onClick = {
+                                val q = customQuestion.trim()
+                                if (q.isNotEmpty() && !isGeneratingGemini) {
+                                    viewModel.generateGeminiHardwareAdvice(q)
+                                    customQuestion = ""
+                                }
+                            },
+                            enabled = customQuestion.isNotBlank() && !isGeneratingGemini,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (customQuestion.isNotBlank()) AdaptiveCyan.copy(alpha = 0.18f)
+                                    else DarkSurface
+                                )
+                                .border(1.dp, DarkBorder, RoundedCornerShape(10.dp))
+                                .testTag("ai_send_question_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                contentDescription = "Ask Coach",
+                                tint = if (customQuestion.isNotBlank()) AdaptiveCyan else TextTertiary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+
+                    // Advice Result Card
+                    AnimatedVisibility(
+                        visible = adviceResult != null,
+                        enter = expandVertically() + fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        adviceResult?.let { result ->
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                HorizontalDivider(color = AdaptiveCyan.copy(alpha = 0.25f), thickness = 1.dp)
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    val pillColor = if (result.isFromCloud) AdaptiveCyan else AdaptivePositive
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .background(pillColor.copy(alpha = 0.14f))
+                                            .padding(horizontal = 7.dp, vertical = 3.dp)
+                                    ) {
+                                        Text(
+                                            text = result.sourceLabel,
+                                            color = pillColor,
+                                            fontFamily = TelemetryMonoFontFamily,
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    if (result.isFallback && result.fallbackReason != null) {
+                                        Text(
+                                            text = "Auto-Fallback Active",
+                                            color = WarningAmber,
+                                            fontSize = 9.5.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+
+                                if (result.isFallback && result.fallbackReason != null) {
+                                    Text(
+                                        text = result.fallbackReason,
+                                        color = WarningAmber,
+                                        fontSize = 10.sp,
+                                        lineHeight = 14.sp
+                                    )
+                                }
+
+                                Text(
+                                    text = result.text,
+                                    color = TextPrimary,
+                                    fontSize = 12.sp,
+                                    lineHeight = 19.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Re-run hardware analysis button
+            Button(
+                onClick = { viewModel.computeGfxRecommendations() },
+                enabled = !gfx.isAnalyzing,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .bounceClickScale()
+                    .tvFocusHighlight(shape = RoundedCornerShape(14.dp))
+                    .testTag("run_check_again_button"),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = DarkSurfaceElevated,
+                    contentColor = AdaptivePositive
+                ),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, AdaptivePositive.copy(alpha = 0.7f))
+            ) {
+                if (gfx.isAnalyzing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        color = AdaptivePositive,
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = stringResource(R.string.analyzing_hardware),
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.run_check_again),
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp
+                    )
+                }
+            }
+        }
+    }
 
     BoxWithConstraints(
         modifier = modifier
@@ -51,7 +564,7 @@ fun GfxGuideScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(16.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             // Top Bar
             Row(
@@ -59,9 +572,9 @@ fun GfxGuideScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
-                    onClick = { viewModel.navigateTo(ActiveScreen.DASHBOARD) },
+                    onClick = { viewModel.navigateBack() },
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(44.dp)
                         .tvFocusHighlight(shape = CircleShape)
                         .testTag("gfx_back_button")
                 ) {
@@ -71,33 +584,46 @@ fun GfxGuideScreen(
                         tint = TextPrimary
                     )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.nav_gfx_guide),
                     color = TextPrimary,
-                    fontSize = 14.sp,
+                    fontFamily = DisplayFontFamily,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
+                    letterSpacing = 0.8.sp
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Honest Disclaimer Box
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(DarkSurface)
-                    .border(1.dp, DarkBorder, RoundedCornerShape(10.dp))
-                    .padding(14.dp)
+            // Transparent Hardware Notice
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = DarkSurface,
+                border = BorderStroke(1.dp, DarkBorder),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    text = "These are suggestions for you to set inside the game yourself. This app cannot change settings inside a game, and it cannot make a game run faster.",
-                    color = TextSecondary,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp
-                )
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = AdaptiveAccent,
+                        modifier = Modifier
+                            .padding(top = 1.dp)
+                            .size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "Presets and coaching are grounded in your real hardware specs and session logs — free on-device by default, with optional BYOK Gemini cloud support.",
+                        color = TextSecondary,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -105,322 +631,68 @@ fun GfxGuideScreen(
             if (isWide) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
-                    // Left column: Specs & Recommendations
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Text(
-                            text = "BASED ON WHAT YOUR DEVICE REPORTS",
-                            color = NeonGreen,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.5.sp
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(DarkSurface)
-                                .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
-                                .padding(14.dp)
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                GfxRow("Graphics", gfx.graphicsLevel)
-                                GfxRow("Frame rate", gfx.frameRate)
-                                GfxRow("Resolution", gfx.resolutionScale)
-                                GfxRow("Shadows", gfx.shadows)
-                            }
-                        }
-
-                        Text(
-                            text = "WHY THESE SUGGESTIONS",
-                            color = NeonGreen,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.5.sp
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(DarkSurface)
-                                .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
-                                .padding(14.dp)
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                SpecRow("Total RAM", if (totalRamGb > 0) String.format("%.1f GB", totalRamGb) else "--")
-                                SpecRow("CPU cores", "${liveStats.cpuCores}")
-                                SpecRow("Highest screen refresh rate", "${liveStats.screenRefreshRateHz} Hz")
-                                SpecRow("Screen resolution", liveStats.screenResolution)
-                                SpecRow("GPU", liveStats.gpuRenderer)
-                            }
-                        }
+                        recommendationsSection()
+                        hardwareSpecsSection()
                     }
-
-                    // Right column: Gemini AI advisor & Re-run trigger
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(HighDensityCard)
-                                .border(1.dp, HighDensityBorder, RoundedCornerShape(12.dp))
-                                .padding(14.dp)
-                        ) {
-                            Column {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "GEMINI AI ADVISOR",
-                                            color = NeonCyan,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            letterSpacing = 1.sp
-                                        )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = "Exact hardware-based visual and frame-rate optimization suggestions.",
-                                            color = TextSecondary,
-                                            fontSize = 10.sp
-                                        )
-                                    }
-
-                                    Button(
-                                        onClick = { viewModel.generateGeminiHardwareAdvice() },
-                                        enabled = !isGeneratingGemini,
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = HighDensityCardElevated,
-                                            contentColor = NeonCyan
-                                        ),
-                                        shape = RoundedCornerShape(8.dp),
-                                        border = ButtonDefaults.outlinedButtonBorder.copy(brush = androidx.compose.ui.graphics.SolidColor(NeonCyan.copy(alpha = 0.5f))),
-                                        modifier = Modifier
-                                            .height(36.dp)
-                                            .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
-                                            .testTag("generate_gemini_tips_button")
-                                    ) {
-                                        if (isGeneratingGemini) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(14.dp),
-                                                color = NeonCyan,
-                                                strokeWidth = 2.dp
-                                            )
-                                        } else {
-                                            Text(stringResource(R.string.btn_ai_analyze), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-
-                                if (geminiAdvice != null) {
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    HorizontalDivider(color = HighDensityBorder, thickness = 1.dp)
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    Text(
-                                        text = geminiAdvice ?: "",
-                                        color = TextPrimary,
-                                        fontSize = 11.sp,
-                                        lineHeight = 17.sp,
-                                        fontWeight = FontWeight.Normal
-                                    )
-                                }
-                            }
-                        }
-
-                        // Re-run check button
-                        Button(
-                            onClick = { viewModel.computeGfxRecommendations() },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(46.dp)
-                                .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
-                                .testTag("run_check_again_button"),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = DarkSurfaceElevated,
-                                contentColor = NeonGreen
-                            ),
-                            shape = RoundedCornerShape(10.dp),
-                            border = ButtonDefaults.outlinedButtonBorder.copy(brush = androidx.compose.ui.graphics.SolidColor(NeonGreen))
-                        ) {
-                            if (gfx.isAnalyzing) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    color = NeonGreen,
-                                    strokeWidth = 2.dp
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.analyzing_hardware), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            } else {
-                                Text(stringResource(R.string.run_check_again), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                            }
-                        }
+                        advisorAndActionsSection()
                     }
                 }
             } else {
-                // Mobile Portrait Column Layout
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text(
-                        text = "BASED ON WHAT YOUR DEVICE REPORTS",
-                        color = NeonGreen,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(DarkSurface)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
-                            .padding(14.dp)
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            GfxRow("Graphics", gfx.graphicsLevel)
-                            GfxRow("Frame rate", gfx.frameRate)
-                            GfxRow("Resolution", gfx.resolutionScale)
-                            GfxRow("Shadows", gfx.shadows)
-                        }
-                    }
-
-                    Text(
-                        text = "WHY THESE SUGGESTIONS",
-                        color = NeonGreen,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(DarkSurface)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
-                            .padding(14.dp)
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SpecRow("Total RAM", if (totalRamGb > 0) String.format("%.1f GB", totalRamGb) else "--")
-                            SpecRow("CPU cores", "${liveStats.cpuCores}")
-                            SpecRow("Highest screen refresh rate", "${liveStats.screenRefreshRateHz} Hz")
-                            SpecRow("Screen resolution", liveStats.screenResolution)
-                            SpecRow("GPU", liveStats.gpuRenderer)
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(HighDensityCard)
-                            .border(1.dp, HighDensityBorder, RoundedCornerShape(12.dp))
-                            .padding(14.dp)
-                    ) {
-                        Column {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "GEMINI AI ADVISOR",
-                                        color = NeonCyan,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 1.sp
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = "AI analysis based on your device's exact specifications.",
-                                        color = TextSecondary,
-                                        fontSize = 10.sp
-                                    )
-                                }
-
-                                Button(
-                                    onClick = { viewModel.generateGeminiHardwareAdvice() },
-                                    enabled = !isGeneratingGemini,
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = HighDensityCardElevated,
-                                        contentColor = NeonCyan
-                                    ),
-                                    shape = RoundedCornerShape(8.dp),
-                                    border = ButtonDefaults.outlinedButtonBorder.copy(brush = androidx.compose.ui.graphics.SolidColor(NeonCyan.copy(alpha = 0.5f))),
-                                    modifier = Modifier
-                                        .height(36.dp)
-                                        .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
-                                        .testTag("generate_gemini_tips_button")
-                                ) {
-                                    if (isGeneratingGemini) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.size(14.dp),
-                                            color = NeonCyan,
-                                            strokeWidth = 2.dp
-                                        )
-                                    } else {
-                                        Text(stringResource(R.string.btn_ai_analyze), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                            }
-
-                            if (geminiAdvice != null) {
-                                Spacer(modifier = Modifier.height(12.dp))
-                                HorizontalDivider(color = HighDensityBorder, thickness = 1.dp)
-                                Spacer(modifier = Modifier.height(12.dp))
-                                Text(
-                                    text = geminiAdvice ?: "",
-                                    color = TextPrimary,
-                                    fontSize = 11.sp,
-                                    lineHeight = 17.sp,
-                                    fontWeight = FontWeight.Normal
-                                )
-                            }
-                        }
-                    }
-
-                    Button(
-                        onClick = { viewModel.computeGfxRecommendations() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(46.dp)
-                            .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
-                            .testTag("run_check_again_button"),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = DarkSurfaceElevated,
-                            contentColor = NeonGreen
-                        ),
-                        shape = RoundedCornerShape(10.dp),
-                        border = ButtonDefaults.outlinedButtonBorder.copy(brush = androidx.compose.ui.graphics.SolidColor(NeonGreen))
-                    ) {
-                        if (gfx.isAnalyzing) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                color = NeonGreen,
-                                strokeWidth = 2.dp
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.analyzing_hardware), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        } else {
-                            Text(stringResource(R.string.run_check_again), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                        }
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    recommendationsSection()
+                    hardwareSpecsSection()
+                    advisorAndActionsSection()
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+
+    if (showAiConfigDialog) {
+        AiEngineConfigDialog(
+            viewModel = viewModel,
+            onDismiss = { showAiConfigDialog = false }
+        )
+    }
+}
+
+@Composable
+private fun ScopeChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val bg by animateColorAsState(
+        targetValue = if (selected) AdaptiveCyan.copy(alpha = 0.16f) else DarkSurface,
+        label = "scope_chip_bg"
+    )
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = bg,
+        border = BorderStroke(1.dp, if (selected) AdaptiveCyan else DarkBorder),
+        modifier = Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onClick() }
+    ) {
+        Text(
+            text = label,
+            color = if (selected) AdaptiveCyan else TextSecondary,
+            fontSize = 10.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+        )
     }
 }
 
@@ -431,8 +703,19 @@ private fun GfxRow(label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, color = TextPrimary, fontSize = 13.sp)
-        Text(text = value, color = NeonGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(
+            text = label,
+            color = TextPrimary,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
+        )
+        Text(
+            text = value,
+            color = AdaptivePositive,
+            fontFamily = TelemetryMonoFontFamily,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 
@@ -443,13 +726,19 @@ private fun SpecRow(label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top
     ) {
-        Text(text = label, color = TextSecondary, fontSize = 11.sp, modifier = Modifier.weight(1f))
+        Text(
+            text = label,
+            color = TextSecondary,
+            fontSize = 12.sp,
+            modifier = Modifier.weight(1f)
+        )
         Text(
             text = value,
             color = TextPrimary,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            fontFamily = TelemetryMonoFontFamily,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.End,
             modifier = Modifier.weight(1.3f)
         )
     }

@@ -1,29 +1,45 @@
 package com.example.viewmodel
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.R
 import com.example.data.db.GameDatabase
 import com.example.data.model.GameItem
 import com.example.data.model.GameSession
 import com.example.data.model.HudSettings
+import com.example.data.model.HudVisualStyle
 import com.example.data.model.ReflexScore
-import com.example.data.repository.FirestoreSyncRepository
+import com.example.data.model.ThemeMode
 import com.example.data.repository.GameRepository
 import com.example.service.HudOverlayService
+import android.provider.Settings
+import com.example.system.AiAdviceResult
+import com.example.system.AiEngineConfig
+import com.example.system.AiEngineMode
+import com.example.system.ByokKeyTestResult
+import com.example.system.ByokModelTier
 import com.example.system.DeviceMonitor
-import com.example.system.PlayVitalsHelper
+import com.example.system.ExportReportHelper
 import com.example.system.GameModeManager
+import com.example.system.GeminiHardwareAdvisor
 import com.example.system.LiveDeviceStats
 import com.example.system.OptimizationResult
+import com.example.system.PlayVitalsHelper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
@@ -65,7 +81,7 @@ data class GfxRecommendation(
     val frameRate: String = "60 fps",
     val resolutionScale: String = "Native",
     val shadows: String = "Soft",
-    val hardwareTier: String = "Mid-High Range",
+    val hardwareTier: String = "Mid-High Tier",
     val isAnalyzing: Boolean = false
 )
 
@@ -74,6 +90,7 @@ data class GameModeState(
     val clearMemoryEnabled: Boolean = true,
     val doNotDisturbEnabled: Boolean = false,
     val keepScreenAwakeEnabled: Boolean = true,
+    val hasDndPermission: Boolean = false,
     val lastOptimizationResult: OptimizationResult? = null
 )
 
@@ -83,7 +100,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     private val deviceMonitor: DeviceMonitor
     private val launcherHelper: PlayVitalsHelper
     private val gameModeManager: GameModeManager
-    private val firestoreSyncRepository: FirestoreSyncRepository
+    private val geminiHardwareAdvisor = GeminiHardwareAdvisor()
 
     // Background scan state
     private val _isScanningPackageManager = MutableStateFlow(false)
@@ -92,23 +109,52 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     private val _scannedGameCount = MutableStateFlow(0)
     val scannedGameCount: StateFlow<Int> = _scannedGameCount.asStateFlow()
 
-    // Cloud Sync State
-    private val _isCloudSyncing = MutableStateFlow(false)
-    val isCloudSyncing: StateFlow<Boolean> = _isCloudSyncing.asStateFlow()
+    // Local Backup Export State
+    private val _exportStatusMessage = MutableStateFlow<String?>(null)
+    val exportStatusMessage: StateFlow<String?> = _exportStatusMessage.asStateFlow()
 
-    private val _cloudSyncMessage = MutableStateFlow<String?>(null)
-    val cloudSyncMessage: StateFlow<String?> = _cloudSyncMessage.asStateFlow()
+    // Hybrid AI Engine & BYOK Advisor State
+    private val _aiEngineConfig = MutableStateFlow(AiEngineConfig())
+    val aiEngineConfig: StateFlow<AiEngineConfig> = _aiEngineConfig.asStateFlow()
 
-    // Gemini Hardware Advisor State
-    private val _geminiAdvice = MutableStateFlow<String?>(null)
-    val geminiAdvice: StateFlow<String?> = _geminiAdvice.asStateFlow()
+    private val _geminiAdviceResult = MutableStateFlow<AiAdviceResult?>(null)
+    val geminiAdviceResult: StateFlow<AiAdviceResult?> = _geminiAdviceResult.asStateFlow()
+
+    private val _selectedGfxGame = MutableStateFlow<GameItem?>(null)
+    val selectedGfxGame: StateFlow<GameItem?> = _selectedGfxGame.asStateFlow()
 
     private val _isGeneratingGeminiAdvice = MutableStateFlow(false)
     val isGeneratingGeminiAdvice: StateFlow<Boolean> = _isGeneratingGeminiAdvice.asStateFlow()
 
-    // Navigation State
-    private val _currentScreen = MutableStateFlow(ActiveScreen.DASHBOARD)
-    val currentScreen: StateFlow<ActiveScreen> = _currentScreen.asStateFlow()
+    private val _sessionAiAdviceResult = MutableStateFlow<AiAdviceResult?>(null)
+    val sessionAiAdviceResult: StateFlow<AiAdviceResult?> = _sessionAiAdviceResult.asStateFlow()
+    private var lastAnalyzedSessionId: Long = -1L
+
+    private val _isGeneratingSessionAdvice = MutableStateFlow(false)
+    val isGeneratingSessionAdvice: StateFlow<Boolean> = _isGeneratingSessionAdvice.asStateFlow()
+
+    private val _byokTestResult = MutableStateFlow<ByokKeyTestResult?>(null)
+    val byokTestResult: StateFlow<ByokKeyTestResult?> = _byokTestResult.asStateFlow()
+
+    private val _isTestingByokKey = MutableStateFlow(false)
+    val isTestingByokKey: StateFlow<Boolean> = _isTestingByokKey.asStateFlow()
+
+    // Navigation Backstack State
+    private val _backStack = MutableStateFlow<List<ActiveScreen>>(listOf(ActiveScreen.DASHBOARD))
+    val currentScreen: StateFlow<ActiveScreen> = _backStack
+        .map { it.lastOrNull() ?: ActiveScreen.DASHBOARD }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ActiveScreen.DASHBOARD)
+
+    val canNavigateBack: Boolean
+        get() = _backStack.value.size > 1
+
+    // Cold-start Animated Splash State (survives config changes so it only plays once per process launch)
+    private val _showSplash = MutableStateFlow(true)
+    val showSplash: StateFlow<Boolean> = _showSplash.asStateFlow()
+
+    fun dismissSplash() {
+        _showSplash.value = false
+    }
 
     // Smart Rate & Share Dialog State
     private val _showRateShareDialog = MutableStateFlow(false)
@@ -146,6 +192,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     private val _reactionTimeResultMs = MutableStateFlow<Long?>(null)
     val reactionTimeResultMs: StateFlow<Long?> = _reactionTimeResultMs.asStateFlow()
     private var reactionStartTimeNano: Long = 0L
+    private var reactionJob: Job? = null
 
     // Target Blitz State
     private val _blitzTargets = MutableStateFlow<List<TargetPosition>>(emptyList())
@@ -158,19 +205,36 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     val isBlitzActive: StateFlow<Boolean> = _isBlitzActive.asStateFlow()
     private val _blitzFinalScore = MutableStateFlow<Long?>(null)
     val blitzFinalScore: StateFlow<Long?> = _blitzFinalScore.asStateFlow()
+    private val _isNewPersonalBest = MutableStateFlow(false)
+    val isNewPersonalBest: StateFlow<Boolean> = _isNewPersonalBest.asStateFlow()
+    private var blitzTimerJob: Job? = null
+    private var blitzStartTimeRealtime: Long = 0L
+    private var lastTargetX = 0.5f
+    private var lastTargetY = 0.5f
 
-    // In-App Simulated Active Session (for play experience & instant report testing)
+    // In-App Active Session Tracker (fallback when external package cannot be launched directly)
     private val _isSimulatedGamingSession = MutableStateFlow(false)
     val isSimulatedGamingSession: StateFlow<Boolean> = _isSimulatedGamingSession.asStateFlow()
     private val _simulatedElapsedSeconds = MutableStateFlow(0L)
     val simulatedElapsedSeconds: StateFlow<Long> = _simulatedElapsedSeconds.asStateFlow()
     private var sessionSimStartTime: Long = 0L
+    private var simSessionJob: Job? = null
+    private val simPingSamples = mutableListOf<Int>()
+    private var simMinRam = 100
+    private var simPeakTemp = 0f
 
     // Data streams from Room
     val launcherGames: StateFlow<List<GameItem>>
     val allInstalledGames: StateFlow<List<GameItem>>
     val allSessions: StateFlow<List<GameSession>>
     val bestReactionScore: StateFlow<Long?>
+    val bestBlitzScore: StateFlow<Long?>
+    val reactionHistory: StateFlow<List<ReflexScore>>
+    val blitzHistory: StateFlow<List<ReflexScore>>
+    val averageReactionScore: StateFlow<Long?>
+    val averageBlitzScore: StateFlow<Long?>
+    val reactionAttemptCount: StateFlow<Int>
+    val blitzAttemptCount: StateFlow<Int>
 
     init {
         val database = GameDatabase.getInstance(application)
@@ -178,7 +242,6 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         deviceMonitor = DeviceMonitor(application)
         launcherHelper = PlayVitalsHelper(application)
         gameModeManager = GameModeManager(application)
-        firestoreSyncRepository = FirestoreSyncRepository(application)
 
         launcherGames = repository.launcherGames.stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
@@ -192,39 +255,67 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         bestReactionScore = repository.bestReactionScore.stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5000), null
         )
+        bestBlitzScore = repository.bestBlitzScore.stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), null
+        )
+        reactionHistory = repository.getRecentReflexScores("REACTION_SPEED", 30).stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
+        )
+        blitzHistory = repository.getRecentReflexScores("TARGET_BLITZ", 30).stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
+        )
+        averageReactionScore = repository.getAverageReflexScore("REACTION_SPEED")
+            .map { it?.roundToInt()?.toLong() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+        averageBlitzScore = repository.getAverageReflexScore("TARGET_BLITZ")
+            .map { it?.roundToInt()?.toLong() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+        reactionAttemptCount = repository.getReflexAttemptCount("REACTION_SPEED").stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), 0
+        )
+        blitzAttemptCount = repository.getReflexAttemptCount("TARGET_BLITZ").stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), 0
+        )
 
-        performBackgroundGameScan()
+        // Immediately seed initial device stats so UI never starts at all zeros
+        _liveStats.value = deviceMonitor.readCurrentStats(0)
+
         loadSavedHudSettings()
+        loadSavedGameModeState()
+        loadSavedAiEngineConfig()
         checkInitialOnboardingAndPrompts()
+        performBackgroundGameScan()
         startLiveStatsPolling()
         computeGfxRecommendations()
     }
 
     private fun checkInitialOnboardingAndPrompts() {
-        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", android.content.Context.MODE_PRIVATE)
+        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         val hasCompletedOnboarding = prefs.getBoolean("has_completed_onboarding", false)
         if (!hasCompletedOnboarding) {
-            _currentScreen.value = ActiveScreen.ONBOARDING
+            _backStack.value = listOf(ActiveScreen.ONBOARDING)
         }
 
         val appLaunchCount = prefs.getInt("app_launch_count", 0) + 1
         prefs.edit().putInt("app_launch_count", appLaunchCount).apply()
 
-        checkSmartRateShareTrigger()
+        if (hasCompletedOnboarding) {
+            checkSmartRateShareTrigger()
+        }
     }
 
     fun completeOnboarding() {
-        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", android.content.Context.MODE_PRIVATE)
+        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         prefs.edit().putBoolean("has_completed_onboarding", true).apply()
-        _currentScreen.value = ActiveScreen.DASHBOARD
+        _backStack.value = listOf(ActiveScreen.DASHBOARD)
     }
 
     fun openOnboarding() {
-        _currentScreen.value = ActiveScreen.ONBOARDING
+        navigateTo(ActiveScreen.ONBOARDING)
     }
 
     fun checkSmartRateShareTrigger() {
-        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", android.content.Context.MODE_PRIVATE)
+        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         val hasRatedOrShared = prefs.getBoolean("has_rated_or_shared", false)
         val neverAskAgain = prefs.getBoolean("never_ask_again", false)
         val lastPrompt = prefs.getLong("last_prompt_timestamp", 0L)
@@ -237,7 +328,6 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         val now = System.currentTimeMillis()
         val hoursSinceLastPrompt = (now - lastPrompt) / (1000 * 60 * 60)
 
-        // Trigger if not asked within 24h AND user hit any smart milestone (2+ sessions OR 3+ boosts OR 3+ launches)
         if (hoursSinceLastPrompt >= 24 && (sessionCount >= 2 || boostCount >= 3 || launchCount >= 3)) {
             _showRateShareDialog.value = true
             prefs.edit().putLong("last_prompt_timestamp", now).apply()
@@ -245,14 +335,14 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun recordBoostAction() {
-        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", android.content.Context.MODE_PRIVATE)
+        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         val current = prefs.getInt("boost_count", 0) + 1
         prefs.edit().putInt("boost_count", current).apply()
         checkSmartRateShareTrigger()
     }
 
     fun recordSessionCompleteAction() {
-        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", android.content.Context.MODE_PRIVATE)
+        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         val current = prefs.getInt("completed_session_count", 0) + 1
         prefs.edit().putInt("completed_session_count", current).apply()
         checkSmartRateShareTrigger()
@@ -266,52 +356,60 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         _showRateShareDialog.value = false
     }
 
-    fun onRateAppClicked(context: android.content.Context) {
-        val prefs = context.getSharedPreferences("app_user_feedback_prefs", android.content.Context.MODE_PRIVATE)
+    fun onRateAppClicked(context: Context) {
+        val prefs = context.getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         prefs.edit().putBoolean("has_rated_or_shared", true).apply()
         _showRateShareDialog.value = false
 
         try {
-            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=${context.packageName}"))
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}"))
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
-        } catch (e: Exception) {
-            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"))
+        } catch (_: Exception) {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"))
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         }
     }
 
-    fun onShareAppClicked(context: android.content.Context) {
-        val prefs = context.getSharedPreferences("app_user_feedback_prefs", android.content.Context.MODE_PRIVATE)
+    fun onShareAppClicked(context: Context) {
+        val prefs = context.getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         prefs.edit().putBoolean("has_rated_or_shared", true).apply()
         _showRateShareDialog.value = false
 
         val sendIntent = Intent().apply {
             action = Intent.ACTION_SEND
-            putExtra(Intent.EXTRA_TEXT, context.getString(com.example.R.string.share_app_message))
+            putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_app_message))
             type = "text/plain"
         }
-        val shareIntent = Intent.createChooser(sendIntent, context.getString(com.example.R.string.share_app_btn))
+        val shareIntent = Intent.createChooser(sendIntent, context.getString(R.string.share_app_btn))
         shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(shareIntent)
     }
 
     fun onRemindRateLater() {
-        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", android.content.Context.MODE_PRIVATE)
+        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         prefs.edit().putLong("last_prompt_timestamp", System.currentTimeMillis()).apply()
         _showRateShareDialog.value = false
     }
 
     fun onNeverAskRateAgain() {
-        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", android.content.Context.MODE_PRIVATE)
+        val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         prefs.edit().putBoolean("never_ask_again", true).apply()
         _showRateShareDialog.value = false
     }
 
     private fun loadSavedHudSettings() {
-        val prefs = getApplication<Application>().getSharedPreferences("hud_prefs", android.content.Context.MODE_PRIVATE)
+        val prefs = getApplication<Application>().getSharedPreferences("hud_prefs", Context.MODE_PRIVATE)
+        val styleName = prefs.getString("visual_style", HudVisualStyle.CYBERPUNK_NEON.name)
+        val style = HudVisualStyle.entries.firstOrNull { it.name == styleName } ?: HudVisualStyle.CYBERPUNK_NEON
+        val themeName = prefs.getString("theme_mode", ThemeMode.SYSTEM.name)
+        val theme = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.SYSTEM
+
         _hudSettings.value = HudSettings(
+            isHudMasterEnabled = prefs.getBoolean("hud_master_enabled", true),
+            visualStyle = style,
+            themeMode = theme,
             isAutoRefreshRateLimiterEnabled = prefs.getBoolean("auto_refresh_limiter", false),
             lowBatteryRefreshRateThreshold = prefs.getInt("low_battery_threshold", 20),
             limitedRefreshRateHz = prefs.getInt("limited_refresh_rate", 60),
@@ -319,12 +417,72 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             showNetworkLatency = prefs.getBoolean("show_latency", true),
             showScreenRefreshRate = prefs.getBoolean("show_refresh_rate", true),
             showBatteryTemp = prefs.getBoolean("show_battery_temp", true),
+            showBatteryLevel = prefs.getBoolean("show_battery_level", true),
             backgroundOpacity = prefs.getFloat("bg_opacity", 0.85f),
+            textSizeScale = prefs.getFloat("text_size_scale", 1.0f),
             warnLowRamThreshold = prefs.getInt("warn_low_ram", 15),
             warnHighTempThreshold = prefs.getFloat("warn_high_temp", 40.0f),
             hudPositionX = prefs.getInt("hud_x", -1),
             hudPositionY = prefs.getInt("hud_y", -1)
         )
+    }
+
+    private fun saveHudSettingsToPrefs(settings: HudSettings) {
+        val prefs = getApplication<Application>().getSharedPreferences("hud_prefs", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putBoolean("hud_master_enabled", settings.isHudMasterEnabled)
+            .putString("visual_style", settings.visualStyle.name)
+            .putString("theme_mode", settings.themeMode.name)
+            .putBoolean("auto_refresh_limiter", settings.isAutoRefreshRateLimiterEnabled)
+            .putInt("low_battery_threshold", settings.lowBatteryRefreshRateThreshold)
+            .putInt("limited_refresh_rate", settings.limitedRefreshRateHz)
+            .putBoolean("show_free_ram", settings.showFreeRam)
+            .putBoolean("show_latency", settings.showNetworkLatency)
+            .putBoolean("show_refresh_rate", settings.showScreenRefreshRate)
+            .putBoolean("show_battery_temp", settings.showBatteryTemp)
+            .putBoolean("show_battery_level", settings.showBatteryLevel)
+            .putFloat("bg_opacity", settings.backgroundOpacity)
+            .putFloat("text_size_scale", settings.textSizeScale)
+            .putInt("warn_low_ram", settings.warnLowRamThreshold)
+            .putFloat("warn_high_temp", settings.warnHighTempThreshold)
+            .apply()
+    }
+
+    private fun loadSavedGameModeState() {
+        val prefs = getApplication<Application>().getSharedPreferences("game_mode_prefs", Context.MODE_PRIVATE)
+        val hasDnd = gameModeManager.isNotificationPolicyAccessGranted()
+        _gameModeState.value = GameModeState(
+            isGameModeEnabled = prefs.getBoolean("is_game_mode_enabled", false),
+            clearMemoryEnabled = prefs.getBoolean("clear_memory", true),
+            doNotDisturbEnabled = prefs.getBoolean("do_not_disturb", false) && hasDnd,
+            keepScreenAwakeEnabled = prefs.getBoolean("keep_screen_awake", true),
+            hasDndPermission = hasDnd
+        )
+    }
+
+    private fun saveGameModeStateToPrefs(state: GameModeState) {
+        val prefs = getApplication<Application>().getSharedPreferences("game_mode_prefs", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putBoolean("is_game_mode_enabled", state.isGameModeEnabled)
+            .putBoolean("clear_memory", state.clearMemoryEnabled)
+            .putBoolean("do_not_disturb", state.doNotDisturbEnabled)
+            .putBoolean("keep_screen_awake", state.keepScreenAwakeEnabled)
+            .apply()
+    }
+
+    fun refreshDndPermission() {
+        val hasDnd = gameModeManager.isNotificationPolicyAccessGranted()
+        val current = _gameModeState.value
+        val updated = current.copy(
+            hasDndPermission = hasDnd,
+            doNotDisturbEnabled = current.doNotDisturbEnabled && hasDnd
+        )
+        _gameModeState.value = updated
+        saveGameModeStateToPrefs(updated)
+    }
+
+    fun openDndPermissionSettings() {
+        gameModeManager.openNotificationPolicySettings()
     }
 
     fun performBackgroundGameScan() {
@@ -342,85 +500,144 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun generateGeminiHardwareAdvice() {
+    private fun loadSavedAiEngineConfig() {
+        val prefs = getApplication<Application>().getSharedPreferences("ai_engine_prefs", Context.MODE_PRIVATE)
+        val modeName = prefs.getString("ai_mode", AiEngineMode.LOCAL_SMART.name)
+        val mode = AiEngineMode.entries.firstOrNull { it.name == modeName } ?: AiEngineMode.LOCAL_SMART
+        val tierName = prefs.getString("byok_model_tier", ByokModelTier.FLASH_LITE.name)
+        val tier = ByokModelTier.entries.firstOrNull { it.name == tierName } ?: ByokModelTier.FLASH_LITE
+        val savedKey = prefs.getString("byok_api_key", "") ?: ""
+        _aiEngineConfig.value = AiEngineConfig(
+            mode = mode,
+            byokApiKey = savedKey,
+            modelTier = tier
+        )
+    }
+
+    private fun saveAiEngineConfig(config: AiEngineConfig) {
+        _aiEngineConfig.value = config
+        val prefs = getApplication<Application>().getSharedPreferences("ai_engine_prefs", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString("ai_mode", config.mode.name)
+            .putString("byok_api_key", config.byokApiKey)
+            .putString("byok_model_tier", config.modelTier.name)
+            .apply()
+    }
+
+    fun setAiEngineMode(mode: AiEngineMode) {
+        saveAiEngineConfig(_aiEngineConfig.value.copy(mode = mode))
+        _byokTestResult.value = null
+    }
+
+    fun setByokModelTier(tier: ByokModelTier) {
+        saveAiEngineConfig(_aiEngineConfig.value.copy(modelTier = tier))
+        geminiHardwareAdvisor.clearCache()
+    }
+
+    fun saveByokApiKey(rawKey: String) {
+        val trimmed = rawKey.trim()
+        val nextMode = if (trimmed.isNotEmpty()) AiEngineMode.BYOK_GEMINI else AiEngineMode.LOCAL_SMART
+        saveAiEngineConfig(_aiEngineConfig.value.copy(byokApiKey = trimmed, mode = nextMode))
+        geminiHardwareAdvisor.clearCache()
+        _byokTestResult.value = null
+    }
+
+    fun clearByokApiKey() {
+        saveAiEngineConfig(_aiEngineConfig.value.copy(byokApiKey = "", mode = AiEngineMode.LOCAL_SMART))
+        geminiHardwareAdvisor.clearCache()
+        _byokTestResult.value = null
+    }
+
+    fun clearByokTestResult() {
+        _byokTestResult.value = null
+    }
+
+    fun testByokApiKey(candidateKey: String) {
+        viewModelScope.launch {
+            _isTestingByokKey.value = true
+            _byokTestResult.value = null
+            val res = geminiHardwareAdvisor.testByokApiKey(candidateKey, _aiEngineConfig.value.modelTier)
+            _byokTestResult.value = res
+            _isTestingByokKey.value = false
+        }
+    }
+
+    fun selectGfxTargetGame(game: GameItem?) {
+        _selectedGfxGame.value = game
+        _geminiAdviceResult.value = null
+    }
+
+    fun generateGeminiHardwareAdvice(customQuestion: String? = null) {
         viewModelScope.launch(Dispatchers.IO) {
             _isGeneratingGeminiAdvice.value = true
-            val advisor = com.example.system.GeminiHardwareAdvisor()
-            val advice = advisor.getHardwareOptimizationTips(_liveStats.value)
-            _geminiAdvice.value = advice
+            val result = if (!customQuestion.isNullOrBlank()) {
+                geminiHardwareAdvisor.askPerformanceQuestion(
+                    question = customQuestion,
+                    stats = _liveStats.value,
+                    targetGame = _selectedGfxGame.value,
+                    sessions = allSessions.value,
+                    config = _aiEngineConfig.value
+                )
+            } else {
+                geminiHardwareAdvisor.getHardwareOptimizationTips(
+                    stats = _liveStats.value,
+                    targetGame = _selectedGfxGame.value,
+                    sessions = allSessions.value,
+                    config = _aiEngineConfig.value
+                )
+            }
+            _geminiAdviceResult.value = result
             _isGeneratingGeminiAdvice.value = false
         }
     }
 
-    fun backupRoomToCloud() {
+    fun generateSessionAiBrief(session: GameSession) {
         viewModelScope.launch(Dispatchers.IO) {
-            if (!firestoreSyncRepository.isSignedIn) {
-                _cloudSyncMessage.value = "Sign in with Google required for Backup"
-                return@launch
-            }
-            _isCloudSyncing.value = true
-            _cloudSyncMessage.value = "Backing up local Room sessions & tags..."
-            val success = firestoreSyncRepository.syncFullBackupToCloud(allSessions.value, launcherGames.value)
-            _isCloudSyncing.value = false
-            _cloudSyncMessage.value = if (success) "Room Database backup uploaded successfully!" else "Backup failed"
+            _isGeneratingSessionAdvice.value = true
+            lastAnalyzedSessionId = session.id
+            val gameHistory = allSessions.value.filter { it.packageName == session.packageName }
+            val result = geminiHardwareAdvisor.analyzeSessionReport(
+                session = session,
+                stats = _liveStats.value,
+                gameHistory = gameHistory,
+                config = _aiEngineConfig.value
+            )
+            _sessionAiAdviceResult.value = result
+            _isGeneratingSessionAdvice.value = false
         }
     }
 
-    fun restoreRoomFromCloud() {
+    fun getReflexCoachSummary(
+        drillType: ReflexDrillType,
+        scores: List<ReflexScore>,
+        bestMs: Long?,
+        avgMs: Long?
+    ): String {
+        val label = if (drillType == ReflexDrillType.REACTION_SPEED) "Reaction Speed" else "12-Target Blitz"
+        return geminiHardwareAdvisor.analyzeReflexProgress(
+            drillLabel = label,
+            scores = scores,
+            bestMs = bestMs,
+            avgMs = avgMs,
+            isSeconds = drillType == ReflexDrillType.TARGET_BLITZ
+        )
+    }
+
+    fun exportFullLocalBackup(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
-            if (!firestoreSyncRepository.isSignedIn) {
-                _cloudSyncMessage.value = "Sign in with Google required for Restore"
-                return@launch
-            }
-            _isCloudSyncing.value = true
-            _cloudSyncMessage.value = "Restoring Room database from cloud..."
-            val backup = firestoreSyncRepository.restoreFullBackupFromCloud()
-            if (backup != null) {
-                val (restoredSessions, restoredTagsMap) = backup
-                for (s in restoredSessions) {
-                    repository.saveSession(s)
-                }
-                for ((pkg, tags) in restoredTagsMap) {
-                    val existing = allInstalledGames.value.firstOrNull { it.packageName == pkg }
-                    if (existing != null) {
-                        repository.insertOrUpdateGame(existing.copy(tagsCsv = tags))
-                    }
-                }
-                _cloudSyncMessage.value = "Restored ${restoredSessions.size} sessions & tag mappings!"
+            val file = ExportReportHelper.exportFullBackupJson(
+                context = context,
+                sessions = allSessions.value,
+                games = allInstalledGames.value,
+                hudSettings = _hudSettings.value
+            )
+            _exportStatusMessage.value = if (file != null) {
+                "Backup ready: ${allSessions.value.size} sessions & HUD settings exported."
             } else {
-                _cloudSyncMessage.value = "No cloud backup found for this account"
+                "Unable to create backup file."
             }
-            _isCloudSyncing.value = false
-        }
-    }
-
-    fun syncGameSessionsAndSettingsWithCloud() {
-        viewModelScope.launch(Dispatchers.IO) {
-            if (!firestoreSyncRepository.isSignedIn) {
-                _cloudSyncMessage.value = "Sign in with Google required for Cloud Sync"
-                return@launch
-            }
-
-            _isCloudSyncing.value = true
-            _cloudSyncMessage.value = "Syncing with Firebase Firestore..."
-
-            var successCount = 0
-            for (s in allSessions.value) {
-                val synced = firestoreSyncRepository.syncSessionToCloud(s)
-                if (synced) successCount++
-            }
-
-            val settingsSynced = firestoreSyncRepository.syncSettingsToCloud(_hudSettings.value)
-
-            val cloudSessions = firestoreSyncRepository.fetchCloudSessions()
-            if (cloudSessions.isNotEmpty()) {
-                for (cs in cloudSessions) {
-                    repository.saveSession(cs)
-                }
-            }
-
-            _isCloudSyncing.value = false
-            _cloudSyncMessage.value = if (settingsSynced) "Cloud sync complete ($successCount sessions synced)" else "Sync finished"
+            delay(4000)
+            _exportStatusMessage.value = null
         }
     }
 
@@ -430,32 +647,59 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
                 val ping = deviceMonitor.measureNetworkLatency()
                 val current = deviceMonitor.readCurrentStats(ping)
                 _liveStats.value = current
+                if (_isSimulatedGamingSession.value) {
+                    if (ping > 0) simPingSamples.add(ping)
+                    simMinRam = minOf(simMinRam, current.freeRamPercent)
+                    simPeakTemp = if (simPeakTemp == 0f) current.batteryTempC else maxOf(simPeakTemp, current.batteryTempC)
+                }
                 delay(2000)
             }
         }
     }
 
-    // Navigation methods
+    // Navigation methods with proper backstack
     fun navigateTo(screen: ActiveScreen) {
-        _currentScreen.value = screen
+        if (screen == ActiveScreen.DASHBOARD) {
+            _backStack.value = listOf(ActiveScreen.DASHBOARD)
+        } else if (_backStack.value.lastOrNull() != screen) {
+            _backStack.value = _backStack.value + screen
+        }
+    }
+
+    fun navigateBack() {
+        val current = _backStack.value
+        if (current.size > 1) {
+            val leaving = current.last()
+            if (leaving == ActiveScreen.REFLEX_TRAINER) {
+                resetReflexDrills()
+            }
+            _backStack.value = current.dropLast(1)
+        } else if (current.lastOrNull() != ActiveScreen.DASHBOARD) {
+            _backStack.value = listOf(ActiveScreen.DASHBOARD)
+        }
     }
 
     fun openGameDetail(game: GameItem) {
         _selectedGame.value = game
-        _currentScreen.value = ActiveScreen.GAME_DETAIL
+        navigateTo(ActiveScreen.GAME_DETAIL)
     }
 
     fun openSessionReport(session: GameSession) {
+        if (lastAnalyzedSessionId != session.id) {
+            _sessionAiAdviceResult.value = null
+            lastAnalyzedSessionId = session.id
+        }
         _selectedSession.value = session
-        _currentScreen.value = ActiveScreen.SESSION_REPORT
+        navigateTo(ActiveScreen.SESSION_REPORT)
     }
 
     fun openSessionReportByPackage(pkg: String) {
+        _showSplash.value = false
         viewModelScope.launch {
-            val sessions = allSessions.value.filter { it.packageName == pkg }
+            val sessions = repository.getSessionsForGame(pkg).first()
             if (sessions.isNotEmpty()) {
                 _selectedSession.value = sessions.first()
-                _currentScreen.value = ActiveScreen.SESSION_REPORT
+                navigateTo(ActiveScreen.SESSION_REPORT)
             }
         }
     }
@@ -465,8 +709,13 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         val app = getApplication<Application>()
         _selectedGame.value = game
 
-        // If HUD is enabled and has permission, launch floating service
-        if (game.isHudEnabled && _hudSettings.value.isHudMasterEnabled) {
+        if (_gameModeState.value.isGameModeEnabled && _gameModeState.value.clearMemoryEnabled) {
+            viewModelScope.launch(Dispatchers.IO) {
+                cleanBackgroundProcessesAndReturn()
+            }
+        }
+
+        if (game.isHudEnabled && _hudSettings.value.isHudMasterEnabled && Settings.canDrawOverlays(app)) {
             try {
                 val serviceIntent = Intent(app, HudOverlayService::class.java).apply {
                     putExtra(HudOverlayService.EXTRA_GAME_PACKAGE, game.packageName)
@@ -477,13 +726,12 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
                 } else {
                     app.startService(serviceIntent)
                 }
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+            }
         }
 
-        // Try launching real installed app
         val launched = launcherHelper.launchGame(game.packageName)
         if (!launched) {
-            // Start in-app simulated session so the user can test the HUD & session report!
             startSimulatedGamingSession(game)
         }
     }
@@ -497,7 +745,9 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     fun toggleGameHud(game: GameItem, isEnabled: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             repository.setGameHudEnabled(game.packageName, isEnabled)
-            _selectedGame.value = _selectedGame.value?.copy(isHudEnabled = isEnabled)
+            if (_selectedGame.value?.packageName == game.packageName) {
+                _selectedGame.value = _selectedGame.value?.copy(isHudEnabled = isEnabled)
+            }
         }
     }
 
@@ -516,21 +766,22 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun refreshInstalledGames() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val detected = launcherHelper.getAllInstalledLaunchableApps()
-            repository.insertGames(detected)
-        }
-    }
-
     // Game Mode Operations
     fun toggleGameMode(enabled: Boolean) {
-        _gameModeState.value = _gameModeState.value.copy(isGameModeEnabled = enabled)
+        val hasDnd = gameModeManager.isNotificationPolicyAccessGranted()
+        val updated = _gameModeState.value.copy(
+            isGameModeEnabled = enabled,
+            hasDndPermission = hasDnd,
+            doNotDisturbEnabled = _gameModeState.value.doNotDisturbEnabled && hasDnd
+        )
+        _gameModeState.value = updated
+        saveGameModeStateToPrefs(updated)
+
         if (enabled) {
-            if (_gameModeState.value.clearMemoryEnabled) {
+            if (updated.clearMemoryEnabled) {
                 cleanBackgroundProcesses()
             }
-            if (_gameModeState.value.doNotDisturbEnabled) {
+            if (updated.doNotDisturbEnabled && hasDnd) {
                 gameModeManager.enableDoNotDisturb()
             }
         } else {
@@ -539,28 +790,48 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun toggleClearMemory(enabled: Boolean) {
-        _gameModeState.value = _gameModeState.value.copy(clearMemoryEnabled = enabled)
+        val updated = _gameModeState.value.copy(clearMemoryEnabled = enabled)
+        _gameModeState.value = updated
+        saveGameModeStateToPrefs(updated)
     }
 
     fun toggleDoNotDisturb(enabled: Boolean) {
-        _gameModeState.value = _gameModeState.value.copy(doNotDisturbEnabled = enabled)
-        if (_gameModeState.value.isGameModeEnabled) {
+        val hasDnd = gameModeManager.isNotificationPolicyAccessGranted()
+        if (enabled && !hasDnd) {
+            gameModeManager.openNotificationPolicySettings()
+            _gameModeState.value = _gameModeState.value.copy(hasDndPermission = false)
+            return
+        }
+        val updated = _gameModeState.value.copy(
+            doNotDisturbEnabled = enabled,
+            hasDndPermission = hasDnd
+        )
+        _gameModeState.value = updated
+        saveGameModeStateToPrefs(updated)
+
+        if (updated.isGameModeEnabled) {
             if (enabled) gameModeManager.enableDoNotDisturb()
             else gameModeManager.restoreDoNotDisturb()
         }
     }
 
     fun toggleKeepScreenAwake(enabled: Boolean) {
-        _gameModeState.value = _gameModeState.value.copy(keepScreenAwakeEnabled = enabled)
+        val updated = _gameModeState.value.copy(keepScreenAwakeEnabled = enabled)
+        _gameModeState.value = updated
+        saveGameModeStateToPrefs(updated)
+    }
+
+    suspend fun cleanBackgroundProcessesAndReturn(): OptimizationResult = withContext(Dispatchers.IO) {
+        val result = deviceMonitor.optimizeBackgroundProcesses()
+        _gameModeState.value = _gameModeState.value.copy(lastOptimizationResult = result)
+        val current = deviceMonitor.readCurrentStats(_liveStats.value.networkLatencyMs)
+        _liveStats.value = current
+        result
     }
 
     fun cleanBackgroundProcesses() {
         viewModelScope.launch(Dispatchers.IO) {
-            val result = deviceMonitor.optimizeBackgroundProcesses()
-            _gameModeState.value = _gameModeState.value.copy(lastOptimizationResult = result)
-            // Refresh stats
-            val current = deviceMonitor.readCurrentStats(_liveStats.value.networkLatencyMs)
-            _liveStats.value = current
+            cleanBackgroundProcessesAndReturn()
         }
     }
 
@@ -571,64 +842,67 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         saveHudSettingsToPrefs(newSettings)
     }
 
-    private fun saveHudSettingsToPrefs(settings: HudSettings) {
-        val prefs = getApplication<Application>().getSharedPreferences("hud_prefs", android.content.Context.MODE_PRIVATE)
-        prefs.edit()
-            .putBoolean("auto_refresh_limiter", settings.isAutoRefreshRateLimiterEnabled)
-            .putInt("low_battery_threshold", settings.lowBatteryRefreshRateThreshold)
-            .putInt("limited_refresh_rate", settings.limitedRefreshRateHz)
-            .putBoolean("show_free_ram", settings.showFreeRam)
-            .putBoolean("show_latency", settings.showNetworkLatency)
-            .putBoolean("show_refresh_rate", settings.showScreenRefreshRate)
-            .putBoolean("show_battery_temp", settings.showBatteryTemp)
-            .putFloat("bg_opacity", settings.backgroundOpacity)
-            .putInt("warn_low_ram", settings.warnLowRamThreshold)
-            .putFloat("warn_high_temp", settings.warnHighTempThreshold)
-            .apply()
-    }
-
     // GFX Recommendations
     fun computeGfxRecommendations() {
         viewModelScope.launch(Dispatchers.IO) {
             _gfxRecommendation.value = _gfxRecommendation.value.copy(isAnalyzing = true)
-            delay(600) // Brief calculation animation
+            delay(500)
 
-            val ramBytes = _liveStats.value.totalRamBytes
-            val ramGb = ramBytes / (1024.0 * 1024.0 * 1024.0)
-            val cores = _liveStats.value.cpuCores
-            val refreshHz = _liveStats.value.screenRefreshRateHz
+            val stats = deviceMonitor.readCurrentStats(_liveStats.value.networkLatencyMs)
+            _liveStats.value = stats
 
-            val (graphics, fps, res, shadows, tier) = when {
+            val ramGb = stats.totalRamBytes / (1024.0 * 1024.0 * 1024.0)
+            val cores = stats.cpuCores
+            val refreshHz = stats.screenRefreshRateHz
+
+            val result = when {
                 ramGb >= 7.0 && cores >= 8 -> {
-                    GfxRecommendation("Ultra / Extreme", if (refreshHz >= 90) "${refreshHz} fps" else "60 fps", "Native", "Dynamic (High)", "Flagship Tier")
+                    GfxRecommendation(
+                        graphicsLevel = "Ultra / Extreme",
+                        frameRate = if (refreshHz >= 90) "$refreshHz fps" else "60 fps",
+                        resolutionScale = "Native",
+                        shadows = "Dynamic (High)",
+                        hardwareTier = "Flagship Tier",
+                        isAnalyzing = false
+                    )
                 }
                 ramGb >= 4.0 && cores >= 6 -> {
-                    GfxRecommendation("Balanced / HD", "60 fps", "Native", "Soft", "Mid-High Tier")
+                    GfxRecommendation(
+                        graphicsLevel = "Balanced / HD",
+                        frameRate = "60 fps",
+                        resolutionScale = "Native",
+                        shadows = "Soft",
+                        hardwareTier = "Mid-High Tier",
+                        isAnalyzing = false
+                    )
                 }
                 else -> {
-                    GfxRecommendation("Smooth", "30 fps", "Lower one step", "Off", "Standard Tier")
+                    GfxRecommendation(
+                        graphicsLevel = "Smooth",
+                        frameRate = "30 fps",
+                        resolutionScale = "Lower one step",
+                        shadows = "Off",
+                        hardwareTier = "Standard Tier",
+                        isAnalyzing = false
+                    )
                 }
             }
-
-            _gfxRecommendation.value = GfxRecommendation(
-                graphicsLevel = graphics,
-                frameRate = fps,
-                resolutionScale = res,
-                shadows = shadows,
-                hardwareTier = tier,
-                isAnalyzing = false
-            )
+            _gfxRecommendation.value = result
         }
     }
 
-    // In-App Simulated Gaming Session (for testing reports & in-app HUD)
+    // In-App Active Gaming Session fallback
     private fun startSimulatedGamingSession(game: GameItem) {
+        simSessionJob?.cancel()
         sessionSimStartTime = System.currentTimeMillis()
+        simPingSamples.clear()
+        simMinRam = _liveStats.value.freeRamPercent.coerceAtLeast(1)
+        simPeakTemp = _liveStats.value.batteryTempC
         _isSimulatedGamingSession.value = true
         _simulatedElapsedSeconds.value = 0L
 
-        viewModelScope.launch {
-            while (_isSimulatedGamingSession.value) {
+        simSessionJob = viewModelScope.launch {
+            while (isActive && _isSimulatedGamingSession.value) {
                 delay(1000)
                 _simulatedElapsedSeconds.value = (System.currentTimeMillis() - sessionSimStartTime) / 1000
             }
@@ -637,23 +911,32 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
 
     fun finishSimulatedGamingSession() {
         val game = _selectedGame.value ?: return
+        simSessionJob?.cancel()
         _isSimulatedGamingSession.value = false
-        val duration = System.currentTimeMillis() - sessionSimStartTime
-        val durationSafe = duration.coerceAtLeast(30000L) // at least 30s for rich realistic report
+        val durationSafe = (System.currentTimeMillis() - sessionSimStartTime).coerceAtLeast(1000L)
 
-        val latency = _liveStats.value.networkLatencyMs
-        val minRam = _liveStats.value.freeRamPercent
-        val peakTemp = _liveStats.value.batteryTempC
+        val avgLatency = if (simPingSamples.isNotEmpty()) {
+            simPingSamples.average().roundToInt()
+        } else {
+            _liveStats.value.networkLatencyMs
+        }
+        val jitter = if (simPingSamples.size >= 2) {
+            simPingSamples.zipWithNext { a, b -> abs(b - a) }.average().roundToInt()
+        } else {
+            0
+        }
+        val minRam = simMinRam.coerceAtMost(_liveStats.value.freeRamPercent)
+        val peakTemp = maxOf(simPeakTemp, _liveStats.value.batteryTempC)
 
-        val pingScore = (100 - (latency - 20) * 0.4).roundToInt().coerceIn(20, 100)
-        val memScore = (minRam * 1.8).roundToInt().coerceIn(30, 100)
-        val tempScore = (100 - (peakTemp - 25) * 4).roundToInt().coerceIn(25, 100)
+        val pingScore = if (avgLatency <= 0) 50 else (100 - (avgLatency - 20) * 0.45 - jitter * 0.5).roundToInt().coerceIn(20, 100)
+        val memScore = (minRam * 1.8).roundToInt().coerceIn(25, 100)
+        val tempScore = (100 - (peakTemp - 25) * 4).roundToInt().coerceIn(20, 100)
         val overall = ((pingScore + memScore + tempScore) / 3.0).roundToInt()
 
         val summary = buildString {
             if (minRam >= 40) append("Free memory stayed comfortable the whole session. ")
             else append("Memory tightened slightly during intense rendering. ")
-            if (peakTemp <= 32f) append("Battery temperature stayed normal.")
+            if (peakTemp <= 34f) append("Battery temperature stayed normal.")
             else append("Battery warmed up under graphics load.")
         }
 
@@ -662,8 +945,8 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             gameTitle = game.displayName,
             startTime = sessionSimStartTime,
             durationMillis = durationSafe,
-            avgLatencyMs = latency,
-            pingJitterMs = Random.nextInt(4, 12),
+            avgLatencyMs = avgLatency,
+            pingJitterMs = jitter,
             minFreeRamPercent = minRam,
             peakBatteryTempC = peakTemp,
             overallScore = overall,
@@ -674,38 +957,46 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         )
 
         viewModelScope.launch(Dispatchers.IO) {
-            repository.saveSession(session)
-            if (firestoreSyncRepository.isSignedIn) {
-                firestoreSyncRepository.syncSessionToCloud(session)
+            val id = repository.saveSession(session)
+            val savedSession = session.copy(id = id)
+            withContext(Dispatchers.Main) {
+                recordSessionCompleteAction()
+                openSessionReport(savedSession)
             }
-            _selectedSession.value = session
-            _currentScreen.value = ActiveScreen.SESSION_REPORT
         }
     }
 
     // Reflex Trainer: Reaction Speed Drill
     fun setReflexDrillType(type: ReflexDrillType) {
-        _reflexDrillType.value = type
-        resetReflexDrills()
+        if (_reflexDrillType.value != type) {
+            _reflexDrillType.value = type
+            resetReflexDrills()
+        }
     }
 
     fun resetReflexDrills() {
+        reactionJob?.cancel()
+        blitzTimerJob?.cancel()
         _reactionState.value = ReactionState.IDLE
         _reactionTimeResultMs.value = null
+        _isNewPersonalBest.value = false
         _isBlitzActive.value = false
         _blitzFinalScore.value = null
         _blitzRemainingCount.value = 12
+        _blitzTimeElapsedMs.value = 0L
+        _blitzTargets.value = emptyList()
     }
 
     fun startReactionDrill() {
+        reactionJob?.cancel()
         _reactionState.value = ReactionState.WAITING_FOR_GREEN
         _reactionTimeResultMs.value = null
+        _isNewPersonalBest.value = false
 
-        viewModelScope.launch {
-            // Random delay between 1.8s and 4.5s
-            val delayMs = Random.nextLong(1800, 4500)
+        reactionJob = viewModelScope.launch {
+            val delayMs = Random.nextLong(1700, 4400)
             delay(delayMs)
-            if (_reactionState.value == ReactionState.WAITING_FOR_GREEN) {
+            if (isActive && _reactionState.value == ReactionState.WAITING_FOR_GREEN) {
                 reactionStartTimeNano = SystemClock.elapsedRealtimeNanos()
                 _reactionState.value = ReactionState.READY_TAP_NOW
             }
@@ -715,12 +1006,14 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     fun handleReactionTap() {
         when (_reactionState.value) {
             ReactionState.WAITING_FOR_GREEN -> {
-                // Tapped too early
+                reactionJob?.cancel()
                 _reactionState.value = ReactionState.EARLY_TAP
             }
             ReactionState.READY_TAP_NOW -> {
                 val endNanos = SystemClock.elapsedRealtimeNanos()
-                val elapsedMs = (endNanos - reactionStartTimeNano) / 1_000_000
+                val elapsedMs = ((endNanos - reactionStartTimeNano) / 1_000_000L).coerceAtLeast(1L)
+                val previousBest = bestReactionScore.value
+                _isNewPersonalBest.value = previousBest == null || elapsedMs < previousBest
                 _reactionTimeResultMs.value = elapsedMs
                 _reactionState.value = ReactionState.RESULT
 
@@ -749,25 +1042,36 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
 
     // Reflex Trainer: Target Blitz Drill (12 Targets)
     fun startTargetBlitzDrill() {
+        blitzTimerJob?.cancel()
         _blitzRemainingCount.value = 12
         _blitzTimeElapsedMs.value = 0L
         _blitzFinalScore.value = null
+        _isNewPersonalBest.value = false
         _isBlitzActive.value = true
 
         spawnNextTarget()
 
-        viewModelScope.launch {
-            val startTime = SystemClock.elapsedRealtime()
-            while (_isBlitzActive.value && _blitzRemainingCount.value > 0) {
-                delay(20)
-                _blitzTimeElapsedMs.value = SystemClock.elapsedRealtime() - startTime
+        blitzStartTimeRealtime = SystemClock.elapsedRealtime()
+        blitzTimerJob = viewModelScope.launch {
+            while (isActive && _isBlitzActive.value && _blitzRemainingCount.value > 0) {
+                delay(16)
+                _blitzTimeElapsedMs.value = SystemClock.elapsedRealtime() - blitzStartTimeRealtime
             }
         }
     }
 
     private fun spawnNextTarget() {
-        val nextX = Random.nextFloat() * 0.7f + 0.15f
-        val nextY = Random.nextFloat() * 0.6f + 0.2f
+        var nextX = Random.nextFloat() * 0.72f + 0.14f
+        var nextY = Random.nextFloat() * 0.68f + 0.16f
+        // Ensure new target is meaningfully separated from the previous target
+        var attempts = 0
+        while (hypot((nextX - lastTargetX).toDouble(), (nextY - lastTargetY).toDouble()) < 0.25 && attempts < 10) {
+            nextX = Random.nextFloat() * 0.72f + 0.14f
+            nextY = Random.nextFloat() * 0.68f + 0.16f
+            attempts++
+        }
+        lastTargetX = nextX
+        lastTargetY = nextY
         _blitzTargets.value = listOf(
             TargetPosition(id = 12 - _blitzRemainingCount.value + 1, xPercent = nextX, yPercent = nextY)
         )
@@ -779,8 +1083,12 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         _blitzRemainingCount.value = currentRemaining
 
         if (currentRemaining <= 0) {
+            blitzTimerJob?.cancel()
             _isBlitzActive.value = false
-            val totalTime = _blitzTimeElapsedMs.value
+            val totalTime = (SystemClock.elapsedRealtime() - blitzStartTimeRealtime).coerceAtLeast(1L)
+            val previousBest = bestBlitzScore.value
+            _isNewPersonalBest.value = previousBest == null || totalTime < previousBest
+            _blitzTimeElapsedMs.value = totalTime
             _blitzFinalScore.value = totalTime
             _blitzTargets.value = emptyList()
 
@@ -789,12 +1097,32 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
                     ReflexScore(
                         drillType = "TARGET_BLITZ",
                         scoreValueMs = totalTime,
-                        rankBadge = if (totalTime < 4500) "Legendary" else if (totalTime < 7000) "Pro" else "Trainee"
+                        rankBadge = when {
+                            totalTime < 4500 -> "Legendary"
+                            totalTime < 7000 -> "Pro"
+                            else -> "Solid"
+                        }
                     )
                 )
             }
         } else {
             spawnNextTarget()
+        }
+    }
+
+    fun deleteReflexScore(id: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.deleteReflexScore(id)
+        }
+    }
+
+    fun clearReflexHistory(drillType: ReflexDrillType) {
+        val key = when (drillType) {
+            ReflexDrillType.REACTION_SPEED -> "REACTION_SPEED"
+            ReflexDrillType.TARGET_BLITZ -> "TARGET_BLITZ"
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.clearReflexScores(key)
         }
     }
 }

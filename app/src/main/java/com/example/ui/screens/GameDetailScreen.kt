@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,32 +17,40 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import com.example.R
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.model.GameItem
 import com.example.data.model.GameSession
+import com.example.system.LiveDeviceStats
 import com.example.ui.components.GameIconBadge
 import com.example.ui.theme.*
-import com.example.viewmodel.ActiveScreen
 import com.example.viewmodel.PlayVitalsViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GameDetailScreen(
     viewModel: PlayVitalsViewModel,
     game: GameItem,
+    liveStats: LiveDeviceStats,
     allSessions: List<GameSession>,
     modifier: Modifier = Modifier
 ) {
@@ -48,10 +60,508 @@ fun GameDetailScreen(
 
     val totalMinutes = (game.totalPlaytimeMillis / 60000L).coerceAtLeast(0)
     val displayPlayed = if (totalMinutes >= 60) "${totalMinutes / 60}h ${totalMinutes % 60}m" else "${totalMinutes}m"
+    val effectiveRefreshHz = liveStats.screenRefreshRateHz.takeIf { it > 0 } ?: game.screenRefreshRate
     val scrollState = rememberScrollState()
 
     var customTagInput by remember { mutableStateOf("") }
-    val suggestedTags = listOf("Competitive", "Relaxing", "Offline", "Singleplayer", "Multiplayer", "FPS", "RPG")
+    val suggestedTags = remember {
+        listOf("Competitive", "Relaxing", "Offline", "Singleplayer", "Multiplayer", "FPS", "RPG")
+    }
+
+    val identityAndControls: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            // Game Hero Card
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(DarkSurface, DarkSurfaceElevated)
+                        )
+                    )
+                    .border(1.dp, DarkBorder, RoundedCornerShape(18.dp))
+                    .padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    GameIconBadge(
+                        presetIndex = game.iconPresetIndex,
+                        title = game.displayName,
+                        packageName = game.packageName,
+                        size = 60.dp
+                    )
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = game.displayName,
+                            color = TextPrimary,
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(AdaptivePositive.copy(alpha = 0.14f))
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                            ) {
+                                Text(
+                                    text = "$displayPlayed • ${game.sessionCount.coerceAtLeast(gameSessions.size)} SESSIONS",
+                                    color = AdaptivePositive,
+                                    fontFamily = TelemetryMonoFontFamily,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = game.packageName,
+                            color = TextTertiary,
+                            fontFamily = TelemetryMonoFontFamily,
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
+            // Primary PLAY Button
+            Button(
+                onClick = { viewModel.launchGame(game) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .bounceClickScale()
+                    .tvFocusHighlight(shape = RoundedCornerShape(14.dp))
+                    .testTag("play_game_button"),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = NeonGreen,
+                    contentColor = Color(0xFF003816)
+                ),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.play_btn),
+                    fontFamily = DisplayFontFamily,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.sp
+                )
+            }
+
+            // Per-Game HUD Toggle Card
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = DarkSurface,
+                border = BorderStroke(
+                    1.dp,
+                    if (game.isHudEnabled) AdaptivePositive.copy(alpha = 0.45f) else DarkBorder
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable { viewModel.toggleGameHud(game, !game.isHudEnabled) }
+                    .tvFocusHighlight(shape = RoundedCornerShape(16.dp))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (game.isHudEnabled) AdaptivePositive.copy(alpha = 0.14f) else DarkSurfaceElevated
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Layers,
+                                contentDescription = null,
+                                tint = if (game.isHudEnabled) AdaptivePositive else TextSecondary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = stringResource(R.string.show_hud_while_playing),
+                                color = TextPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.5.sp
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
+                            Text(
+                                text = stringResource(R.string.hud_desc),
+                                color = TextSecondary,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp
+                            )
+                        }
+                    }
+
+                    Switch(
+                        checked = game.isHudEnabled,
+                        onCheckedChange = { viewModel.toggleGameHud(game, it) },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = NeonGreen,
+                            uncheckedThumbColor = TextSecondary,
+                            uncheckedTrackColor = DarkSurfaceElevated
+                        ),
+                        modifier = Modifier.testTag("hud_toggle_switch")
+                    )
+                }
+            }
+        }
+    }
+
+    val historyStatsSection: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = stringResource(R.string.play_history_stats),
+                color = AdaptivePositive,
+                fontFamily = DisplayFontFamily,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HistoryStatCard(stringResource(R.string.played_label), displayPlayed, Modifier.weight(1f))
+                    HistoryStatCard(stringResource(R.string.sessions_label), "${gameSessions.size}", Modifier.weight(1f))
+                    HistoryStatCard(
+                        stringResource(R.string.min_ram_label),
+                        if (game.minRamRecorded > 0) "${game.minRamRecorded}%" else "--",
+                        Modifier.weight(1f)
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HistoryStatCard(
+                        stringResource(R.string.peak_temp_label),
+                        if (game.peakTempRecorded > 0f) String.format(Locale.US, "%.0f°C", game.peakTempRecorded) else "--",
+                        Modifier.weight(1f)
+                    )
+                    HistoryStatCard(
+                        stringResource(R.string.latency_label),
+                        if (game.avgLatencyRecorded > 0) "${game.avgLatencyRecorded}ms" else "--",
+                        Modifier.weight(1f)
+                    )
+                    HistoryStatCard(
+                        stringResource(R.string.refresh_label),
+                        "${effectiveRefreshHz}Hz",
+                        Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+    }
+
+    val tagsCardSection: @Composable () -> Unit = {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = DarkSurface,
+            border = BorderStroke(1.dp, DarkBorder),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Text(
+                    text = stringResource(R.string.user_defined_tags),
+                    color = AdaptiveAccent,
+                    fontFamily = DisplayFontFamily,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = stringResource(R.string.tag_hint),
+                    color = TextSecondary,
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Current Active Tags (wrapping FlowRow prevents clipping)
+                AnimatedVisibility(
+                    visible = game.tagList.isEmpty(),
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    Text(
+                        text = stringResource(R.string.no_tags_yet),
+                        color = TextTertiary,
+                        fontSize = 11.sp
+                    )
+                }
+
+                if (game.tagList.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        game.tagList.forEach { tag ->
+                            Surface(
+                                shape = RoundedCornerShape(18.dp),
+                                color = AdaptiveAccent.copy(alpha = 0.16f),
+                                border = BorderStroke(1.dp, AdaptiveAccent.copy(alpha = 0.7f))
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp)
+                                ) {
+                                    Text(
+                                        text = tag,
+                                        color = AdaptiveAccent,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .clip(CircleShape)
+                                            .clickable {
+                                                val updated = game.tagList.filter { it != tag }
+                                                viewModel.updateGameTags(game, updated)
+                                            }
+                                            .tvFocusHighlight(shape = CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Remove $tag tag",
+                                            tint = AdaptiveAccent,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Quick Tag Suggestion Chips (wrapping FlowRow)
+                Text(
+                    text = stringResource(R.string.quick_suggestions),
+                    color = TextTertiary,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.6.sp
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    suggestedTags.forEach { suggestion ->
+                        val isAlreadyAdded = game.tagList.contains(suggestion)
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isAlreadyAdded) AdaptivePositive.copy(alpha = 0.16f) else DarkSurfaceElevated,
+                            border = BorderStroke(
+                                1.dp,
+                                if (isAlreadyAdded) AdaptivePositive else DarkBorder
+                            ),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    val updated = if (isAlreadyAdded) {
+                                        game.tagList.filter { it != suggestion }
+                                    } else {
+                                        game.tagList + suggestion
+                                    }
+                                    viewModel.updateGameTags(game, updated)
+                                }
+                                .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
+                        ) {
+                            Text(
+                                text = if (isAlreadyAdded) "✓ $suggestion" else "+ $suggestion",
+                                color = if (isAlreadyAdded) AdaptivePositive else TextSecondary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Custom Tag Input Row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = customTagInput,
+                        onValueChange = { if (it.length <= 24) customTagInput = it },
+                        placeholder = {
+                            Text(
+                                stringResource(R.string.placeholder_add_custom_tag),
+                                fontSize = 12.sp,
+                                color = TextTertiary
+                            )
+                        },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = AdaptiveAccent,
+                            unfocusedBorderColor = DarkBorder,
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("custom_tag_input")
+                    )
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Button(
+                        onClick = {
+                            val trimmed = customTagInput.trim()
+                            if (trimmed.isNotEmpty()) {
+                                val updated = (game.tagList + trimmed).distinct()
+                                viewModel.updateGameTags(game, updated)
+                                customTagInput = ""
+                            }
+                        },
+                        enabled = customTagInput.isNotBlank(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AdaptiveAccent,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .height(48.dp)
+                            .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
+                            .testTag("add_tag_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.btn_add),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    val recentSessionsSection: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = stringResource(R.string.recent_sessions),
+                color = TextSecondary,
+                fontFamily = DisplayFontFamily,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp
+            )
+
+            if (gameSessions.isEmpty()) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = DarkSurface,
+                    border = BorderStroke(1.dp, DarkBorder),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(18.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Schedule,
+                            contentDescription = null,
+                            tint = TextTertiary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Text(
+                            text = "No recorded sessions for ${game.displayName}",
+                            color = TextSecondary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            text = "Launch with HUD enabled to record memory, thermal, and latency telemetry.",
+                            color = TextTertiary,
+                            fontSize = 11.sp,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 16.sp
+                        )
+                    }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    gameSessions.forEach { session ->
+                        val mins = (session.durationMillis / 60000L).coerceAtLeast(1)
+                        val dateFormatted = remember(session.startTime) {
+                            SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(Date(session.startTime))
+                        }
+                        SessionRowItem(
+                            duration = "${mins}m",
+                            timeAgo = dateFormatted,
+                            score = session.overallScore,
+                            statsSummary = "RAM ${session.minFreeRamPercent}% • ${String.format(Locale.US, "%.0f°C", session.peakBatteryTempC)} • ${session.avgLatencyMs}ms",
+                            onClick = { viewModel.openSessionReport(session) }
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     BoxWithConstraints(
         modifier = modifier
@@ -64,7 +574,7 @@ fun GameDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(16.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             // Top App Bar
             Row(
@@ -72,9 +582,9 @@ fun GameDetailScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
-                    onClick = { viewModel.navigateTo(ActiveScreen.DASHBOARD) },
+                    onClick = { viewModel.navigateBack() },
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(44.dp)
                         .tvFocusHighlight(shape = CircleShape)
                         .testTag("back_button")
                 ) {
@@ -84,730 +594,45 @@ fun GameDetailScreen(
                         tint = TextPrimary
                     )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.game_detail_title),
                     color = TextPrimary,
-                    fontSize = 14.sp,
+                    fontFamily = DisplayFontFamily,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
+                    letterSpacing = 0.8.sp
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             if (isWide) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
-                    // Left Column: Identity & Primary Play Controls
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // Game Header Card
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            GameIconBadge(
-                                presetIndex = game.iconPresetIndex,
-                                title = game.displayName,
-                                size = 56.dp
-                            )
-                            Spacer(modifier = Modifier.width(14.dp))
-                            Column {
-                                Text(
-                                    text = game.displayName,
-                                    color = TextPrimary,
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "$displayPlayed • ${game.sessionCount.coerceAtLeast(gameSessions.size)} SESSIONS",
-                                    color = NeonGreen,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.5.sp
-                                )
-                            }
-                        }
-
-                        // Big PLAY Button
-                        Button(
-                            onClick = { viewModel.launchGame(game) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
-                                .testTag("play_game_button"),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = NeonGreen,
-                                contentColor = Color(0xFF003816)
-                            ),
-                            shape = RoundedCornerShape(10.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.play_btn),
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 1.sp
-                            )
-                        }
-
-                        // HUD Toggle Card
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(DarkSurface)
-                                .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
-                                .clickable { viewModel.toggleGameHud(game, !game.isHudEnabled) }
-                                .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
-                                .padding(14.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                                    Text(
-                                        text = stringResource(R.string.show_hud_while_playing),
-                                        color = TextPrimary,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 0.5.sp
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = stringResource(R.string.hud_desc),
-                                        color = TextSecondary,
-                                        fontSize = 11.sp,
-                                        lineHeight = 15.sp
-                                    )
-                                }
-
-                                Switch(
-                                    checked = game.isHudEnabled,
-                                    onCheckedChange = { viewModel.toggleGameHud(game, it) },
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = Color.White,
-                                        checkedTrackColor = NeonGreen,
-                                        uncheckedThumbColor = TextSecondary,
-                                        uncheckedTrackColor = DarkSurfaceElevated
-                                    ),
-                                    modifier = Modifier.testTag("hud_toggle_switch")
-                                )
-                            }
-                        }
-
-                        // 6 Stats Grid
-                        Text(
-                            text = stringResource(R.string.play_history_stats),
-                            color = NeonGreen,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp
-                        )
-
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                HistoryStatCard(stringResource(R.string.played_label), displayPlayed, Modifier.weight(1f))
-                                HistoryStatCard(stringResource(R.string.sessions_label), "${gameSessions.size}", Modifier.weight(1f))
-                                HistoryStatCard(stringResource(R.string.min_ram_label), if (game.minRamRecorded > 0) "${game.minRamRecorded}%" else "--", Modifier.weight(1f))
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                HistoryStatCard(stringResource(R.string.peak_temp_label), if (game.peakTempRecorded > 0f) String.format("%.0f°C", game.peakTempRecorded) else "--", Modifier.weight(1f))
-                                HistoryStatCard(stringResource(R.string.latency_label), if (game.avgLatencyRecorded > 0) "${game.avgLatencyRecorded}ms" else "--", Modifier.weight(1f))
-                                HistoryStatCard(stringResource(R.string.refresh_label), "${game.screenRefreshRate}Hz", Modifier.weight(1f))
-                            }
-                        }
+                        identityAndControls()
+                        historyStatsSection()
                     }
-
-                    // Right Column: User Tags & Sessions Row
                     Column(
-                        modifier = Modifier.weight(1.2f),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        modifier = Modifier.weight(1.15f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // User-Defined Game Tags Card
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(DarkSurface)
-                                .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
-                                .padding(14.dp)
-                        ) {
-                            Column {
-                                Text(
-                                    text = stringResource(R.string.user_defined_tags),
-                                    color = AccentLavender,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.5.sp
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = stringResource(R.string.tag_hint),
-                                    color = TextSecondary,
-                                    fontSize = 11.sp
-                                )
-
-                                Spacer(modifier = Modifier.height(10.dp))
-
-                                // Current Active Tags
-                                if (game.tagList.isEmpty()) {
-                                    Text(
-                                        text = stringResource(R.string.no_tags_yet),
-                                        color = TextTertiary,
-                                        fontSize = 11.sp
-                                    )
-                                } else {
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        game.tagList.forEach { tag ->
-                                            Box(
-                                                modifier = Modifier
-                                                    .clip(RoundedCornerShape(16.dp))
-                                                    .background(AccentLavender.copy(alpha = 0.2f))
-                                                    .border(1.dp, AccentLavender, RoundedCornerShape(16.dp))
-                                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                                            ) {
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    Text(
-                                                        text = tag,
-                                                        color = AccentLavender,
-                                                        fontSize = 11.sp,
-                                                        fontWeight = FontWeight.Bold
-                                                    )
-                                                    Spacer(modifier = Modifier.width(4.dp))
-                                                    Icon(
-                                                        imageVector = Icons.Default.Close,
-                                                        contentDescription = "Remove $tag tag",
-                                                        tint = AccentLavender,
-                                                        modifier = Modifier
-                                                            .size(14.dp)
-                                                            .clickable {
-                                                                val updated = game.tagList.filter { it != tag }
-                                                                viewModel.updateGameTags(game, updated)
-                                                            }
-                                                            .tvFocusHighlight(shape = CircleShape)
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(12.dp))
-
-                                // Quick Tag Suggestion Chips
-                                Text(
-                                    text = stringResource(R.string.quick_suggestions),
-                                    color = TextTertiary,
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.5.sp
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    suggestedTags.forEach { suggestion ->
-                                        val isAlreadyAdded = game.tagList.contains(suggestion)
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(12.dp))
-                                                .background(if (isAlreadyAdded) StatusGreen.copy(alpha = 0.2f) else DarkSurfaceElevated)
-                                                .border(1.dp, if (isAlreadyAdded) StatusGreen else DarkBorder, RoundedCornerShape(12.dp))
-                                                .clickable {
-                                                    val updated = if (isAlreadyAdded) {
-                                                        game.tagList.filter { it != suggestion }
-                                                    } else {
-                                                        game.tagList + suggestion
-                                                    }
-                                                    viewModel.updateGameTags(game, updated)
-                                                }
-                                                .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
-                                                .padding(horizontal = 8.dp, vertical = 3.dp)
-                                        ) {
-                                            Text(
-                                                text = if (isAlreadyAdded) "✓ $suggestion" else "+ $suggestion",
-                                                color = if (isAlreadyAdded) StatusGreen else TextSecondary,
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                        }
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(10.dp))
-
-                                // Custom Tag Input Row
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    OutlinedTextField(
-                                        value = customTagInput,
-                                        onValueChange = { customTagInput = it },
-                                        placeholder = { Text(stringResource(R.string.placeholder_add_custom), fontSize = 11.sp, color = TextTertiary) },
-                                        singleLine = true,
-                                        colors = OutlinedTextFieldDefaults.colors(
-                                            focusedBorderColor = AccentLavender,
-                                            unfocusedBorderColor = DarkBorder,
-                                            focusedTextColor = TextPrimary,
-                                            unfocusedTextColor = TextPrimary
-                                        ),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(44.dp)
-                                            .testTag("custom_tag_input")
-                                    )
-
-                                    Spacer(modifier = Modifier.width(8.dp))
-
-                                    Button(
-                                        onClick = {
-                                            if (customTagInput.isNotBlank()) {
-                                                val updated = game.tagList + customTagInput.trim()
-                                                viewModel.updateGameTags(game, updated)
-                                                customTagInput = ""
-                                            }
-                                        },
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = AccentLavender,
-                                            contentColor = AccentPurpleDark
-                                        ),
-                                        shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier
-                                            .height(44.dp)
-                                            .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
-                                            .testTag("add_tag_button")
-                                    ) {
-                                        Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(14.dp))
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text(stringResource(R.string.btn_add), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                            }
-                        }
-
-                        // Recent Sessions List
-                        Text(
-                            text = stringResource(R.string.recent_sessions),
-                            color = TextSecondary,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.5.sp
-                        )
-
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (gameSessions.isEmpty()) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(DarkSurfaceElevated)
-                                        .border(1.dp, DarkBorder, RoundedCornerShape(8.dp))
-                                        .padding(14.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Text(
-                                            text = "No recorded sessions for ${game.displayName}",
-                                            color = TextSecondary,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        Text(
-                                            text = "Launch game or start a test session with HUD enabled to track telemetry.",
-                                            color = TextTertiary,
-                                            fontSize = 10.sp,
-                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                        )
-                                    }
-                                }
-                            } else {
-                                gameSessions.forEach { session ->
-                                    val mins = (session.durationMillis / 60000L).coerceAtLeast(1)
-                                    val dateFormatted = SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(Date(session.startTime))
-                                    SessionRowItem(
-                                        duration = "${mins}m",
-                                        timeAgo = dateFormatted,
-                                        statsSummary = "RAM ${session.minFreeRamPercent}% • ${String.format("%.0f°C", session.peakBatteryTempC)} • ${session.avgLatencyMs} ms",
-                                        onClick = { viewModel.openSessionReport(session) }
-                                    )
-                                }
-                            }
-                        }
+                        tagsCardSection()
+                        recentSessionsSection()
                     }
                 }
             } else {
-                // Mobile Portrait Layout
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    // Game Header Card
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        GameIconBadge(
-                            presetIndex = game.iconPresetIndex,
-                            title = game.displayName,
-                            size = 56.dp
-                        )
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column {
-                            Text(
-                                text = game.displayName,
-                                color = TextPrimary,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "$displayPlayed • ${game.sessionCount.coerceAtLeast(gameSessions.size)} SESSIONS",
-                                color = NeonGreen,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.5.sp
-                            )
-                        }
-                    }
-
-                    // Big PLAY Button
-                    Button(
-                        onClick = { viewModel.launchGame(game) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
-                            .testTag("play_game_button"),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = NeonGreen,
-                            contentColor = Color(0xFF003816)
-                        ),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.play_btn),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp
-                        )
-                    }
-
-                    // HUD Toggle Card
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(DarkSurface)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
-                            .clickable { viewModel.toggleGameHud(game, !game.isHudEnabled) }
-                            .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
-                            .padding(14.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                                Text(
-                                    text = stringResource(R.string.show_hud_while_playing),
-                                    color = TextPrimary,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.5.sp
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = stringResource(R.string.hud_desc),
-                                    color = TextSecondary,
-                                    fontSize = 11.sp,
-                                    lineHeight = 15.sp
-                                )
-                            }
-
-                            Switch(
-                                checked = game.isHudEnabled,
-                                onCheckedChange = { viewModel.toggleGameHud(game, it) },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color.White,
-                                    checkedTrackColor = NeonGreen,
-                                    uncheckedThumbColor = TextSecondary,
-                                    uncheckedTrackColor = DarkSurfaceElevated
-                                ),
-                                modifier = Modifier.testTag("hud_toggle_switch")
-                            )
-                        }
-                    }
-
-                    // User-Defined Game Tags Card
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(DarkSurface)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
-                            .padding(14.dp)
-                    ) {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.user_defined_tags),
-                                color = AccentLavender,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.5.sp
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = stringResource(R.string.tag_hint),
-                                color = TextSecondary,
-                                fontSize = 11.sp
-                            )
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            // Current Active Tags
-                            if (game.tagList.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.no_tags_yet),
-                                    color = TextTertiary,
-                                    fontSize = 11.sp
-                                )
-                            } else {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    game.tagList.forEach { tag ->
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(16.dp))
-                                                .background(AccentLavender.copy(alpha = 0.2f))
-                                                .border(1.dp, AccentLavender, RoundedCornerShape(16.dp))
-                                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                                        ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Text(
-                                                    text = tag,
-                                                    color = AccentLavender,
-                                                    fontSize = 11.sp,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Icon(
-                                                    imageVector = Icons.Default.Close,
-                                                    contentDescription = "Remove $tag tag",
-                                                    tint = AccentLavender,
-                                                    modifier = Modifier
-                                                        .size(14.dp)
-                                                        .clickable {
-                                                            val updated = game.tagList.filter { it != tag }
-                                                            viewModel.updateGameTags(game, updated)
-                                                        }
-                                                        .tvFocusHighlight(shape = CircleShape)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            // Quick Tag Suggestion Chips
-                            Text(
-                                text = stringResource(R.string.quick_suggestions),
-                                color = TextTertiary,
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.5.sp
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                suggestedTags.forEach { suggestion ->
-                                    val isAlreadyAdded = game.tagList.contains(suggestion)
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(if (isAlreadyAdded) StatusGreen.copy(alpha = 0.2f) else DarkSurfaceElevated)
-                                            .border(1.dp, if (isAlreadyAdded) StatusGreen else DarkBorder, RoundedCornerShape(12.dp))
-                                            .clickable {
-                                                val updated = if (isAlreadyAdded) {
-                                                    game.tagList.filter { it != suggestion }
-                                                } else {
-                                                    game.tagList + suggestion
-                                                }
-                                                viewModel.updateGameTags(game, updated)
-                                            }
-                                            .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
-                                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                                    ) {
-                                        Text(
-                                            text = if (isAlreadyAdded) "✓ $suggestion" else "+ $suggestion",
-                                            color = if (isAlreadyAdded) StatusGreen else TextSecondary,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            // Custom Tag Input Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                OutlinedTextField(
-                                    value = customTagInput,
-                                    onValueChange = { customTagInput = it },
-                                    placeholder = { Text(stringResource(R.string.placeholder_add_custom_tag), fontSize = 11.sp, color = TextTertiary) },
-                                    singleLine = true,
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = AccentLavender,
-                                        unfocusedBorderColor = DarkBorder,
-                                        focusedTextColor = TextPrimary,
-                                        unfocusedTextColor = TextPrimary
-                                    ),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(48.dp)
-                                        .testTag("custom_tag_input")
-                                )
-
-                                Spacer(modifier = Modifier.width(8.dp))
-
-                                Button(
-                                    onClick = {
-                                        if (customTagInput.isNotBlank()) {
-                                            val updated = game.tagList + customTagInput.trim()
-                                            viewModel.updateGameTags(game, updated)
-                                            customTagInput = ""
-                                        }
-                                    },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = AccentLavender,
-                                        contentColor = AccentPurpleDark
-                                    ),
-                                    shape = RoundedCornerShape(8.dp),
-                                    modifier = Modifier
-                                        .height(48.dp)
-                                        .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
-                                        .testTag("add_tag_button")
-                                ) {
-                                    Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(stringResource(R.string.btn_add), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    }
-
-                    // Play History Title
-                    Text(
-                        text = stringResource(R.string.play_history),
-                        color = NeonGreen,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    )
-
-                    // 6 Stats Grid
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            HistoryStatCard(stringResource(R.string.played_label), displayPlayed, Modifier.weight(1f))
-                            HistoryStatCard(stringResource(R.string.sessions_label), "${gameSessions.size}", Modifier.weight(1f))
-                            HistoryStatCard(stringResource(R.string.min_ram_label), if (game.minRamRecorded > 0) "${game.minRamRecorded}%" else "--", Modifier.weight(1f))
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            HistoryStatCard(stringResource(R.string.peak_temp_label), if (game.peakTempRecorded > 0f) String.format("%.0f°C", game.peakTempRecorded) else "--", Modifier.weight(1f))
-                            HistoryStatCard(stringResource(R.string.latency_label), if (game.avgLatencyRecorded > 0) "${game.avgLatencyRecorded}ms" else "--", Modifier.weight(1f))
-                            HistoryStatCard(stringResource(R.string.refresh_label), "${game.screenRefreshRate}Hz", Modifier.weight(1f))
-                        }
-                    }
-
-                    // Recent Sessions List
-                    Text(
-                        text = stringResource(R.string.recent_sessions),
-                        color = TextSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
-                    )
-
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (gameSessions.isEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(DarkSurfaceElevated)
-                                    .border(1.dp, DarkBorder, RoundedCornerShape(8.dp))
-                                    .padding(14.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(
-                                        text = "No recorded sessions for ${game.displayName}",
-                                        color = TextSecondary,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(
-                                        text = "Launch game or start a test session with HUD enabled to track telemetry.",
-                                        color = TextTertiary,
-                                        fontSize = 10.sp,
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                    )
-                                }
-                            }
-                        } else {
-                            gameSessions.forEach { session ->
-                                val mins = (session.durationMillis / 60000L).coerceAtLeast(1)
-                                val dateFormatted = SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(Date(session.startTime))
-                                SessionRowItem(
-                                    duration = "${mins}m",
-                                    timeAgo = dateFormatted,
-                                    statsSummary = "RAM ${session.minFreeRamPercent}% • ${String.format("%.0f°C", session.peakBatteryTempC)} • ${session.avgLatencyMs} ms",
-                                    onClick = { viewModel.openSessionReport(session) }
-                                )
-                            }
-                        }
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    identityAndControls()
+                    historyStatsSection()
+                    tagsCardSection()
+                    recentSessionsSection()
                 }
             }
 
@@ -818,20 +643,33 @@ fun GameDetailScreen(
 
 @Composable
 private fun HistoryStatCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Box(
-        contentAlignment = Alignment.Center,
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = DarkSurface,
+        border = BorderStroke(1.dp, DarkBorder),
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(DarkSurface)
-            .border(1.dp, DarkBorder, RoundedCornerShape(8.dp))
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp)
+            modifier = Modifier.padding(vertical = 12.dp, horizontal = 6.dp)
         ) {
-            Text(text = label, color = TextSecondary, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(text = value, color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(
+                text = label,
+                color = TextSecondary,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.5.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = value,
+                color = TextPrimary,
+                fontFamily = TelemetryMonoFontFamily,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
@@ -840,39 +678,88 @@ private fun HistoryStatCard(label: String, value: String, modifier: Modifier = M
 private fun SessionRowItem(
     duration: String,
     timeAgo: String,
+    score: Int,
     statsSummary: String,
     onClick: () -> Unit
 ) {
-    Box(
+    val scoreColor = when {
+        score >= 75 -> AdaptivePositive
+        score >= 50 -> WarningAmber
+        else -> CriticalRed
+    }
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = DarkSurface,
+        border = BorderStroke(1.dp, DarkBorder),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(DarkSurface)
-            .border(1.dp, DarkBorder, RoundedCornerShape(10.dp))
+            .bounceClickScale()
+            .clip(RoundedCornerShape(14.dp))
             .clickable { onClick() }
-            .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .tvFocusHighlight(shape = RoundedCornerShape(14.dp))
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column {
-                Text(text = duration, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(text = statsSummary, color = TextSecondary, fontSize = 11.sp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(scoreColor.copy(alpha = 0.14f))
+                        .border(1.dp, scoreColor.copy(alpha = 0.4f), RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "$score",
+                        color = scoreColor,
+                        fontFamily = TelemetryMonoFontFamily,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = duration,
+                            color = TextPrimary,
+                            fontFamily = TelemetryMonoFontFamily,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = timeAgo,
+                            color = TextTertiary,
+                            fontSize = 11.sp
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = statsSummary,
+                        color = TextSecondary,
+                        fontFamily = TelemetryMonoFontFamily,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = timeAgo, color = TextSecondary, fontSize = 10.sp)
-                Spacer(modifier = Modifier.width(6.dp))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "View Report",
-                    tint = TextSecondary,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = "Open Session Report",
+                tint = TextSecondary,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
