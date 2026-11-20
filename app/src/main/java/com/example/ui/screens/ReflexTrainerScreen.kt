@@ -47,6 +47,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -142,6 +147,15 @@ fun ReflexTrainerScreen(
             .background(HighDensityCanvas)
     ) {
         val isWide = maxWidth >= 760.dp
+        LaunchedEffect(isWide) {
+            if (isWide && activeTab == ReflexScreenTab.PROGRESS) {
+                activeTab = if (drillType == ReflexDrillType.TARGET_BLITZ) {
+                    ReflexScreenTab.TARGET_BLITZ
+                } else {
+                    ReflexScreenTab.REACTION_SPEED
+                }
+            }
+        }
 
         Column(
             modifier = Modifier
@@ -188,8 +202,10 @@ fun ReflexTrainerScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(16.dp))
                         .clickable {
-                            viewModel.resetReflexDrills()
-                            activeTab = ReflexScreenTab.PROGRESS
+                            if (!isWide) {
+                                viewModel.resetReflexDrills()
+                                activeTab = ReflexScreenTab.PROGRESS
+                            }
                         }
                         .testTag("reflex_saved_count_chip")
                 ) {
@@ -455,8 +471,8 @@ private fun DrillTabButton(
         modifier = modifier
             .clip(RoundedCornerShape(9.dp))
             .background(bg)
-            .clickable { onClick() }
             .tvFocusHighlight(shape = RoundedCornerShape(9.dp))
+            .clickable { onClick() }
             .padding(vertical = 10.dp, horizontal = 6.dp)
     ) {
         Text(
@@ -543,7 +559,21 @@ private fun ReactionSpeedDrillContent(
                         }
                     }
                 }
-                .tvFocusHighlight(shape = RoundedCornerShape(20.dp))
+                .onKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown && (
+                            event.key == Key.DirectionCenter ||
+                            event.key == Key.Enter ||
+                            event.key == Key.NumPadEnter ||
+                            event.key == Key.Spacebar
+                        )
+                    ) {
+                        latestOnTap()
+                        true
+                    } else {
+                        false
+                    }
+                }
+                .tvFocusHighlight(shape = RoundedCornerShape(20.dp), addFocusTarget = true)
                 .padding(24.dp)
                 .testTag("reaction_tap_area")
         ) {
@@ -994,7 +1024,21 @@ private fun TargetBlitzDrillContent(
                                         onHitTarget()
                                     }
                                 }
-                                .tvFocusHighlight(shape = CircleShape)
+                                .onKeyEvent { event ->
+                                    if (event.type == KeyEventType.KeyDown && (
+                                            event.key == Key.DirectionCenter ||
+                                            event.key == Key.Enter ||
+                                            event.key == Key.NumPadEnter ||
+                                            event.key == Key.Spacebar
+                                        )
+                                    ) {
+                                        onHitTarget()
+                                        true
+                                    } else {
+                                        false
+                                    }
+                                }
+                                .tvFocusHighlight(shape = CircleShape, addFocusTarget = true)
                         ) {
                             Box(
                                 contentAlignment = Alignment.Center,
@@ -1047,8 +1091,8 @@ private fun ReflexCompactStatsStrip(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .clickable { onClick() }
             .tvFocusHighlight(shape = RoundedCornerShape(14.dp))
+            .clickable { onClick() }
             .testTag("reflex_compact_stats_strip")
     ) {
         Row(
@@ -1146,8 +1190,8 @@ private fun ReflexProgressContent(
     val secondsFmt = stringResource(R.string.unit_seconds_compact_fmt)
     val msFmt = stringResource(R.string.unit_ms_fmt)
     val formatMs: (Long) -> String = { ms ->
-        if (isSeconds) String.format(secondsFmt, String.format(Locale.getDefault(), "%.2f", ms / 1000f))
-        else String.format(msFmt, ms.toInt())
+        if (isSeconds) String.format(Locale.getDefault(), secondsFmt, String.format(Locale.getDefault(), "%.2f", ms / 1000f))
+        else String.format(Locale.getDefault(), msFmt, ms.toInt())
     }
 
     // Compute progress trend comparing latest 5 attempts vs earlier attempts

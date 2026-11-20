@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d أنوية</string>
     <string name="game_mode_badge_on">وضع اللعب مفعّل</string>
     <string name="game_mode_badge_std">قياسي</string>
-    <string name="storage_usage_fmt">%1$s/%2$s غيغابايت (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s غيغابايت (%3$d%%)</string>
     <string name="dash_battery_label">البطارية</string>
     <string name="dash_thermals_label">الحرارة</string>
     <string name="thermals_cool_fmt">%1$s°م • باردة</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">قراءات القياس</string>
     <string name="pdf_avg_latency_fmt">• متوسط زمن استجابة الشبكة: %1$d مللي ث (التذبذب: %2$d مللي ث)</string>
     <string name="pdf_latency_unavailable">• متوسط زمن استجابة الشبكة: -- (غير متصل)</string>
-    <string name="pdf_min_ram_fmt">• أقل ذاكرة متاحة: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• أقل ذاكرة متاحة: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• ذروة حرارة البطارية: %1$s°م</string>
     <string name="pdf_peak_temp_unavailable">• ذروة حرارة البطارية: -- (المستشعر غير متاح)</string>
     <string name="pdf_session_summary">ملخص الجلسة</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">تعتمد الإعدادات والتوجيهات على مواصفات جهازك الحقيقية وسجلات الجلسات — مجانية على الجهاز افتراضياً، مع دعم اختياري لسحابة BYOK Gemini.</string>
     <string name="ai_mode_local_name">المحرك الذكي على الجهاز</string>
     <string name="ai_mode_local_badge">مجاني على الجهاز</string>
-    <string name="ai_mode_local_desc">مجاني 100% ودون إنترنت. يستخدم مواصفات العتاد والهامش الحراري واتجاهات جلسات Room.</string>
+    <string name="ai_mode_local_desc" formatted="false">مجاني 100% ودون إنترنت. يستخدم مواصفات العتاد والهامش الحراري واتجاهات جلسات Room.</string>
     <string name="ai_mode_byok_name">سحابة BYOK Gemini</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">يستخدم مفتاح Google AI Studio Gemini API الشخصي الخاص بك. يعود تلقائياً للجهاز عند بلوغ الحد أو انقطاع الشبكة.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">استجابة غير متوقعة (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">خطأ في الشبكة أثناء فحص المفتاح: %1$s</string>
     <string name="ai_offline_status">غير متصل</string>
-    <string name="ai_local_scale_comp">مظللات متوسطة/متوازنة بمقياس 90% لتبقى أوقات الإطارات ثابتة دون هبوط أثناء الاشتباكات.</string>
-    <string name="ai_local_scale_flagship_fmt">دقة أصلية 100%%% (%1$s) مع قوام عالٍ وظلال ناعمة.</string>
-    <string name="ai_local_scale_mid_fmt">مقياس تصيير 85–90%%% (%1$s) مع قوام متوسط وظلال منخفضة.</string>
-    <string name="ai_local_scale_low">مقياس تصيير 75% مع ظلال منخفضة وإيقاف MSAA وتقليل الأعشاب للحد الأدنى.</string>
+    <string name="ai_local_scale_comp" formatted="false">مظللات متوسطة/متوازنة بمقياس 90% لتبقى أوقات الإطارات ثابتة دون هبوط أثناء الاشتباكات.</string>
+    <string name="ai_local_scale_flagship_fmt">دقة أصلية 100%% (%1$s) مع قوام عالٍ وظلال ناعمة.</string>
+    <string name="ai_local_scale_mid_fmt">مقياس تصيير 85–90%% (%1$s) مع قوام متوسط وظلال منخفضة.</string>
+    <string name="ai_local_scale_low" formatted="false">مقياس تصيير 75% مع ظلال منخفضة وإيقاف MSAA وتقليل الأعشاب للحد الأدنى.</string>
     <string name="ai_local_thermal_alert_charging_fmt">تنبيه حراري (%1$s°م أثناء الشحن): افصل الشاحن وثبّت FPS على 60 هرتز لإيقاف اختناق GPU.</string>
     <string name="ai_local_thermal_warm_fmt">الجهاز دافئ بالفعل (%1$s°م): خفّض مستوى FPS درجة واحدة (60 هرتز) واضبط الظلال على منخفضة.</string>
-    <string name="ai_local_thermal_cool_fmt">الحرارة باردة (%1$s°م): آمن لتشغيل %2$s؛ فعّل محدد Eco التلقائي عند انخفاض البطارية عن 25%%%.</string>
+    <string name="ai_local_thermal_cool_fmt">الحرارة باردة (%1$s°م): آمن لتشغيل %2$s؛ فعّل محدد Eco التلقائي عند انخفاض البطارية عن 25%%.</string>
     <string name="ai_local_thermal_unknown_fmt">استهدف سقف إطارات %1$s وأبقِ محدد التحديث الاقتصادي جاهزاً للجلسات الطويلة.</string>
-    <string name="ai_local_ram_tight_fmt">الذاكرة المتاحة ضيقة (%1$d%%% من %2$s غيغابايت). شغّل التعزيز التوربيني وأغلق المتصفحات الخلفية قبل اللعب.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% من %2$s غيغابايت متاح حالياً — هامش وافر لبث القوام.</string>
-    <string name="ai_local_hist_game_fmt">سجل %1$s: أقل ذاكرة متاحة %2$d%%%، الذروة %3$s، متوسط البينغ %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">الذاكرة المتاحة ضيقة (%1$d%% من %2$s غيغابايت). شغّل التعزيز التوربيني وأغلق المتصفحات الخلفية قبل اللعب.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% من %2$s غيغابايت متاح حالياً — هامش وافر لبث القوام.</string>
+    <string name="ai_local_hist_game_fmt">سجل %1$s: أقل ذاكرة متاحة %2$d%%، الذروة %3$s، متوسط البينغ %4$s.</string>
     <string name="ai_local_hist_recent_fmt">متوسط نقاط آخر 5 جلسات هو %1$d/100 (متوسط RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">، %1$s%%% فقدان حزم</string>
+    <string name="ai_local_hist_loss_fmt">، %1$s%% فقدان حزم</string>
     <string name="ai_local_hist_empty_fmt">البينغ المباشر %1$s. أبقِ HUD اللعبة مفعّلاً عند التشغيل الأول لبناء بيانات ضبط مخصصة لكل لعبة.</string>
     <string name="ai_idle_status">خامل</string>
     <string name="ai_local_hw_output_fmt">• الرسوميات والمقياس: لـ %1$s%2$s استخدم %3$s\n• الإطارات والحرارة: %4$s\n• مسار الذاكرة: %5$s\n• خلاصة القياس: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">مستقر ضمن ±3 نقاط عن آخر جلسة.</string>
     <string name="ai_session_delta_baseline_fmt">تم تسجيل جلسة مرجعية لـ %1$s.</string>
     <string name="ai_session_fix_temp">خفّض الظلال/المؤثرات درجة واحدة وأزل الأغطية السميكة أو تجنب الشحن أثناء اللعب لخفض 2–4°م.</string>
-    <string name="ai_session_fix_mem">فعّل وضع اللعب &gt; تنظيف الذاكرة قبل التشغيل لتبقى الذاكرة المتاحة فوق 30% أثناء تحميل الخرائط.</string>
+    <string name="ai_session_fix_mem" formatted="false">فعّل وضع اللعب &gt; تنظيف الذاكرة قبل التشغيل لتبقى الذاكرة المتاحة فوق 30% أثناء تحميل الخرائط.</string>
     <string name="ai_session_fix_ping_fmt">التذبذب العالي (%1$dمللي) أثر على الاستقرار — انتقل إلى Wi-Fi 5 غيغاهرتز أو اقترب من الموجه قبل المباريات المصنفة.</string>
     <string name="ai_session_fix_balanced_fmt">توازن أداء المعالج والذاكرة والشبكة جيداً — لديك مجال لتجربة قوام أعلى%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">أو لعب بزمن استجابة منخفض %1$dمللي</string>
-    <string name="ai_session_output_fmt">• العامل المقيّد: %1$s أثّر على الجلسة أكثر من غيره. %2$s\n• قياس الجلسة: الذروة %3$s، أدنى ذاكرة متاحة %4$d%%%، متوسط البينغ %5$s.\n• قبل المباراة القادمة: %6$s</string>
+    <string name="ai_session_output_fmt">• العامل المقيّد: %1$s أثّر على الجلسة أكثر من غيره. %2$s\n• قياس الجلسة: الذروة %3$s، أدنى ذاكرة متاحة %4$d%%، متوسط البينغ %5$s.\n• قبل المباراة القادمة: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dمللي (±%2$dمللي تذبذب)</string>
     <string name="ai_qa_fps_temp_fmt">الاختناق الحراري (%1$s°م) يقيّد ترددات معالج الرسوميات على الأرجح.</string>
-    <string name="ai_qa_fps_ram_fmt">انخفاض الذاكرة المتاحة (%1$d%%% متاح من %2$s غيغابايت) يسبب تقطعات التبديل في الخلفية.</string>
-    <string name="ai_qa_fps_default_fmt">خفض الظلال والمعالجة اللاحقة دون Ultra يزيل عادة هبوط إطارات 1%%% الدنيا على %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• فحص هبوط الإطارات: %1$s\n• السقف المستهدف: ثبّت الإطارات عند %2$s إطار/ث بدلاً من \"غير محدود\" لتسخن GPU بشكل أبطأ.\n• حل سريع: استخدم التعزيز التوربيني في لوحة التحكم وأبقِ HUD مفعّلاً لمراقبة هبوط الذاكرة دون %3$d%%%.</string>
-    <string name="ai_qa_heat_out_fmt">• القراءة الحرارية الحية: البطارية حالياً %1$s (الشحن=%2$s).\n• النطاق الآمن: أبقِ الجلسات دون 39°م؛ الاستمرار عند 41°م+ يدفع منظمات Android لخفض تردد CPU/GPU.\n• خطوات التبريد: لا تشحن شحناً سريعاً أثناء اللعب، فعّل محدد Eco التلقائي، واخفض سطوع الشاشة بنحو ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">انخفاض الذاكرة المتاحة (%1$d%% متاح من %2$s غيغابايت) يسبب تقطعات التبديل في الخلفية.</string>
+    <string name="ai_qa_fps_default_fmt">خفض الظلال والمعالجة اللاحقة دون Ultra يزيل عادة هبوط إطارات 1%% الدنيا على %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• فحص هبوط الإطارات: %1$s\n• السقف المستهدف: ثبّت الإطارات عند %2$s إطار/ث بدلاً من \"غير محدود\" لتسخن GPU بشكل أبطأ.\n• حل سريع: استخدم التعزيز التوربيني في لوحة التحكم وأبقِ HUD مفعّلاً لمراقبة هبوط الذاكرة دون %3$d%%.</string>
+    <string name="ai_qa_heat_out_fmt">• القراءة الحرارية الحية: البطارية حالياً %1$s (الشحن=%2$s).\n• النطاق الآمن: أبقِ الجلسات دون 39°م؛ الاستمرار عند 41°م+ يدفع منظمات Android لخفض تردد CPU/GPU.\n• خطوات التبريد: لا تشحن شحناً سريعاً أثناء اللعب، فعّل محدد Eco التلقائي، واخفض سطوع الشاشة بنحو ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">غير مُبلغ عنه</string>
-    <string name="ai_qa_ping_out_fmt">• حيوية الشبكة المباشرة: زمن RTT الحالي %1$s مع %2$s%%% فقدان حزم%3$s.\n• تقليل التذبذب: بدّل من Wi-Fi 2.4 غيغاهرتز (المشترك مع Bluetooth) إلى 5 غيغاهرتز أو أوقف مزامنة الصور السحابية أثناء اللعب التنافسي.\n• فحص قبل اللعب: راقب موجة البينغ لمدة دقيقتين في لوحة التحكم لرصد قفزات تتجاوز 100مللي قبل بدء الطابور.</string>
+    <string name="ai_qa_ping_out_fmt">• حيوية الشبكة المباشرة: زمن RTT الحالي %1$s مع %2$s%% فقدان حزم%3$s.\n• تقليل التذبذب: بدّل من Wi-Fi 2.4 غيغاهرتز (المشترك مع Bluetooth) إلى 5 غيغاهرتز أو أوقف مزامنة الصور السحابية أثناء اللعب التنافسي.\n• فحص قبل اللعب: راقب موجة البينغ لمدة دقيقتين في لوحة التحكم لرصد قفزات تتجاوز 100مللي قبل بدء الطابور.</string>
     <string name="ai_qa_ping_recent_fmt">(متوسط حديث %1$dمللي)</string>
-    <string name="ai_qa_battery_out_fmt">• التحديث مقابل الطاقة: شاشتك تعمل بتردد %1$s والبطارية عند %2$s. خفض FPS داخل اللعبة إلى 60 هرتز يوفر نحو 18–25%%% من البطارية في الساعة.\n• المحدد الذكي: فعّل محدد معدل التحديث الاقتصادي التلقائي في إعدادات HUD لينتقل PlayVitals إلى Eco 60 هرتز عند انخفاض الشحن.\n• حمل GPU: خفض مقياس التصيير إلى 85%%% يقلل استهلاك طاقة GPU بشكل ملحوظ دون فقدان كبير للحدة.</string>
+    <string name="ai_qa_battery_out_fmt">• التحديث مقابل الطاقة: شاشتك تعمل بتردد %1$s والبطارية عند %2$s. خفض FPS داخل اللعبة إلى 60 هرتز يوفر نحو 18–25%% من البطارية في الساعة.\n• المحدد الذكي: فعّل محدد معدل التحديث الاقتصادي التلقائي في إعدادات HUD لينتقل PlayVitals إلى Eco 60 هرتز عند انخفاض الشحن.\n• حمل GPU: خفض مقياس التصيير إلى 85%% يقلل استهلاك طاقة GPU بشكل ملحوظ دون فقدان كبير للحدة.</string>
     <string name="ai_reflex_need_more_fmt">أكمل 3+ جولات من %1$s ليتمكن المدرب على الجهاز من تحليل ثباتك واتجاه سرعة رد فعلك.</string>
     <string name="ai_reflex_keep_logging">واصل تسجيل الجولات لقياس الثبات من محاولة لأخرى.</string>
     <string name="ai_reflex_steady_fmt">ثبات متقن للغاية (تفاوت ±%1$s) — ذاكرتك العضلية مستقرة.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">شغّل لعبة مع تفعيل HUD لتسجيل أول جلسة لك.</string>
     <string name="latency_elevated">زمن استجابة الشبكة مرتفع</string>
     <string name="latency_optimal">زمن استجابة الشبكة مثالي</string>
-    <string name="latency_desc_fmt">زمن RTT حي لخوادم DNS العامة (%1$s%%% فقدان حزم). الاقتراب من موجه Wi-Fi أو التبديل إلى 5 غيغاهرتز يقلل زمن الاستجابة.</string>
+    <string name="latency_desc_fmt">زمن RTT حي لخوادم DNS العامة (%1$s%% فقدان حزم). الاقتراب من موجه Wi-Fi أو التبديل إلى 5 غيغاهرتز يقلل زمن الاستجابة.</string>
     <string name="free_ram_now">الذاكرة المتاحة الآن</string>
     <string name="ram_healthy_desc">تتوفر مساحة وافرة لقوام الألعاب المتطلبة.</string>
     <string name="ram_tight_desc">الذاكرة مستهلكة بشكل مكثف. تنظيف الذاكرة الخلفية قد يقلل التقطيع.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">حرارة °م</string>
     <string name="no_session_trends">لم تُسجل اتجاهات جلسات بعد</string>
     <string name="no_session_trends_desc">شغّل لعبة مع تفعيل PlayVitals HUD لتتبع أداء الذاكرة والحرارة بمرور الوقت.</string>
-    <string name="trend_ram_usage_fmt">ذاكرة %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">ذاكرة %1$d%%</string>
     <string name="session_title">الجلسة</string>
     <string name="session_scores_title">نقاط الجلسة</string>
     <string name="ping_stability_title">استقرار البينغ</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">تصدير PDF</string>
     <string name="export_json">تصدير JSON</string>
     <string name="btn_done">تم</string>
-    <string name="reading_mem_comfortable_fmt">ظلت الذاكرة المتاحة مريحة طوال الجلسة (أدنى حد %1$d%%% متاح).</string>
-    <string name="reading_mem_dipped_fmt">هبطت الذاكرة المتاحة إلى %1$d%%% خلال المشاهد الكثيفة.</string>
+    <string name="reading_mem_comfortable_fmt">ظلت الذاكرة المتاحة مريحة طوال الجلسة (أدنى حد %1$d%% متاح).</string>
+    <string name="reading_mem_dipped_fmt">هبطت الذاكرة المتاحة إلى %1$d%% خلال المشاهد الكثيفة.</string>
     <string name="reading_temp_cool_fmt">بقيت حرارة البطارية باردة (الذروة %1$s°م).</string>
     <string name="reading_temp_warm_fmt">بلغت حرارة البطارية %1$s°م تحت الحمل المستمر.</string>
     <string name="reading_temp_unavailable">لم يكن مستشعر حرارة البطارية متاحاً خلال هذه الجلسة.</string>

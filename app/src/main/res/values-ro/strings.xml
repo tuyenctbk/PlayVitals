@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d nuclee</string>
     <string name="game_mode_badge_on">MOD JOC PORNIT</string>
     <string name="game_mode_badge_std">STANDARD</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">Baterie</string>
     <string name="dash_thermals_label">Termică</string>
     <string name="thermals_cool_fmt">%1$s°C • Rece</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">VALORI DE TELEMETRIE</string>
     <string name="pdf_avg_latency_fmt">• Latență medie rețea: %1$d ms (Jitter: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Latență medie rețea: -- (Offline)</string>
-    <string name="pdf_min_ram_fmt">• RAM liber minim: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• RAM liber minim: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Temperatură maximă baterie: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Temperatură maximă baterie: -- (Senzor indisp.)</string>
     <string name="pdf_session_summary">REZUMAT SESIUNE</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Presetările și sfaturile se bazează pe hardware-ul real și jurnalele de sesiuni — gratuit local implicit, cu suport opțional cloud Gemini BYOK.</string>
     <string name="ai_mode_local_name">Motor Inteligent local</string>
     <string name="ai_mode_local_badge">LOCAL GRATUIT</string>
-    <string name="ai_mode_local_desc">100% gratuit și offline. Folosește hardware-ul real, rezerva termică și sesiunile salvate în Room.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% gratuit și offline. Folosește hardware-ul real, rezerva termică și sesiunile salvate în Room.</string>
     <string name="ai_mode_byok_name">Cloud Gemini BYOK</string>
     <string name="ai_mode_byok_badge">GEMINI BYOK</string>
     <string name="ai_mode_byok_desc">Folosește cheia ta API personală Google AI Studio Gemini. Revine automat local dacă ești offline sau la limită.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Răspuns neașteptat (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Eroare de rețea la verificarea cheii: %1$s</string>
     <string name="ai_offline_status">Offline</string>
-    <string name="ai_local_scale_comp">Shadere medii/echilibrate la scară 90% pentru timpi de cadru constanți în lupte.</string>
-    <string name="ai_local_scale_flagship_fmt">Rezoluție nativă 100%%% (%1$s) cu texturi Ridicate și umbre Fine.</string>
-    <string name="ai_local_scale_mid_fmt">Scară randare 85–90%%% (%1$s) cu texturi Medii și umbre Scăzute.</string>
-    <string name="ai_local_scale_low">Scară randare 75% cu umbre Scăzute, MSAA oprit și vegetație minimă.</string>
+    <string name="ai_local_scale_comp" formatted="false">Shadere medii/echilibrate la scară 90% pentru timpi de cadru constanți în lupte.</string>
+    <string name="ai_local_scale_flagship_fmt">Rezoluție nativă 100%% (%1$s) cu texturi Ridicate și umbre Fine.</string>
+    <string name="ai_local_scale_mid_fmt">Scară randare 85–90%% (%1$s) cu texturi Medii și umbre Scăzute.</string>
+    <string name="ai_local_scale_low" formatted="false">Scară randare 75% cu umbre Scăzute, MSAA oprit și vegetație minimă.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Alertă termică (%1$s°C la încărcare): scoate încărcătorul și limitează FPS la 60 Hz pentru a opri limitarea GPU.</string>
     <string name="ai_local_thermal_warm_fmt">Dispozitivul este deja cald (%1$s°C): coboară o treaptă FPS (60 Hz) și pune umbrele pe Scăzut.</string>
-    <string name="ai_local_thermal_cool_fmt">Rece (%1$s°C): sigur pentru %2$s; activează Limitatorul Eco sub 25%%% baterie.</string>
+    <string name="ai_local_thermal_cool_fmt">Rece (%1$s°C): sigur pentru %2$s; activează Limitatorul Eco sub 25%% baterie.</string>
     <string name="ai_local_thermal_unknown_fmt">Țintește limita de %1$s și ține pregătit Limitatorul Eco pentru sesiuni lungi.</string>
-    <string name="ai_local_ram_tight_fmt">RAM liber este strâns (%1$d%%% din %2$s GB). Rulează Turbo Boost și închide browserele înainte de joc.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% din %2$s GB RAM liber acum — rezervă amplă pentru încărcarea texturilor.</string>
-    <string name="ai_local_hist_game_fmt">Istoric %1$s: min %2$d%%% RAM liber, vârf %3$s, ping mediu %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">RAM liber este strâns (%1$d%% din %2$s GB). Rulează Turbo Boost și închide browserele înainte de joc.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% din %2$s GB RAM liber acum — rezervă amplă pentru încărcarea texturilor.</string>
+    <string name="ai_local_hist_game_fmt">Istoric %1$s: min %2$d%% RAM liber, vârf %3$s, ping mediu %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Scorul mediu al ultimelor 5 sesiuni: %1$d/100 (RTT mediu %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% pierdere pachete</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% pierdere pachete</string>
     <string name="ai_local_hist_empty_fmt">Ping live: %1$s. Păstrează HUD-ul activ la prima pornire pentru a colecta telemetrie pe joc.</string>
     <string name="ai_idle_status">inactiv</string>
     <string name="ai_local_hw_output_fmt">• Grafică și scară: Pentru %1$s%2$s folosește %3$s\n• FPS și termică: %4$s\n• Memorie: %5$s\n• Telemetrie: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Constant în limita a ±3 pct față de ultima sesiune.</string>
     <string name="ai_session_delta_baseline_fmt">Sesiune de referință înregistrată pentru %1$s.</string>
     <string name="ai_session_fix_temp">Scade umbrele/efectele o treaptă și scoate husele groase sau nu încărca în timpul jocului pentru 2–4°C în minus.</string>
-    <string name="ai_session_fix_mem">Activează Mod Joc &gt; Curăță memoria înainte de lansare ca RAM-ul liber să rămână peste 30%.</string>
+    <string name="ai_session_fix_mem" formatted="false">Activează Mod Joc &gt; Curăță memoria înainte de lansare ca RAM-ul liber să rămână peste 30%.</string>
     <string name="ai_session_fix_ping_fmt">Jitter mare (%1$dms) a afectat stabilitatea — treci pe Wi-Fi 5 GHz sau apropie-te de router.</string>
     <string name="ai_session_fix_balanced_fmt">Ritmul CPU, memorie și rețea a fost echilibrat — ai marjă să testezi texturi mai mari%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">sau joc cu latență redusă de %1$dms</string>
-    <string name="ai_session_output_fmt">• Factor limitativ: %1$s a tras scorul în jos cel mai mult. %2$s\n• Telemetrie sesiune: Vârf %3$s, RAM liber min %4$d%%%, ping mediu %5$s.\n• Înaintea următorului meci: %6$s</string>
+    <string name="ai_session_output_fmt">• Factor limitativ: %1$s a tras scorul în jos cel mai mult. %2$s\n• Telemetrie sesiune: Vârf %3$s, RAM liber min %4$d%%, ping mediu %5$s.\n• Înaintea următorului meci: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms jitter)</string>
     <string name="ai_qa_fps_temp_fmt">Limitarea termică (%1$s°C) reduce probabil frecvențele GPU.</string>
-    <string name="ai_qa_fps_ram_fmt">Memoria liberă scăzută (%1$d%%% din %2$s GB) provoacă sacadări din paginare.</string>
-    <string name="ai_qa_fps_default_fmt">Scăderea umbrelor și a post-procesării sub Ultra elimină de obicei căderile 1%%% în %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• Verificare FPS: %1$s\n• Plafon țintă: Blochează la %2$s fps în loc de „Nelimitat” ca GPU să se încălzească mai lent.\n• Câștig rapid: Folosește Turbo Boost și păstrează HUD activ sub %3$d%%% RAM.</string>
-    <string name="ai_qa_heat_out_fmt">• Valoare termică live: Bateria este %1$s (încărcare=%2$s).\n• Zonă sigură: Rămâi sub 39°C; peste 41°C constant Android reduce frecvențele CPU/GPU.\n• Răcire: Nu încărca rapid în joc, pornește Limitatorul Eco și scade luminozitatea cu ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">Memoria liberă scăzută (%1$d%% din %2$s GB) provoacă sacadări din paginare.</string>
+    <string name="ai_qa_fps_default_fmt">Scăderea umbrelor și a post-procesării sub Ultra elimină de obicei căderile 1%% în %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• Verificare FPS: %1$s\n• Plafon țintă: Blochează la %2$s fps în loc de „Nelimitat” ca GPU să se încălzească mai lent.\n• Câștig rapid: Folosește Turbo Boost și păstrează HUD activ sub %3$d%% RAM.</string>
+    <string name="ai_qa_heat_out_fmt">• Valoare termică live: Bateria este %1$s (încărcare=%2$s).\n• Zonă sigură: Rămâi sub 39°C; peste 41°C constant Android reduce frecvențele CPU/GPU.\n• Răcire: Nu încărca rapid în joc, pornește Limitatorul Eco și scade luminozitatea cu ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">fără raportare</string>
-    <string name="ai_qa_ping_out_fmt">• Rețea live: RTT curent %1$s cu %2$s%%% pierdere%3$s.\n• Jitter mai mic: Treci de la Wi-Fi 2,4 GHz (partajat cu Bluetooth) la 5 GHz sau oprește backup-ul foto.\n• Verificare: Urmărește graficul ping de 2 min pentru vârfuri peste 100ms înainte de meci.</string>
+    <string name="ai_qa_ping_out_fmt">• Rețea live: RTT curent %1$s cu %2$s%% pierdere%3$s.\n• Jitter mai mic: Treci de la Wi-Fi 2,4 GHz (partajat cu Bluetooth) la 5 GHz sau oprește backup-ul foto.\n• Verificare: Urmărește graficul ping de 2 min pentru vârfuri peste 100ms înainte de meci.</string>
     <string name="ai_qa_ping_recent_fmt">(medie recentă %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Rată vs baterie: Ecranul rulează la %1$s și bateria la %2$s. Limitarea la 60 Hz economisește ~18–25%%% pe oră.\n• Limitator smart: Activează Limitatorul Eco din Setări HUD pentru 60 Hz la baterie slabă.\n• Sarcină GPU: Scala de randare la 85%%% reduce vizibil consumul cu pierdere minimă de claritate.</string>
+    <string name="ai_qa_battery_out_fmt">• Rată vs baterie: Ecranul rulează la %1$s și bateria la %2$s. Limitarea la 60 Hz economisește ~18–25%% pe oră.\n• Limitator smart: Activează Limitatorul Eco din Setări HUD pentru 60 Hz la baterie slabă.\n• Sarcină GPU: Scala de randare la 85%% reduce vizibil consumul cu pierdere minimă de claritate.</string>
     <string name="ai_reflex_need_more_fmt">Finalizează 3+ serii de %1$s pentru ca antrenorul local să analizeze constanța și tendința.</string>
     <string name="ai_reflex_keep_logging">Continuă să înregistrezi încercări pentru a măsura constanța între atingeri.</string>
     <string name="ai_reflex_steady_fmt">Constanță foarte solidă (±%1$s variație) — memoria musculară este stabilă.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Pornește un joc cu HUD activat pentru a înregistra prima sesiune.</string>
     <string name="latency_elevated">Latența rețelei este ridicată</string>
     <string name="latency_optimal">Latența rețelei este optimă</string>
-    <string name="latency_desc_fmt">RTT live către servere DNS publice (%1$s%%% pierdere pachete). Apropierea de router sau 5 GHz scade latența.</string>
+    <string name="latency_desc_fmt">RTT live către servere DNS publice (%1$s%% pierdere pachete). Apropierea de router sau 5 GHz scade latența.</string>
     <string name="free_ram_now">RAM liber acum</string>
     <string name="ram_healthy_desc">Rezervă amplă disponibilă pentru texturi solicitante.</string>
     <string name="ram_tight_desc">Memoria este intens ocupată. Curățarea cache-urilor poate reduce sacadările.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">TEMP °C</string>
     <string name="no_session_trends">Nicio tendință înregistrată încă</string>
     <string name="no_session_trends_desc">Pornește un joc cu HUD-ul PlayVitals activ pentru a urmări RAM-ul și temperatura în timp.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">SESIUNE</string>
     <string name="session_scores_title">SCORURI SESIUNE</string>
     <string name="ping_stability_title">Stabilitate ping</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">EXPORTĂ PDF</string>
     <string name="export_json">EXPORTĂ JSON</string>
     <string name="btn_done">GATA</string>
-    <string name="reading_mem_comfortable_fmt">Memoria liberă a rămas confortabilă toată sesiunea (min %1$d%%% liberă).</string>
-    <string name="reading_mem_dipped_fmt">Memoria liberă a scăzut la %1$d%%% în scenele intense.</string>
+    <string name="reading_mem_comfortable_fmt">Memoria liberă a rămas confortabilă toată sesiunea (min %1$d%% liberă).</string>
+    <string name="reading_mem_dipped_fmt">Memoria liberă a scăzut la %1$d%% în scenele intense.</string>
     <string name="reading_temp_cool_fmt">Temperatura bateriei a rămas rece (vârf %1$s°C).</string>
     <string name="reading_temp_warm_fmt">Temperatura bateriei a atins %1$s°C sub sarcină continuă.</string>
     <string name="reading_temp_unavailable">Senzorul de temperatură a bateriei a fost indisponibil în această sesiune.</string>

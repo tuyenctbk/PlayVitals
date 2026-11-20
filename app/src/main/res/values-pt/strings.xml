@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d núcleos</string>
     <string name="game_mode_badge_on">MODO JOGO ATIVO</string>
     <string name="game_mode_badge_std">PADRÃO</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">Bateria</string>
     <string name="dash_thermals_label">Térmica</string>
     <string name="thermals_cool_fmt">%1$s°C • Fria</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">LEITURAS DE TELEMETRIA</string>
     <string name="pdf_avg_latency_fmt">• Latência média de rede: %1$d ms (Jitter: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Latência média de rede: -- (Offline)</string>
-    <string name="pdf_min_ram_fmt">• RAM livre mínima: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• RAM livre mínima: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Temperatura máxima da bateria: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Temperatura máxima da bateria: -- (Sensor N/D)</string>
     <string name="pdf_session_summary">RESUMO DA SESSÃO</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Predefinições e dicas baseadas no seu hardware real e histórico — grátis no dispositivo por padrão, com suporte opcional Gemini BYOK na nuvem.</string>
     <string name="ai_mode_local_name">Motor Inteligente local</string>
     <string name="ai_mode_local_badge">LOCAL GRÁTIS</string>
-    <string name="ai_mode_local_desc">100% grátis e offline. Usa seu hardware real, margem térmica e sessões gravadas no Room.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% grátis e offline. Usa seu hardware real, margem térmica e sessões gravadas no Room.</string>
     <string name="ai_mode_byok_name">Nuvem Gemini BYOK</string>
     <string name="ai_mode_byok_badge">GEMINI BYOK</string>
     <string name="ai_mode_byok_desc">Usa sua chave pessoal da API do Google AI Studio Gemini. Retorna ao modo local se offline ou atingir o limite.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Resposta inesperada (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Erro de rede ao testar a chave: %1$s</string>
     <string name="ai_offline_status">Offline</string>
-    <string name="ai_local_scale_comp">Shaders médios/equilibrados em escala 90% para manter frame times estáveis em combates.</string>
-    <string name="ai_local_scale_flagship_fmt">Resolução nativa 100%%% (%1$s) com texturas Altas e sombras Suaves.</string>
-    <string name="ai_local_scale_mid_fmt">Escala de renderização 85–90%%% (%1$s) com texturas Médias e sombras Baixas.</string>
-    <string name="ai_local_scale_low">Escala de renderização 75% com sombras Baixas, MSAA desligado e vegetação mínima.</string>
+    <string name="ai_local_scale_comp" formatted="false">Shaders médios/equilibrados em escala 90% para manter frame times estáveis em combates.</string>
+    <string name="ai_local_scale_flagship_fmt">Resolução nativa 100%% (%1$s) com texturas Altas e sombras Suaves.</string>
+    <string name="ai_local_scale_mid_fmt">Escala de renderização 85–90%% (%1$s) com texturas Médias e sombras Baixas.</string>
+    <string name="ai_local_scale_low" formatted="false">Escala de renderização 75% com sombras Baixas, MSAA desligado e vegetação mínima.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Alerta térmico (%1$s°C carregando): desconecte o carregador e trave FPS em 60 Hz para evitar redução de clock da GPU.</string>
     <string name="ai_local_thermal_warm_fmt">Aparelho já está aquecido (%1$s°C): reduza um nível de FPS (60 Hz) e coloque sombras no Baixo.</string>
-    <string name="ai_local_thermal_cool_fmt">Temperatura baixa (%1$s°C): seguro usar %2$s; ative o Limitador Eco abaixo de 25%%% de bateria.</string>
+    <string name="ai_local_thermal_cool_fmt">Temperatura baixa (%1$s°C): seguro usar %2$s; ative o Limitador Eco abaixo de 25%% de bateria.</string>
     <string name="ai_local_thermal_unknown_fmt">Use %1$s como limite de quadros e mantenha o Limitador Eco pronto para sessões longas.</string>
-    <string name="ai_local_ram_tight_fmt">RAM livre apertada (%1$d%%% de %2$s GB). Use o Impulso Turbo e feche navegadores antes de iniciar.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% de %2$s GB de RAM livre agora — folga excelente para carregamento de texturas.</string>
-    <string name="ai_local_hist_game_fmt">Histórico de %1$s: mín. %2$d%%% RAM livre, pico %3$s, ping médio %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">RAM livre apertada (%1$d%% de %2$s GB). Use o Impulso Turbo e feche navegadores antes de iniciar.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% de %2$s GB de RAM livre agora — folga excelente para carregamento de texturas.</string>
+    <string name="ai_local_hist_game_fmt">Histórico de %1$s: mín. %2$d%% RAM livre, pico %3$s, ping médio %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Média das últimas 5 sessões: %1$d/100 (RTT médio %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% perda de pacotes</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% perda de pacotes</string>
     <string name="ai_local_hist_empty_fmt">Ping ao vivo: %1$s. Mantenha o HUD ativo no primeiro jogo para coletar telemetria por título.</string>
     <string name="ai_idle_status">ocioso</string>
     <string name="ai_local_hw_output_fmt">• Gráficos e escala: Para %1$s%2$s, use %3$s\n• FPS e térmica: %4$s\n• Memória: %5$s\n• Telemetria: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Estável dentro de ±3 pts da sua última partida.</string>
     <string name="ai_session_delta_baseline_fmt">Sessão base registrada para %1$s.</string>
     <string name="ai_session_fix_temp">Reduza sombras/efeitos em um nível e evite capas grossas ou carregar enquanto joga para baixar 2–4°C.</string>
-    <string name="ai_session_fix_mem">Ative Modo Jogo &gt; Limpar memória antes de abrir para manter a RAM livre acima de 30%.</string>
+    <string name="ai_session_fix_mem" formatted="false">Ative Modo Jogo &gt; Limpar memória antes de abrir para manter a RAM livre acima de 30%.</string>
     <string name="ai_session_fix_ping_fmt">Jitter alto (%1$dms) reduziu a estabilidade — use Wi-Fi 5 GHz ou aproxime-se do roteador antes de ranqueadas.</string>
     <string name="ai_session_fix_balanced_fmt">CPU, memória e rede mantiveram bom equilíbrio — há margem para testar texturas maiores%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">ou partidas de baixa latência de %1$dms</string>
-    <string name="ai_session_output_fmt">• Fator limitante: %1$s mais reduziu a nota. %2$s\n• Telemetria da sessão: Pico %3$s, RAM livre mín. %4$d%%%, ping médio %5$s.\n• Antes da próxima partida: %6$s</string>
+    <string name="ai_session_output_fmt">• Fator limitante: %1$s mais reduziu a nota. %2$s\n• Telemetria da sessão: Pico %3$s, RAM livre mín. %4$d%%, ping médio %5$s.\n• Antes da próxima partida: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms jitter)</string>
     <string name="ai_qa_fps_temp_fmt">Limitação térmica (%1$s°C) provavelmente está reduzindo o clock da GPU.</string>
-    <string name="ai_qa_fps_ram_fmt">Pouca RAM livre (%1$d%%% livre de %2$s GB) causa engasgos de paginação em segundo plano.</string>
-    <string name="ai_qa_fps_default_fmt">Reduzir sombras e pós-processamento abaixo de Ultra costuma eliminar quedas de 1%%% em %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• Análise de quedas: %1$s\n• Limite recomendado: Trave a taxa em %2$s fps em vez de \"Sem limite\" para aquecer menos.\n• Dica rápida: Use Impulso Turbo no Painel e deixe o HUD ligado se a RAM cair abaixo de %3$d%%%.</string>
-    <string name="ai_qa_heat_out_fmt">• Leitura térmica ao vivo: Bateria a %1$s (carregando=%2$s).\n• Faixa segura: Mantenha abaixo de 39°C; 41°C+ contínuos reduzem clocks de CPU/GPU no Android.\n• Resfriamento: Evite carga rápida ao jogar, ligue o Limitador Eco e baixe o brilho em ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">Pouca RAM livre (%1$d%% livre de %2$s GB) causa engasgos de paginação em segundo plano.</string>
+    <string name="ai_qa_fps_default_fmt">Reduzir sombras e pós-processamento abaixo de Ultra costuma eliminar quedas de 1%% em %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• Análise de quedas: %1$s\n• Limite recomendado: Trave a taxa em %2$s fps em vez de \"Sem limite\" para aquecer menos.\n• Dica rápida: Use Impulso Turbo no Painel e deixe o HUD ligado se a RAM cair abaixo de %3$d%%.</string>
+    <string name="ai_qa_heat_out_fmt">• Leitura térmica ao vivo: Bateria a %1$s (carregando=%2$s).\n• Faixa segura: Mantenha abaixo de 39°C; 41°C+ contínuos reduzem clocks de CPU/GPU no Android.\n• Resfriamento: Evite carga rápida ao jogar, ligue o Limitador Eco e baixe o brilho em ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">sem leitura</string>
-    <string name="ai_qa_ping_out_fmt">• Rede ao vivo: RTT atual de %1$s com %2$s%%% de perda%3$s.\n• Menos jitter: Troque Wi-Fi 2.4 GHz (compartilhado com Bluetooth) para 5 GHz, ou pause backup de fotos.\n• Checagem: Observe o gráfico de 2 min no Painel buscando picos acima de 100ms antes da fila.</string>
+    <string name="ai_qa_ping_out_fmt">• Rede ao vivo: RTT atual de %1$s com %2$s%% de perda%3$s.\n• Menos jitter: Troque Wi-Fi 2.4 GHz (compartilhado com Bluetooth) para 5 GHz, ou pause backup de fotos.\n• Checagem: Observe o gráfico de 2 min no Painel buscando picos acima de 100ms antes da fila.</string>
     <string name="ai_qa_ping_recent_fmt">(média recente %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Taxa vs energia: Tela em %1$s e bateria em %2$s. Limitar FPS do jogo a 60 Hz economiza ~18–25%%% por hora.\n• Limitador inteligente: Ative o Limitador Eco nas Configurações do HUD para alternar para 60 Hz quando a bateria cair.\n• Carga de GPU: Escala em 85%%% reduz bastante o consumo com mínima perda visual.</string>
+    <string name="ai_qa_battery_out_fmt">• Taxa vs energia: Tela em %1$s e bateria em %2$s. Limitar FPS do jogo a 60 Hz economiza ~18–25%% por hora.\n• Limitador inteligente: Ative o Limitador Eco nas Configurações do HUD para alternar para 60 Hz quando a bateria cair.\n• Carga de GPU: Escala em 85%% reduz bastante o consumo com mínima perda visual.</string>
     <string name="ai_reflex_need_more_fmt">Complete 3+ tentativas de %1$s para o coach local analisar sua consistência e tendência.</string>
     <string name="ai_reflex_keep_logging">Continue registrando tentativas para medir a consistência entre toques.</string>
     <string name="ai_reflex_steady_fmt">Consistência firme (±%1$s de variação) — sua memória muscular está estável.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Inicie um jogo com o HUD ativado para registrar sua primeira sessão.</string>
     <string name="latency_elevated">Latência de rede elevada</string>
     <string name="latency_optimal">Latência de rede ótima</string>
-    <string name="latency_desc_fmt">RTT ao vivo para DNS públicos (%1$s%%% perda de pacotes). Aproximar-se do roteador ou usar 5GHz ajuda a reduzir a latência.</string>
+    <string name="latency_desc_fmt">RTT ao vivo para DNS públicos (%1$s%% perda de pacotes). Aproximar-se do roteador ou usar 5GHz ajuda a reduzir a latência.</string>
     <string name="free_ram_now">RAM livre agora</string>
     <string name="ram_healthy_desc">Folga suficiente disponível para texturas exigentes.</string>
     <string name="ram_tight_desc">Memória bastante ocupada. Limpar caches em segundo plano pode reduzir travamentos.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">TEMP °C</string>
     <string name="no_session_trends">Nenhuma tendência gravada ainda</string>
     <string name="no_session_trends_desc">Inicie um jogo com o HUD do PlayVitals ativo para acompanhar RAM e temperatura ao longo do tempo.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">SESSÃO</string>
     <string name="session_scores_title">NOTAS DA SESSÃO</string>
     <string name="ping_stability_title">Estabilidade do ping</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">EXPORTAR PDF</string>
     <string name="export_json">EXPORTAR JSON</string>
     <string name="btn_done">CONCLUÍDO</string>
-    <string name="reading_mem_comfortable_fmt">A memória livre ficou confortável durante toda a sessão (mín. %1$d%%% livre).</string>
-    <string name="reading_mem_dipped_fmt">A memória livre caiu para %1$d%%% em cenas intensas.</string>
+    <string name="reading_mem_comfortable_fmt">A memória livre ficou confortável durante toda a sessão (mín. %1$d%% livre).</string>
+    <string name="reading_mem_dipped_fmt">A memória livre caiu para %1$d%% em cenas intensas.</string>
     <string name="reading_temp_cool_fmt">A temperatura da bateria ficou fria (pico %1$s°C).</string>
     <string name="reading_temp_warm_fmt">A temperatura da bateria atingiu %1$s°C sob carga contínua.</string>
     <string name="reading_temp_unavailable">O sensor de temperatura da bateria ficou indisponível nesta sessão.</string>

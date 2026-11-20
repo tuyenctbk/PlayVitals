@@ -133,8 +133,8 @@ fun RateShareDialog(
                             modifier = Modifier
                                 .size(44.dp)
                                 .clip(CircleShape)
-                                .clickable { selectedRating = i }
                                 .tvFocusHighlight(shape = CircleShape)
+                                .clickable { selectedRating = i }
                                 .testTag("star_rating_$i")
                         ) {
                             Icon(

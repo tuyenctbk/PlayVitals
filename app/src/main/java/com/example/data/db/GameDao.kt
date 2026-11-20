@@ -40,6 +40,12 @@ interface GameDao {
     @Query("DELETE FROM games WHERE packageName = :packageName")
     suspend fun deleteGame(packageName: String)
 
+    @Query("SELECT packageName FROM games WHERE sessionCount = 0")
+    suspend fun getUnusedGamePackages(): List<String>
+
+    @Query("DELETE FROM games WHERE packageName IN (:packageNames) AND sessionCount = 0")
+    suspend fun deleteUnusedGames(packageNames: List<String>)
+
     // Sessions
     @Query("SELECT * FROM sessions ORDER BY startTime DESC")
     fun getAllSessions(): Flow<List<GameSession>>

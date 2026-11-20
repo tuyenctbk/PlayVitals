@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d kjerner</string>
     <string name="game_mode_badge_on">SPILLMODUS PÅ</string>
     <string name="game_mode_badge_std">STANDARD</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">Batteri</string>
     <string name="dash_thermals_label">Termikk</string>
     <string name="thermals_cool_fmt">%1$s°C • Kjølig</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">TELEMETRIMÅLINGER</string>
     <string name="pdf_avg_latency_fmt">• Gjennomsnittlig nettverksforsinkelse: %1$d ms (Jitter: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Gjennomsnittlig nettverksforsinkelse: -- (Frakoblet)</string>
-    <string name="pdf_min_ram_fmt">• Minimum ledig RAM: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• Minimum ledig RAM: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Topp batteritemperatur: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Topp batteritemperatur: -- (Sensor N/A)</string>
     <string name="pdf_session_summary">ØKTSAMMENDRAG</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Forhåndsinnstillinger og coaching bygger på faktisk maskinvare og øktlogger — gratis lokalt som standard med valgfri Gemini BYOK-skystøtte.</string>
     <string name="ai_mode_local_name">Lokal Smart Engine</string>
     <string name="ai_mode_local_badge">LOKAL GRATIS</string>
-    <string name="ai_mode_local_desc">100% gratis &amp; offline. Bruker maskinvaren din, termisk margin og lagrede Room-økter.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% gratis &amp; offline. Bruker maskinvaren din, termisk margin og lagrede Room-økter.</string>
     <string name="ai_mode_byok_name">BYOK Gemini Cloud</string>
     <string name="ai_mode_byok_badge">GEMINI BYOK</string>
     <string name="ai_mode_byok_desc">Bruker din personlige Google AI Studio Gemini-API-nøkkel. Faller automatisk tilbake lokalt ved kvotegrense eller offline.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Uventet svar (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Nettverksfeil under kontroll av nøkkel: %1$s</string>
     <string name="ai_offline_status">Frakoblet</string>
-    <string name="ai_local_scale_comp">Medium/balanserte shadere på 90% skala for jevne bildetider i kamp.</string>
-    <string name="ai_local_scale_flagship_fmt">100%%% innebygd oppløsning (%1$s) med Høye teksturer og Myke skygger.</string>
-    <string name="ai_local_scale_mid_fmt">85–90%%% gjengivelsesskala (%1$s) med Medium teksturer og Lave skygger.</string>
-    <string name="ai_local_scale_low">75% gjengivelsesskala med Lave skygger, MSAA av og minimal vegetasjon.</string>
+    <string name="ai_local_scale_comp" formatted="false">Medium/balanserte shadere på 90% skala for jevne bildetider i kamp.</string>
+    <string name="ai_local_scale_flagship_fmt">100%% innebygd oppløsning (%1$s) med Høye teksturer og Myke skygger.</string>
+    <string name="ai_local_scale_mid_fmt">85–90%% gjengivelsesskala (%1$s) med Medium teksturer og Lave skygger.</string>
+    <string name="ai_local_scale_low" formatted="false">75% gjengivelsesskala med Lave skygger, MSAA av og minimal vegetasjon.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Varmevarsel (%1$s°C under lading): koble fra lader og lås FPS til 60 Hz for å stoppe GPU-struping.</string>
     <string name="ai_local_thermal_warm_fmt">Enheten er allerede varm (%1$s°C): gå ned ett FPS-nivå (60 Hz) og sett skygger til Lav.</string>
-    <string name="ai_local_thermal_cool_fmt">Kjølig (%1$s°C): trygt å kjøre %2$s; aktiver Auto Eco-grense under 25%%% batteri.</string>
+    <string name="ai_local_thermal_cool_fmt">Kjølig (%1$s°C): trygt å kjøre %2$s; aktiver Auto Eco-grense under 25%% batteri.</string>
     <string name="ai_local_thermal_unknown_fmt">Sikt mot %1$s bildegrense og ha Eco-begrenseren klar til lange økter.</string>
-    <string name="ai_local_ram_tight_fmt">Ledig RAM er knapp (%1$d%%% av %2$s GB). Kjør Turbo Boost og lukk nettlesere før oppstart.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% av %2$s GB RAM ledig nå — godt med plass til teksturstrømming.</string>
-    <string name="ai_local_hist_game_fmt">%1$s-historikk: min %2$d%%% ledig RAM, topp %3$s, snittping %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">Ledig RAM er knapp (%1$d%% av %2$s GB). Kjør Turbo Boost og lukk nettlesere før oppstart.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% av %2$s GB RAM ledig nå — godt med plass til teksturstrømming.</string>
+    <string name="ai_local_hist_game_fmt">%1$s-historikk: min %2$d%% ledig RAM, topp %3$s, snittping %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Snittpoeng siste 5 økter: %1$d/100 (snitt-RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% pakketap</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% pakketap</string>
     <string name="ai_local_hist_empty_fmt">Live ping er %1$s. Hold Spill-HUD på ved første oppstart for å samle telemetri per spill.</string>
     <string name="ai_idle_status">inaktiv</string>
     <string name="ai_local_hw_output_fmt">• Grafikk &amp; skala: For %1$s%2$s, bruk %3$s\n• FPS &amp; varme: %4$s\n• Minne: %5$s\n• Telemetri: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Konstant innenfor ±3 p fra din siste økt.</string>
     <string name="ai_session_delta_baseline_fmt">Referanseøkt logget for %1$s.</string>
     <string name="ai_session_fix_temp">Senk skygger/effekter ett hakk og unngå tykke deksler eller lading under spill for 2–4°C lavere varme.</string>
-    <string name="ai_session_fix_mem">Aktiver Spillmodus &gt; Tøm minne før start så ledig RAM holder seg over 30%.</string>
+    <string name="ai_session_fix_mem" formatted="false">Aktiver Spillmodus &gt; Tøm minne før start så ledig RAM holder seg over 30%.</string>
     <string name="ai_session_fix_ping_fmt">Høy jitter (%1$dms) svekket stabiliteten — bytt til 5 GHz Wi-Fi eller flytt nærmere ruteren.</string>
     <string name="ai_session_fix_balanced_fmt">Maskinvarens flyt var balansert over CPU, minne og nettverk — du har rom til å teste høyere teksturer%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">eller %1$dms lav-latens spilling</string>
-    <string name="ai_session_output_fmt">• Begrensende faktor: %1$s trakk økten mest ned. %2$s\n• Telemetri: Topp %3$s, laveste ledig RAM %4$d%%%, snittping %5$s.\n• Før neste kamp: %6$s</string>
+    <string name="ai_session_output_fmt">• Begrensende faktor: %1$s trakk økten mest ned. %2$s\n• Telemetri: Topp %3$s, laveste ledig RAM %4$d%%, snittping %5$s.\n• Før neste kamp: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms jitter)</string>
     <string name="ai_qa_fps_temp_fmt">Termisk struping (%1$s°C) senker sannsynligvis GPU-klokkehastigheten.</string>
-    <string name="ai_qa_fps_ram_fmt">Lite ledig minne (%1$d%%% fritt av %2$s GB) gir hakking fra bakgrunnsveksling.</string>
-    <string name="ai_qa_fps_default_fmt">Å senke skygger og etterbehandling under Ultra fjerner vanligvis 1%%%-fall i %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• FPS-sjekk: %1$s\n• Måltak: Lås bildefrekvensen til %2$s fps fremfor \"Ubegrenset\" så GPU varmer saktere.\n• Rask gevinst: Bruk Turbo Boost i Oversikt og hold Spill-HUD på under %3$d%%% RAM.</string>
-    <string name="ai_qa_heat_out_fmt">• Live varmeverdi: Batteriet er nå %1$s (lading=%2$s).\n• Trygt område: Hold under 39°C; vedvarende 41°C+ gjør at Android senker CPU/GPU-frekvens.\n• Kjøling: Ikke hurtiglad under spill, slå Auto Eco-grense PÅ og senk lysstyrken ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">Lite ledig minne (%1$d%% fritt av %2$s GB) gir hakking fra bakgrunnsveksling.</string>
+    <string name="ai_qa_fps_default_fmt">Å senke skygger og etterbehandling under Ultra fjerner vanligvis 1%%-fall i %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• FPS-sjekk: %1$s\n• Måltak: Lås bildefrekvensen til %2$s fps fremfor \"Ubegrenset\" så GPU varmer saktere.\n• Rask gevinst: Bruk Turbo Boost i Oversikt og hold Spill-HUD på under %3$d%% RAM.</string>
+    <string name="ai_qa_heat_out_fmt">• Live varmeverdi: Batteriet er nå %1$s (lading=%2$s).\n• Trygt område: Hold under 39°C; vedvarende 41°C+ gjør at Android senker CPU/GPU-frekvens.\n• Kjøling: Ikke hurtiglad under spill, slå Auto Eco-grense PÅ og senk lysstyrken ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">rapporterer ikke</string>
-    <string name="ai_qa_ping_out_fmt">• Live nettverk: Gjeldende RTT er %1$s med %2$s%%% tap%3$s.\n• Mindre jitter: Bytt fra 2,4 GHz Wi-Fi (delt med Bluetooth) til 5 GHz eller sett bilde-skysynk på pause.\n• Sjekk: Se Oversiktens 2-min pinggraf etter topper over 100ms før kø.</string>
+    <string name="ai_qa_ping_out_fmt">• Live nettverk: Gjeldende RTT er %1$s med %2$s%% tap%3$s.\n• Mindre jitter: Bytt fra 2,4 GHz Wi-Fi (delt med Bluetooth) til 5 GHz eller sett bilde-skysynk på pause.\n• Sjekk: Se Oversiktens 2-min pinggraf etter topper over 100ms før kø.</string>
     <string name="ai_qa_ping_recent_fmt">(nylig snitt %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Frekvens vs strøm: Skjermen kjører %1$s og batteriet er på %2$s. Å sette FPS til 60 Hz sparer ca. 18–25%%% per time.\n• Smart begrenser: Slå på Auto Eco-grensen i HUD-innstillinger for 60 Hz ved lavt batteri.\n• GPU-last: 85%%% gjengivelsesskala senker strømforbruk merkbart med minimalt skarphetstap.</string>
+    <string name="ai_qa_battery_out_fmt">• Frekvens vs strøm: Skjermen kjører %1$s og batteriet er på %2$s. Å sette FPS til 60 Hz sparer ca. 18–25%% per time.\n• Smart begrenser: Slå på Auto Eco-grensen i HUD-innstillinger for 60 Hz ved lavt batteri.\n• GPU-last: 85%% gjengivelsesskala senker strømforbruk merkbart med minimalt skarphetstap.</string>
     <string name="ai_reflex_need_more_fmt">Fullfør 3+ %1$s-runder slik at den lokale coachen kan analysere jevnhet og trend.</string>
     <string name="ai_reflex_keep_logging">Fortsett å logge forsøk for å måle jevnheten mellom trykk.</string>
     <string name="ai_reflex_steady_fmt">Fjellstø jevnhet (±%1$s spredning) — muskelminnet ditt er stabilt.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Start et spill med HUD aktivert for å registrere din første økt.</string>
     <string name="latency_elevated">Nettverksforsinkelsen er forhøyet</string>
     <string name="latency_optimal">Nettverksforsinkelsen er optimal</string>
-    <string name="latency_desc_fmt">Live RTT til offentlige DNS-servere (%1$s%%% pakketap). Nærmere ruter eller 5 GHz senker forsinkelsen.</string>
+    <string name="latency_desc_fmt">Live RTT til offentlige DNS-servere (%1$s%% pakketap). Nærmere ruter eller 5 GHz senker forsinkelsen.</string>
     <string name="free_ram_now">Ledig RAM akkurat nå</string>
     <string name="ram_healthy_desc">Rikelig med minneplass tilgjengelig for krevende spillteksturer.</string>
     <string name="ram_tight_desc">Minnet er tungt belastet. Rydding av bakgrunnsbuffere kan redusere hakking.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">TEMP °C</string>
     <string name="no_session_trends">Ingen økt-trender lagret ennå</string>
     <string name="no_session_trends_desc">Start et spill med PlayVitals HUD aktivert for å følge RAM og temperatur over tid.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">ØKT</string>
     <string name="session_scores_title">ØKTSCORER</string>
     <string name="ping_stability_title">Ping-stabilitet</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">EKSPORTER PDF</string>
     <string name="export_json">EKSPORTER JSON</string>
     <string name="btn_done">FERDIG</string>
-    <string name="reading_mem_comfortable_fmt">Ledig minne holdt seg komfortabelt hele økten (min %1$d%%% fritt).</string>
-    <string name="reading_mem_dipped_fmt">Ledig minne sank til %1$d%%% i intense scener.</string>
+    <string name="reading_mem_comfortable_fmt">Ledig minne holdt seg komfortabelt hele økten (min %1$d%% fritt).</string>
+    <string name="reading_mem_dipped_fmt">Ledig minne sank til %1$d%% i intense scener.</string>
     <string name="reading_temp_cool_fmt">Batteritemperaturen holdt seg kjølig (topp %1$s°C).</string>
     <string name="reading_temp_warm_fmt">Batteritemperaturen nådde %1$s°C under vedvarende belastning.</string>
     <string name="reading_temp_unavailable">Batteriets temperatursensor var utilgjengelig i denne økten.</string>

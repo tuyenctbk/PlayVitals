@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
@@ -15,6 +16,7 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import androidx.core.app.ServiceCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -115,6 +117,7 @@ class HudOverlayService : Service() {
 
     private val sessionPingSamples = mutableListOf<Int>()
     private var hasRecordedRamSample = false
+    private var isFinishingSession = false
 
     override fun onCreate() {
         super.onCreate()
@@ -138,18 +141,23 @@ class HudOverlayService : Service() {
         _peakTempC.value = 0f
         _elapsedSeconds.value = 0L
         hasRecordedRamSample = false
+        isFinishingSession = false
         sessionPingSamples.clear()
 
         loadSavedHudSettings()
 
-        startForeground(NOTIFICATION_ID, buildNotification())
-        if (!Settings.canDrawOverlays(this)) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                stopForeground(STOP_FOREGROUND_REMOVE)
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            buildNotification(),
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             } else {
-                @Suppress("DEPRECATION")
-                stopForeground(true)
+                0
             }
+        )
+        if (!Settings.canDrawOverlays(this)) {
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -272,10 +280,6 @@ class HudOverlayService : Service() {
             y = savedY.coerceAtLeast(0)
         }
 
-        val metrics = resources.displayMetrics
-        val maxX = (metrics.widthPixels - 120).coerceAtLeast(300)
-        val maxY = (metrics.heightPixels - 120).coerceAtLeast(400)
-
         val owner = ServiceLifecycleOwner().apply { onCreate() }
         serviceLifecycleOwner = owner
 
@@ -301,6 +305,11 @@ class HudOverlayService : Service() {
                     onToggleMinimize = { _isMinimized.value = !_isMinimized.value },
                     onFinish = { finishAndRecordSession() },
                     onDrag = { dx, dy ->
+                        val currentMetrics = resources.displayMetrics
+                        val viewW = width.takeIf { it > 0 } ?: 120
+                        val viewH = height.takeIf { it > 0 } ?: 120
+                        val maxX = (currentMetrics.widthPixels - viewW).coerceAtLeast(0)
+                        val maxY = (currentMetrics.heightPixels - viewH).coerceAtLeast(0)
                         layoutParams.x = (layoutParams.x + dx.toInt()).coerceIn(0, maxX)
                         layoutParams.y = (layoutParams.y + dy.toInt()).coerceIn(0, maxY)
                         try {
@@ -350,7 +359,7 @@ class HudOverlayService : Service() {
                     _batteryLevel.value = stats.batteryLevel
 
                     if (settings.isAutoRefreshRateLimiterEnabled &&
-                        stats.batteryLevel <= settings.lowBatteryRefreshRateThreshold
+                        stats.batteryLevel in 1..settings.lowBatteryRefreshRateThreshold
                     ) {
                         _refreshRateHz.value = settings.limitedRefreshRateHz
                         _isEcoLimiterActive.value = true
@@ -375,6 +384,8 @@ class HudOverlayService : Service() {
     }
 
     private fun finishAndRecordSession() {
+        if (isFinishingSession) return
+        isFinishingSession = true
         pollingJob?.cancel()
         serviceScope.launch {
             val duration = System.currentTimeMillis() - sessionStartTime
@@ -396,9 +407,9 @@ class HudOverlayService : Service() {
             val minRam = if (hasRecordedRamSample) _minRamPercent.value else _freeRamPercent.value
             val peakTemp = maxOf(_peakTempC.value, _batteryTempC.value)
 
-            val pingScore = if (avgLatency <= 0) 0 else (100 - (avgLatency - 20) * 0.45 - jitter * 0.5).roundToInt().coerceIn(10, 100)
-            val memoryScore = (minRam * 1.8).roundToInt().coerceIn(15, 100)
-            val tempScore = if (peakTemp <= 0f) 0 else (100 - (peakTemp - 25) * 4).roundToInt().coerceIn(10, 100)
+            val pingScore = if (avgLatency <= 0) 0 else (100 - (avgLatency - 20) * 0.45 - jitter * 0.5).roundToInt().coerceIn(20, 100)
+            val memoryScore = (minRam * 1.8).roundToInt().coerceIn(25, 100)
+            val tempScore = if (peakTemp <= 0f) 0 else (100 - (peakTemp - 25) * 4).roundToInt().coerceIn(20, 100)
             val overallScore = buildList {
                 add(memoryScore)
                 if (pingScore > 0) add(pingScore)
@@ -407,14 +418,14 @@ class HudOverlayService : Service() {
 
             val summary = buildString {
                 when {
-                    memoryScore >= 70 -> append(getString(R.string.session_mem_comfortable))
-                    memoryScore >= 45 -> append(getString(R.string.session_mem_moderate))
+                    minRam >= 40 -> append(getString(R.string.session_mem_comfortable))
+                    minRam >= 25 -> append(getString(R.string.session_mem_moderate))
                     else -> append(getString(R.string.session_mem_tight))
                 }
                 append(" ")
                 when {
                     peakTemp <= 0f -> append(getString(R.string.session_temp_na))
-                    tempScore >= 70 -> append(getString(R.string.session_temp_cool))
+                    peakTemp <= 35f -> append(getString(R.string.session_temp_cool))
                     else -> append(getString(R.string.session_temp_warm))
                 }
             }
@@ -437,13 +448,19 @@ class HudOverlayService : Service() {
 
             withContext(Dispatchers.IO) {
                 gameRepository?.saveSession(session)
+                val prefs = getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
+                val count = prefs.getInt("completed_session_count", 0) + 1
+                prefs.edit().putInt("completed_session_count", count).apply()
             }
 
-            val intent = Intent(this@HudOverlayService, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("SHOW_SESSION_REPORT_PKG", activeGamePackage)
+            try {
+                val intent = Intent(this@HudOverlayService, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra("SHOW_SESSION_REPORT_PKG", activeGamePackage)
+                }
+                startActivity(intent)
+            } catch (_: Exception) {
             }
-            startActivity(intent)
 
             stopSelf()
         }

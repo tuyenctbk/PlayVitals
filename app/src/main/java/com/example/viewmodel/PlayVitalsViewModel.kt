@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -219,8 +220,10 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     val simulatedElapsedSeconds: StateFlow<Long> = _simulatedElapsedSeconds.asStateFlow()
     private var sessionSimStartTime: Long = 0L
     private var simSessionJob: Job? = null
-    private val simPingSamples = mutableListOf<Int>()
+    private val simPingSamples = CopyOnWriteArrayList<Int>()
+    @Volatile
     private var simMinRam = 100
+    @Volatile
     private var simPeakTemp = 0f
 
     // Data streams from Room
@@ -366,9 +369,12 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         } catch (_: Exception) {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"))
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
+            try {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"))
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -377,14 +383,17 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         prefs.edit().putBoolean("has_rated_or_shared", true).apply()
         _showRateShareDialog.value = false
 
-        val sendIntent = Intent().apply {
-            action = Intent.ACTION_SEND
-            putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_app_message))
-            type = "text/plain"
+        try {
+            val sendIntent = Intent().apply {
+                action = Intent.ACTION_SEND
+                putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_app_message))
+                type = "text/plain"
+            }
+            val shareIntent = Intent.createChooser(sendIntent, context.getString(R.string.share_app_btn))
+            shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(shareIntent)
+        } catch (_: Exception) {
         }
-        val shareIntent = Intent.createChooser(sendIntent, context.getString(R.string.share_app_btn))
-        shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(shareIntent)
     }
 
     fun onRemindRateLater() {
@@ -492,6 +501,9 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
                 val detected = launcherHelper.getAllInstalledLaunchableApps()
                 _scannedGameCount.value = detected.count { it.isAutoDetected }
                 repository.insertGames(detected)
+                if (detected.isNotEmpty()) {
+                    repository.pruneUninstalledUnusedGames(detected.map { it.packageName }.toSet())
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
@@ -629,17 +641,27 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun exportFullLocalBackup(context: Context) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val file = ExportReportHelper.exportFullBackupJson(
-                context = context,
-                sessions = allSessions.value,
-                games = allInstalledGames.value,
-                hudSettings = _hudSettings.value
-            )
-            _exportStatusMessage.value = if (file != null) {
-                context.getString(R.string.backup_ready_fmt, allSessions.value.size)
+        viewModelScope.launch {
+            val sessionsSnapshot = allSessions.value
+            val gamesSnapshot = allInstalledGames.value
+            val file = withContext(Dispatchers.IO) {
+                ExportReportHelper.createFullBackupJsonFile(
+                    context = context,
+                    sessions = sessionsSnapshot,
+                    games = gamesSnapshot,
+                    hudSettings = _hudSettings.value
+                )
+            }
+            if (file != null) {
+                ExportReportHelper.shareFile(
+                    context = context,
+                    file = file,
+                    mimeType = "application/json",
+                    title = context.getString(R.string.export_backup_title)
+                )
+                _exportStatusMessage.value = context.getString(R.string.backup_ready_fmt, sessionsSnapshot.size)
             } else {
-                context.getString(R.string.backup_failed)
+                _exportStatusMessage.value = context.getString(R.string.backup_failed)
             }
             delay(4000)
             _exportStatusMessage.value = null
@@ -703,8 +725,8 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             val sessions = repository.getSessionsForGame(pkg).first()
             if (sessions.isNotEmpty()) {
-                _selectedSession.value = sessions.first()
-                navigateTo(ActiveScreen.SESSION_REPORT)
+                openSessionReport(sessions.first())
+                checkSmartRateShareTrigger()
             }
         }
     }
@@ -759,6 +781,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     fun updateGameTags(game: GameItem, newTags: List<String>) {
         viewModelScope.launch(Dispatchers.IO) {
             val formattedTags = newTags
+                .flatMap { it.split(",") }
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
                 .distinct()
@@ -916,18 +939,20 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun finishSimulatedGamingSession() {
+        if (!_isSimulatedGamingSession.value) return
         val game = _selectedGame.value ?: return
         simSessionJob?.cancel()
         _isSimulatedGamingSession.value = false
         val durationSafe = (System.currentTimeMillis() - sessionSimStartTime).coerceAtLeast(1000L)
 
-        val avgLatency = if (simPingSamples.isNotEmpty()) {
-            simPingSamples.average().roundToInt()
+        val pingSnapshot = simPingSamples.toList()
+        val avgLatency = if (pingSnapshot.isNotEmpty()) {
+            pingSnapshot.average().roundToInt()
         } else {
             _liveStats.value.networkLatencyMs
         }
-        val jitter = if (simPingSamples.size >= 2) {
-            simPingSamples.zipWithNext { a, b -> abs(b - a) }.average().roundToInt()
+        val jitter = if (pingSnapshot.size >= 2) {
+            pingSnapshot.zipWithNext { a, b -> abs(b - a) }.average().roundToInt()
         } else {
             0
         }
@@ -953,7 +978,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             append(" ")
             when {
                 peakTemp <= 0f -> append(app.getString(R.string.session_temp_na))
-                peakTemp <= 34f -> append(app.getString(R.string.session_temp_cool))
+                peakTemp <= 35f -> append(app.getString(R.string.session_temp_cool))
                 else -> append(app.getString(R.string.session_temp_warm))
             }
         }

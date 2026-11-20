@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d ядер</string>
     <string name="game_mode_badge_on">ИГРОВОЙ РЕЖИМ ВКЛ</string>
     <string name="game_mode_badge_std">СТАНДАРТ</string>
-    <string name="storage_usage_fmt">%1$s/%2$s ГБ (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s ГБ (%3$d%%)</string>
     <string name="dash_battery_label">Батарея</string>
     <string name="dash_thermals_label">Нагрев</string>
     <string name="thermals_cool_fmt">%1$s°C • Холодная</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">ДАННЫЕ ТЕЛЕМЕТРИИ</string>
     <string name="pdf_avg_latency_fmt">• Средняя задержка сети: %1$d мс (Джиттер: %2$d мс)</string>
     <string name="pdf_latency_unavailable">• Средняя задержка сети: -- (Офлайн)</string>
-    <string name="pdf_min_ram_fmt">• Минимум свободной ОЗУ: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• Минимум свободной ОЗУ: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Пиковая температура батареи: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Пиковая температура батареи: -- (Датчик н/д)</string>
     <string name="pdf_session_summary">ИТОГИ СЕССИИ</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Пресеты и рекомендации основаны на реальных характеристиках вашего устройства и журналах сессий — бесплатно локально по умолчанию, с опциональным облаком BYOK Gemini.</string>
     <string name="ai_mode_local_name">Умный движок на устройстве</string>
     <string name="ai_mode_local_badge">БЕСПЛАТНО ЛОКАЛЬНО</string>
-    <string name="ai_mode_local_desc">100% бесплатно и офлайн. Использует характеристики железа, тепловой запас и тренды сессий из Room.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% бесплатно и офлайн. Использует характеристики железа, тепловой запас и тренды сессий из Room.</string>
     <string name="ai_mode_byok_name">Облако BYOK Gemini</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">Использует ваш личный API-ключ Google AI Studio Gemini. Автоматически переключается на устройство при лимитах или офлайне.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Неожиданный ответ (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Сетевая ошибка при проверке ключа: %1$s</string>
     <string name="ai_offline_status">Офлайн</string>
-    <string name="ai_local_scale_comp">Средние/сбалансированные шейдеры при масштабе 90%, чтобы время кадра оставалось ровным без просадок в перестрелках.</string>
-    <string name="ai_local_scale_flagship_fmt">100%%% нативное разрешение (%1$s) с высокими текстурами и мягкими тенями.</string>
-    <string name="ai_local_scale_mid_fmt">Масштаб рендера 85–90%%% (%1$s) со средними текстурами и низкими тенями.</string>
-    <string name="ai_local_scale_low">Масштаб рендера 75% с низкими тенями, без MSAA и с минимальной растительностью.</string>
+    <string name="ai_local_scale_comp" formatted="false">Средние/сбалансированные шейдеры при масштабе 90%, чтобы время кадра оставалось ровным без просадок в перестрелках.</string>
+    <string name="ai_local_scale_flagship_fmt">100%% нативное разрешение (%1$s) с высокими текстурами и мягкими тенями.</string>
+    <string name="ai_local_scale_mid_fmt">Масштаб рендера 85–90%% (%1$s) со средними текстурами и низкими тенями.</string>
+    <string name="ai_local_scale_low" formatted="false">Масштаб рендера 75% с низкими тенями, без MSAA и с минимальной растительностью.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Предупреждение о нагреве (%1$s°C на зарядке): отключите кабель и ограничьте FPS до 60 Гц, чтобы остановить троттлинг GPU.</string>
     <string name="ai_local_thermal_warm_fmt">Устройство уже тёплое (%1$s°C): снизьте лимит на одну ступень (60 Гц) и поставьте низкие тени.</string>
-    <string name="ai_local_thermal_cool_fmt">Температура в норме (%1$s°C): можно безопасно запускать %2$s; включите авто-ограничитель Eco при заряде ниже 25%%%.</string>
+    <string name="ai_local_thermal_cool_fmt">Температура в норме (%1$s°C): можно безопасно запускать %2$s; включите авто-ограничитель Eco при заряде ниже 25%%.</string>
     <string name="ai_local_thermal_unknown_fmt">Выберите целевой лимит %1$s кадров и держите ограничитель Eco наготове для длинных сессий.</string>
-    <string name="ai_local_ram_tight_fmt">Мало свободной ОЗУ (%1$d%%% из %2$s ГБ). Запустите Турбо-ускорение и закройте браузеры перед игрой.</string>
-    <string name="ai_local_ram_ample_fmt">Сейчас свободно %1$d%%% из %2$s ГБ ОЗУ — хороший запас для подгрузки текстур.</string>
-    <string name="ai_local_hist_game_fmt">История %1$s: мин. %2$d%%% своб. ОЗУ, пик %3$s, ср. пинг %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">Мало свободной ОЗУ (%1$d%% из %2$s ГБ). Запустите Турбо-ускорение и закройте браузеры перед игрой.</string>
+    <string name="ai_local_ram_ample_fmt">Сейчас свободно %1$d%% из %2$s ГБ ОЗУ — хороший запас для подгрузки текстур.</string>
+    <string name="ai_local_hist_game_fmt">История %1$s: мин. %2$d%% своб. ОЗУ, пик %3$s, ср. пинг %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Средний балл последних 5 сессий — %1$d/100 (ср. RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% потерь пакетов</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% потерь пакетов</string>
     <string name="ai_local_hist_empty_fmt">Текущий пинг: %1$s. Держите игровой HUD включённым при первом запуске, чтобы собрать телеметрию под игру.</string>
     <string name="ai_idle_status">ожидание</string>
     <string name="ai_local_hw_output_fmt">• Графика и масштаб: Для %1$s%2$s используйте %3$s\n• Частота кадров и нагрев: %4$s\n• Конвейер памяти: %5$s\n• Вывод телеметрии: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Стабильно в пределах ±3 б. от прошлого запуска.</string>
     <string name="ai_session_delta_baseline_fmt">Записана базовая сессия для %1$s.</string>
     <string name="ai_session_fix_temp">Снизьте тени/эффекты на один шаг и снимите плотный чехол или не заряжайте телефон во время игры, чтобы выиграть 2–4°C.</string>
-    <string name="ai_session_fix_mem">Включите Игровой режим &gt; Очистка памяти перед запуском, чтобы свободной ОЗУ оставалось более 30% при загрузке карт.</string>
+    <string name="ai_session_fix_mem" formatted="false">Включите Игровой режим &gt; Очистка памяти перед запуском, чтобы свободной ОЗУ оставалось более 30% при загрузке карт.</string>
     <string name="ai_session_fix_ping_fmt">Высокий джиттер (%1$dмс) снизил стабильность — переключитесь на Wi-Fi 5 ГГц или подойдите ближе к роутеру перед рейтинговым матчем.</string>
     <string name="ai_session_fix_balanced_fmt">Работа CPU, памяти и сети была сбалансированной — есть запас, чтобы протестировать текстуры выше%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">или игру с низкой задержкой %1$dмс</string>
-    <string name="ai_session_output_fmt">• Ограничивающий фактор: %1$s сильнее всего снизил результат. %2$s\n• Телеметрия сессии: Пик %3$s, мин. своб. ОЗУ %4$d%%%, ср. пинг %5$s.\n• Перед следующим матчем: %6$s</string>
+    <string name="ai_session_output_fmt">• Ограничивающий фактор: %1$s сильнее всего снизил результат. %2$s\n• Телеметрия сессии: Пик %3$s, мин. своб. ОЗУ %4$d%%, ср. пинг %5$s.\n• Перед следующим матчем: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dмс (±%2$dмс джиттер)</string>
     <string name="ai_qa_fps_temp_fmt">Термотроттлинг (%1$s°C), вероятно, ограничивает частоты GPU.</string>
-    <string name="ai_qa_fps_ram_fmt">Малый запас памяти (%1$d%%% свободно из %2$s ГБ) вызывает статтеры из-за фоновой подкачки.</string>
-    <string name="ai_qa_fps_default_fmt">Снижение теней и постобработки ниже Ультра обычно убирает просадки по 1%%% low на %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• Проверка просадок: %1$s\n• Целевой лимит: Зафиксируйте FPS на %2$s к/с вместо «Без ограничений», чтобы GPU грелся медленнее.\n• Быстрый совет: Запустите Турбо-ускорение на панели и включите HUD для контроля падения ОЗУ ниже %3$d%%%.</string>
-    <string name="ai_qa_heat_out_fmt">• Живой датчик нагрева: Батарея сейчас %1$s (зарядка=%2$s).\n• Безопасный диапазон: Держите температуру ниже 39°C; при 41°C+ контроллеры Android режут частоты CPU/GPU.\n• Охлаждение: Не используйте быструю зарядку в игре, включите ограничитель Eco и уменьшите яркость экрана на ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">Малый запас памяти (%1$d%% свободно из %2$s ГБ) вызывает статтеры из-за фоновой подкачки.</string>
+    <string name="ai_qa_fps_default_fmt">Снижение теней и постобработки ниже Ультра обычно убирает просадки по 1%% low на %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• Проверка просадок: %1$s\n• Целевой лимит: Зафиксируйте FPS на %2$s к/с вместо «Без ограничений», чтобы GPU грелся медленнее.\n• Быстрый совет: Запустите Турбо-ускорение на панели и включите HUD для контроля падения ОЗУ ниже %3$d%%.</string>
+    <string name="ai_qa_heat_out_fmt">• Живой датчик нагрева: Батарея сейчас %1$s (зарядка=%2$s).\n• Безопасный диапазон: Держите температуру ниже 39°C; при 41°C+ контроллеры Android режут частоты CPU/GPU.\n• Охлаждение: Не используйте быструю зарядку в игре, включите ограничитель Eco и уменьшите яркость экрана на ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">нет данных</string>
     <string name="ai_qa_ping_out_fmt">• Живая сеть: Текущий RTT %1$s, потерь пакетов %2$s%%%3$s.\n• Снижение джиттера: Переключитесь с Wi-Fi 2.4 ГГц (делит канал с Bluetooth) на 5 ГГц или отключите фоновую синхронизацию фото на время матчей.\n• Проверка перед боем: Следите за 2-минутным графиком пинга на панели и не запускайте поиск при скачках выше 100мс.</string>
     <string name="ai_qa_ping_recent_fmt">(недавний ср. %1$dмс)</string>
-    <string name="ai_qa_battery_out_fmt">• Частота vs Заряд: Экран работает на %1$s, заряд %2$s. Ограничение FPS до 60 Гц экономит около 18–25%%% заряда в час.\n• Умный лимит: Включите Авто-ограничитель Eco в настройках HUD для перехода на 60 Гц при низком заряде.\n• Нагрузка на GPU: Снижение масштаба рендера до 85%%% заметно уменьшает энергопотребление GPU с минимальной потерей чёткости.</string>
+    <string name="ai_qa_battery_out_fmt">• Частота vs Заряд: Экран работает на %1$s, заряд %2$s. Ограничение FPS до 60 Гц экономит около 18–25%% заряда в час.\n• Умный лимит: Включите Авто-ограничитель Eco в настройках HUD для перехода на 60 Гц при низком заряде.\n• Нагрузка на GPU: Снижение масштаба рендера до 85%% заметно уменьшает энергопотребление GPU с минимальной потерей чёткости.</string>
     <string name="ai_reflex_need_more_fmt">Выполните 3+ попытки в режиме «%1$s», чтобы локальный тренер проанализировал стабильность и динамику вашей реакции.</string>
     <string name="ai_reflex_keep_logging">Продолжайте сохранять попытки для оценки стабильности от раунда к раунду.</string>
     <string name="ai_reflex_steady_fmt">Железная стабильность (разброс ±%1$s) — ваша мышечная память работает чётко.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Запустите игру с включённым HUD, чтобы записать первую сессию.</string>
     <string name="latency_elevated">Задержка сети повышена</string>
     <string name="latency_optimal">Задержка сети оптимальна</string>
-    <string name="latency_desc_fmt">Живой RTT до публичных DNS-серверов (потери пакетов %1$s%%%). Подойдите ближе к Wi-Fi роутеру или перейдите на 5 ГГц для снижения пинга.</string>
+    <string name="latency_desc_fmt">Живой RTT до публичных DNS-серверов (потери пакетов %1$s%%). Подойдите ближе к Wi-Fi роутеру или перейдите на 5 ГГц для снижения пинга.</string>
     <string name="free_ram_now">Свободная ОЗУ сейчас</string>
     <string name="ram_healthy_desc">Достаточный запас памяти для требовательных игровых текстур.</string>
     <string name="ram_tight_desc">Память сильно занята. Очистка фонового кэша может уменьшить подтормаживания.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">ТЕМП °C</string>
     <string name="no_session_trends">Тренды сессий ещё не записаны</string>
     <string name="no_session_trends_desc">Запустите игру с включённым PlayVitals HUD для отслеживания ОЗУ и нагрева.</string>
-    <string name="trend_ram_usage_fmt">ОЗУ %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">ОЗУ %1$d%%</string>
     <string name="session_title">СЕССИЯ</string>
     <string name="session_scores_title">ОЦЕНКИ СЕССИИ</string>
     <string name="ping_stability_title">Стабильность пинга</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">ЭКСПОРТ PDF</string>
     <string name="export_json">ЭКСПОРТ JSON</string>
     <string name="btn_done">ГОТОВО</string>
-    <string name="reading_mem_comfortable_fmt">Свободная память оставалась в комфортной зоне (мин. %1$d%%% свободно).</string>
-    <string name="reading_mem_dipped_fmt">Свободная память опускалась до %1$d%%% в тяжёлых сценах.</string>
+    <string name="reading_mem_comfortable_fmt">Свободная память оставалась в комфортной зоне (мин. %1$d%% свободно).</string>
+    <string name="reading_mem_dipped_fmt">Свободная память опускалась до %1$d%% в тяжёлых сценах.</string>
     <string name="reading_temp_cool_fmt">Температура батареи оставалась низкой (пик %1$s°C).</string>
     <string name="reading_temp_warm_fmt">Температура батареи достигла %1$s°C при длительной нагрузке.</string>
     <string name="reading_temp_unavailable">Датчик температуры батареи был недоступен в этой сессии.</string>

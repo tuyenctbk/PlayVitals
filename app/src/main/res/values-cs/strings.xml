@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d jader</string>
     <string name="game_mode_badge_on">HERNÍ REŽIM ZAP</string>
     <string name="game_mode_badge_std">STANDARD</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">Baterie</string>
     <string name="dash_thermals_label">Teplota</string>
     <string name="thermals_cool_fmt">%1$s°C • Chladná</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">NAMĚŘENÁ TELEMETRIE</string>
     <string name="pdf_avg_latency_fmt">• Průměrná odezva sítě: %1$d ms (Jitter: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Průměrná odezva sítě: -- (Offline)</string>
-    <string name="pdf_min_ram_fmt">• Minimální volná RAM: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• Minimální volná RAM: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Špičková teplota baterie: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Špičková teplota baterie: -- (Senzor nedost.)</string>
     <string name="pdf_session_summary">SHRNUTÍ RELACE</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Předvolby a rady vycházejí z reálného hardwaru a záznamů relací — ve výchozím stavu zdarma v zařízení, s volitelnou podporou cloudu Gemini BYOK.</string>
     <string name="ai_mode_local_name">Lokální Smart Engine</string>
     <string name="ai_mode_local_badge">LOKÁLNĚ ZDARMA</string>
-    <string name="ai_mode_local_desc">100% zdarma a offline. Využívá skutečný hardware, tepelnou rezervu a uložené Room relace.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% zdarma a offline. Využívá skutečný hardware, tepelnou rezervu a uložené Room relace.</string>
     <string name="ai_mode_byok_name">Cloud Gemini BYOK</string>
     <string name="ai_mode_byok_badge">GEMINI BYOK</string>
     <string name="ai_mode_byok_desc">Používá váš osobní klíč API Google AI Studio Gemini. Automaticky se vrátí do zařízení při limitu nebo offline.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Neočekávaná odpověď (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Chyba sítě při kontrole klíče: %1$s</string>
     <string name="ai_offline_status">Offline</string>
-    <string name="ai_local_scale_comp">Střední/vyvážené shadery v 90% měřítku pro stabilní časy snímků v přestřelkách.</string>
-    <string name="ai_local_scale_flagship_fmt">100%%% nativní rozlišení (%1$s) s Vysokými texturami a Měkkými stíny.</string>
-    <string name="ai_local_scale_mid_fmt">Měřítko vykreslování 85–90%%% (%1$s) se Středními texturami a Nízkými stíny.</string>
-    <string name="ai_local_scale_low">Měřítko 75% s Nízkými stíny, vypnutým MSAA a minimální vegetací.</string>
+    <string name="ai_local_scale_comp" formatted="false">Střední/vyvážené shadery v 90% měřítku pro stabilní časy snímků v přestřelkách.</string>
+    <string name="ai_local_scale_flagship_fmt">100%% nativní rozlišení (%1$s) s Vysokými texturami a Měkkými stíny.</string>
+    <string name="ai_local_scale_mid_fmt">Měřítko vykreslování 85–90%% (%1$s) se Středními texturami a Nízkými stíny.</string>
+    <string name="ai_local_scale_low" formatted="false">Měřítko 75% s Nízkými stíny, vypnutým MSAA a minimální vegetací.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Teplotní výstraha (%1$s°C při nabíjení): odpojte nabíječku a omezte FPS na 60 Hz proti zpomalování GPU.</string>
     <string name="ai_local_thermal_warm_fmt">Zařízení je už teplé (%1$s°C): snižte FPS o stupeň (60 Hz) a nastavte stíny na Nízké.</string>
-    <string name="ai_local_thermal_cool_fmt">Chladné (%1$s°C): bezpečné pro %2$s; pod 25%%% baterie zapněte Auto Eco omezovač.</string>
+    <string name="ai_local_thermal_cool_fmt">Chladné (%1$s°C): bezpečné pro %2$s; pod 25%% baterie zapněte Auto Eco omezovač.</string>
     <string name="ai_local_thermal_unknown_fmt">Cílte na limit %1$s a mějte připravený Eco omezovač pro delší relace.</string>
-    <string name="ai_local_ram_tight_fmt">Volná RAM je těsná (%1$d%%% z %2$s GB). Spusťte Turbo Boost a před hrou zavřete prohlížeče.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% z %2$s GB RAM aktuálně volných — dostatečná rezerva pro načítání textur.</string>
-    <string name="ai_local_hist_game_fmt">Historie %1$s: min %2$d%%% volné RAM, špička %3$s, prům. ping %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">Volná RAM je těsná (%1$d%% z %2$s GB). Spusťte Turbo Boost a před hrou zavřete prohlížeče.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% z %2$s GB RAM aktuálně volných — dostatečná rezerva pro načítání textur.</string>
+    <string name="ai_local_hist_game_fmt">Historie %1$s: min %2$d%% volné RAM, špička %3$s, prům. ping %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Průměr posledních 5 relací je %1$d/100 (prům. RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% ztráta paketů</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% ztráta paketů</string>
     <string name="ai_local_hist_empty_fmt">Živý ping je %1$s. Nechte při prvním spuštění zapnutý Herní HUD pro sběr telemetrie hry.</string>
     <string name="ai_idle_status">nečinné</string>
     <string name="ai_local_hw_output_fmt">• Grafika a měřítko: Pro %1$s%2$s použijte %3$s\n• FPS a teplota: %4$s\n• Paměť: %5$s\n• Telemetrie: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Vyrovnané v rozmezí ±3 b. od posledního pokusu.</string>
     <string name="ai_session_delta_baseline_fmt">Výchozí relace uložena pro %1$s.</string>
     <string name="ai_session_fix_temp">Snižte stíny/efekty o stupeň, sundejte silné kryty nebo nenabíjejte při hraní pro snížení o 2–4°C.</string>
-    <string name="ai_session_fix_mem">Zapněte Herní režim &gt; Vyčistit paměť před spuštěním, aby volná RAM zůstala nad 30%.</string>
+    <string name="ai_session_fix_mem" formatted="false">Zapněte Herní režim &gt; Vyčistit paměť před spuštěním, aby volná RAM zůstala nad 30%.</string>
     <string name="ai_session_fix_ping_fmt">Vysoký jitter (%1$dms) zhoršil stabilitu — přepněte na 5 GHz Wi-Fi nebo jděte blíž k routeru.</string>
     <string name="ai_session_fix_balanced_fmt">CPU, paměť i síť pracovaly vyváženě — máte rezervu zkusit vyšší textury%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">nebo hraní s nízkou odezvou %1$dms</string>
-    <string name="ai_session_output_fmt">• Omezující faktor: %1$s srazil skóre nejvíce. %2$s\n• Telemetrie: Špička %3$s, nejnižší volná RAM %4$d%%%, prům. ping %5$s.\n• Před dalším zápasem: %6$s</string>
+    <string name="ai_session_output_fmt">• Omezující faktor: %1$s srazil skóre nejvíce. %2$s\n• Telemetrie: Špička %3$s, nejnižší volná RAM %4$d%%, prům. ping %5$s.\n• Před dalším zápasem: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms jitter)</string>
     <string name="ai_qa_fps_temp_fmt">Tepelné omezení (%1$s°C) pravděpodobně snižuje takty GPU.</string>
-    <string name="ai_qa_fps_ram_fmt">Málo volné RAM (%1$d%%% volných z %2$s GB) způsobuje zadrhávání při stránkování.</string>
-    <string name="ai_qa_fps_default_fmt">Snížení stínů a post-processingu pod Ultra obvykle odstraní 1%%% propady ve hře %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• Kontrola FPS: %1$s\n• Cílový strop: Uzamkněte snímky na %2$s fps místo „Neomezeně“, aby se GPU pomaleji zahřívalo.\n• Rychlý tip: Použijte Turbo Boost v Přehledu a sledujte HUD pod %3$d%%% RAM.</string>
-    <string name="ai_qa_heat_out_fmt">• Živá teplota: Baterie má nyní %1$s (nabíjení=%2$s).\n• Bezpečné pásmo: Držte pod 39°C; trvalých 41°C+ aktivuje snižování taktů CPU/GPU.\n• Chlazení: Nenabíjejte rychle při hře, zapněte Auto Eco a snižte jas o ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">Málo volné RAM (%1$d%% volných z %2$s GB) způsobuje zadrhávání při stránkování.</string>
+    <string name="ai_qa_fps_default_fmt">Snížení stínů a post-processingu pod Ultra obvykle odstraní 1%% propady ve hře %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• Kontrola FPS: %1$s\n• Cílový strop: Uzamkněte snímky na %2$s fps místo „Neomezeně“, aby se GPU pomaleji zahřívalo.\n• Rychlý tip: Použijte Turbo Boost v Přehledu a sledujte HUD pod %3$d%% RAM.</string>
+    <string name="ai_qa_heat_out_fmt">• Živá teplota: Baterie má nyní %1$s (nabíjení=%2$s).\n• Bezpečné pásmo: Držte pod 39°C; trvalých 41°C+ aktivuje snižování taktů CPU/GPU.\n• Chlazení: Nenabíjejte rychle při hře, zapněte Auto Eco a snižte jas o ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">bez údaje</string>
-    <string name="ai_qa_ping_out_fmt">• Živá síť: Aktuální RTT je %1$s s %2$s%%% ztrátou%3$s.\n• Méně jitteru: Přepněte z 2,4 GHz Wi-Fi (sdílené s Bluetooth) na 5 GHz nebo pozastavte zálohu fotek.\n• Kontrola: Sledujte 2min graf pingu v Přehledu na špičky nad 100ms.</string>
+    <string name="ai_qa_ping_out_fmt">• Živá síť: Aktuální RTT je %1$s s %2$s%% ztrátou%3$s.\n• Méně jitteru: Přepněte z 2,4 GHz Wi-Fi (sdílené s Bluetooth) na 5 GHz nebo pozastavte zálohu fotek.\n• Kontrola: Sledujte 2min graf pingu v Přehledu na špičky nad 100ms.</string>
     <string name="ai_qa_ping_recent_fmt">(nedávný prům. %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Frekvence vs. baterie: Displej běží na %1$s a baterie má %2$s. Omezení na 60 Hz ušetří ~18–25%%% za hodinu.\n• Chytrý omezovač: Zapněte Auto Eco v Nastavení HUD pro přepnutí na 60 Hz při slabé baterii.\n• Zátěž GPU: Měřítko 85%%% znatelně sníží spotřebu s minimální ztrátou ostrosti.</string>
+    <string name="ai_qa_battery_out_fmt">• Frekvence vs. baterie: Displej běží na %1$s a baterie má %2$s. Omezení na 60 Hz ušetří ~18–25%% za hodinu.\n• Chytrý omezovač: Zapněte Auto Eco v Nastavení HUD pro přepnutí na 60 Hz při slabé baterii.\n• Zátěž GPU: Měřítko 85%% znatelně sníží spotřebu s minimální ztrátou ostrosti.</string>
     <string name="ai_reflex_need_more_fmt">Dokončete 3+ pokusy %1$s, aby lokální kouč zanalyzoval vaši vyrovnanost a trend.</string>
     <string name="ai_reflex_keep_logging">Ukládejte další pokusy pro měření vyrovnanosti mezi klepnutími.</string>
     <string name="ai_reflex_steady_fmt">Skálopevná vyrovnanost (±%1$s rozptyl) — svalová paměť je stabilní.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Spusťte hru se zapnutým HUD pro zaznamenání první relace.</string>
     <string name="latency_elevated">Odezva sítě je zvýšená</string>
     <string name="latency_optimal">Odezva sítě je optimální</string>
-    <string name="latency_desc_fmt">Živé RTT na veřejné DNS servery (%1$s%%% ztráta paketů). Blíže k routeru nebo 5GHz snižuje odezvu.</string>
+    <string name="latency_desc_fmt">Živé RTT na veřejné DNS servery (%1$s%% ztráta paketů). Blíže k routeru nebo 5GHz snižuje odezvu.</string>
     <string name="free_ram_now">Volná RAM právě teď</string>
     <string name="ram_healthy_desc">Dostatečná rezerva pro náročné herní textury.</string>
     <string name="ram_tight_desc">Paměť je silně vytížená. Promazání mezipaměti může omezit zadrhávání.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">TEPL °C</string>
     <string name="no_session_trends">Zatím žádné zaznamenané trendy</string>
     <string name="no_session_trends_desc">Spusťte hru se zapnutým PlayVitals HUD pro sledování RAM a teploty v čase.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">RELACE</string>
     <string name="session_scores_title">SKÓRE RELACE</string>
     <string name="ping_stability_title">Stabilita pingu</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">EXPORTOVAT PDF</string>
     <string name="export_json">EXPORTOVAT JSON</string>
     <string name="btn_done">HOTOVO</string>
-    <string name="reading_mem_comfortable_fmt">Volná paměť zůstala po celou relaci pohodlná (min %1$d%%% volné).</string>
-    <string name="reading_mem_dipped_fmt">Volná paměť klesla na %1$d%%% v náročných scénách.</string>
+    <string name="reading_mem_comfortable_fmt">Volná paměť zůstala po celou relaci pohodlná (min %1$d%% volné).</string>
+    <string name="reading_mem_dipped_fmt">Volná paměť klesla na %1$d%% v náročných scénách.</string>
     <string name="reading_temp_cool_fmt">Teplota baterie zůstala chladná (špička %1$s°C).</string>
     <string name="reading_temp_warm_fmt">Teplota baterie dosáhla %1$s°C při trvalé zátěži.</string>
     <string name="reading_temp_unavailable">Senzor teploty baterie nebyl v této relaci dostupný.</string>

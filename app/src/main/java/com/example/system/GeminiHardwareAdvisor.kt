@@ -317,9 +317,10 @@ class GeminiHardwareAdvisor(private val context: Context) {
                 })
             }
 
-            val url = "https://generativelanguage.googleapis.com/v1beta/models/${modelTier.modelId}:generateContent?key=$trimmed"
+            val url = "https://generativelanguage.googleapis.com/v1beta/models/${modelTier.modelId}:generateContent"
             val request = Request.Builder()
                 .url(url)
+                .addHeader("x-goog-api-key", trimmed)
                 .post(payload.toString().toRequestBody("application/json".toMediaType()))
                 .build()
 
@@ -392,9 +393,10 @@ class GeminiHardwareAdvisor(private val context: Context) {
                 })
             }
 
-            val url = "https://generativelanguage.googleapis.com/v1beta/models/${config.modelTier.modelId}:generateContent?key=$apiKey"
+            val url = "https://generativelanguage.googleapis.com/v1beta/models/${config.modelTier.modelId}:generateContent"
             val httpRequest = Request.Builder()
                 .url(url)
+                .addHeader("x-goog-api-key", apiKey)
                 .post(jsonPayload.toString().toRequestBody("application/json".toMediaType()))
                 .build()
 
@@ -654,6 +656,17 @@ class GeminiHardwareAdvisor(private val context: Context) {
         val na = context.getString(R.string.val_unavailable)
 
         return when {
+            listOf("ping", "network", "wifi", "jitter", "latency").any { q.contains(it) } -> {
+                val recentAvgPing = sessions.take(5).map { it.avgLatencyMs }.filter { it > 0 }.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
+                val currentPing = if (stats.networkLatencyMs > 0) {
+                    context.getString(R.string.unit_ms_compact_fmt, stats.networkLatencyMs)
+                } else {
+                    context.getString(R.string.ai_idle_status)
+                }
+                val lossPct = String.format(locale, "%.0f", stats.packetLossPercent)
+                val recentClause = recentAvgPing?.let { context.getString(R.string.ai_qa_ping_recent_fmt, it) } ?: ""
+                context.getString(R.string.ai_qa_ping_out_fmt, currentPing, lossPct, recentClause)
+            }
             listOf("fps", "lag", "stutter", "drop", "frame").any { q.contains(it) } -> {
                 val likelyCause = when {
                     stats.batteryTempC >= 38.5f ->
@@ -684,17 +697,6 @@ class GeminiHardwareAdvisor(private val context: Context) {
                     context.getString(R.string.status_off)
                 }
                 context.getString(R.string.ai_qa_heat_out_fmt, tempLabel, chargingLabel)
-            }
-            listOf("ping", "lag", "network", "wifi", "jitter", "ms", "latency").any { q.contains(it) } -> {
-                val recentAvgPing = sessions.take(5).map { it.avgLatencyMs }.filter { it > 0 }.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
-                val currentPing = if (stats.networkLatencyMs > 0) {
-                    context.getString(R.string.unit_ms_compact_fmt, stats.networkLatencyMs)
-                } else {
-                    context.getString(R.string.ai_idle_status)
-                }
-                val lossPct = String.format(locale, "%.0f", stats.packetLossPercent)
-                val recentClause = recentAvgPing?.let { context.getString(R.string.ai_qa_ping_recent_fmt, it) } ?: ""
-                context.getString(R.string.ai_qa_ping_out_fmt, currentPing, lossPct, recentClause)
             }
             listOf("battery", "drain", "power", "eco").any { q.contains(it) } -> {
                 val refreshText = if (stats.screenRefreshRateHz > 0) {

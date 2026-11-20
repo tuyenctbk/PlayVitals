@@ -401,8 +401,8 @@ fun DashboardScreen(
                         )
                     )
                     .border(1.dp, AccentPurple.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
-                    .clickable { viewModel.navigateTo(ActiveScreen.REFLEX_TRAINER) }
                     .tvFocusHighlight(shape = RoundedCornerShape(16.dp))
+                    .clickable { viewModel.navigateTo(ActiveScreen.REFLEX_TRAINER) }
                     .padding(horizontal = 14.dp, vertical = 14.dp)
                     .testTag("reflex_trainer_banner")
             ) {
@@ -765,8 +765,8 @@ fun DashboardScreen(
                         .clip(RoundedCornerShape(8.dp))
                         .background(HighDensityCardElevated)
                         .border(1.dp, HighDensityBorder, RoundedCornerShape(8.dp))
-                        .clickable { viewModel.navigateTo(ActiveScreen.MANAGE_GAMES) }
                         .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
+                        .clickable { viewModel.navigateTo(ActiveScreen.MANAGE_GAMES) }
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                         .testTag("manage_games_button")
                 )
@@ -798,8 +798,8 @@ fun DashboardScreen(
                                 if (isSelected) MaterialTheme.colorScheme.primary else HighDensityBorder,
                                 RoundedCornerShape(18.dp)
                             )
-                            .clickable { selectedFilterKey = chip.key }
                             .tvFocusHighlight(shape = RoundedCornerShape(18.dp))
+                            .clickable { selectedFilterKey = chip.key }
                             .padding(horizontal = 13.dp, vertical = 6.dp)
                     ) {
                         Text(
@@ -883,8 +883,8 @@ fun DashboardScreen(
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(HighDensityCard)
                                 .border(1.dp, HighDensityBorder, RoundedCornerShape(14.dp))
-                                .clickable { viewModel.openGameDetail(game) }
                                 .tvFocusHighlight(shape = RoundedCornerShape(14.dp))
+                                .clickable { viewModel.openGameDetail(game) }
                                 .padding(horizontal = 10.dp, vertical = 11.dp)
                                 .width(98.dp)
                         ) {
@@ -1049,8 +1049,8 @@ private fun DashboardActionCard(
             .clip(RoundedCornerShape(14.dp))
             .background(HighDensityCard)
             .border(1.dp, HighDensityBorder, RoundedCornerShape(14.dp))
-            .clickable { onClick() }
             .tvFocusHighlight(shape = RoundedCornerShape(14.dp))
+            .clickable { onClick() }
             .padding(vertical = 13.dp, horizontal = 12.dp)
     ) {
         Row(

@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d cores</string>
     <string name="game_mode_badge_on">GAMEMODUS AAN</string>
     <string name="game_mode_badge_std">STANDAARD</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">Accu</string>
     <string name="dash_thermals_label">Thermiek</string>
     <string name="thermals_cool_fmt">%1$s°C • Koel</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">TELEMETRIEMETINGEN</string>
     <string name="pdf_avg_latency_fmt">• Gemiddelde netwerklatentie: %1$d ms (Jitter: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Gemiddelde netwerklatentie: -- (Offline)</string>
-    <string name="pdf_min_ram_fmt">• Minimaal vrij RAM: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• Minimaal vrij RAM: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Piek accutemperatuur: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Piek accutemperatuur: -- (Sensor n.v.t.)</string>
     <string name="pdf_session_summary">SESSIESAMENVATTING</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Presets en adviezen zijn gebaseerd op je echte hardware en sessielogs — standaard gratis lokaal, met optionele BYOK Gemini-cloudondersteuning.</string>
     <string name="ai_mode_local_name">Lokale Smart Engine</string>
     <string name="ai_mode_local_badge">LOKAAL GRATIS</string>
-    <string name="ai_mode_local_desc">100% gratis &amp; offline. Gebruikt je echte hardware, thermische marge en opgeslagen Room-sessies.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% gratis &amp; offline. Gebruikt je echte hardware, thermische marge en opgeslagen Room-sessies.</string>
     <string name="ai_mode_byok_name">BYOK Gemini Cloud</string>
     <string name="ai_mode_byok_badge">GEMINI BYOK</string>
     <string name="ai_mode_byok_desc">Gebruikt je eigen Google AI Studio Gemini-API-sleutel. Valt automatisch lokaal terug bij limiet of offline.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Onverwachte reactie (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Netwerkfout bij testen van sleutel: %1$s</string>
     <string name="ai_offline_status">Offline</string>
-    <string name="ai_local_scale_comp">Gemiddelde shaders op 90% schaal zodat frametijden stabiel blijven tijdens gevechten.</string>
-    <string name="ai_local_scale_flagship_fmt">100%%% native resolutie (%1$s) met Hoge texturen en Zachte schaduwen.</string>
-    <string name="ai_local_scale_mid_fmt">85–90%%% renderschaal (%1$s) met Gemiddelde texturen en Lage schaduwen.</string>
-    <string name="ai_local_scale_low">75% renderschaal met Lage schaduwen, MSAA uit en minimale begroeiing.</string>
+    <string name="ai_local_scale_comp" formatted="false">Gemiddelde shaders op 90% schaal zodat frametijden stabiel blijven tijdens gevechten.</string>
+    <string name="ai_local_scale_flagship_fmt">100%% native resolutie (%1$s) met Hoge texturen en Zachte schaduwen.</string>
+    <string name="ai_local_scale_mid_fmt">85–90%% renderschaal (%1$s) met Gemiddelde texturen en Lage schaduwen.</string>
+    <string name="ai_local_scale_low" formatted="false">75% renderschaal met Lage schaduwen, MSAA uit en minimale begroeiing.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Thermische melding (%1$s°C tijdens laden): koppel lader los en begrens FPS op 60 Hz om GPU-throttling te stoppen.</string>
     <string name="ai_local_thermal_warm_fmt">Toestel is al warm (%1$s°C): verlaag FPS een stap (60 Hz) en zet schaduwen op Laag.</string>
-    <string name="ai_local_thermal_cool_fmt">Koel (%1$s°C): veilig voor %2$s; zet Auto Eco-limiet aan onder 25%%% batterij.</string>
+    <string name="ai_local_thermal_cool_fmt">Koel (%1$s°C): veilig voor %2$s; zet Auto Eco-limiet aan onder 25%% batterij.</string>
     <string name="ai_local_thermal_unknown_fmt">Richt op %1$s frametarget en houd de Eco-limiet gereed voor lange sessies.</string>
-    <string name="ai_local_ram_tight_fmt">Vrij RAM is krap (%1$d%%% van %2$s GB). Gebruik Turbo Boost en sluit browsers vooraf.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% van %2$s GB RAM nu vrij — ruime speling voor textures.</string>
-    <string name="ai_local_hist_game_fmt">%1$s-historie: min %2$d%%% vrij RAM, piek %3$s, gem. ping %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">Vrij RAM is krap (%1$d%% van %2$s GB). Gebruik Turbo Boost en sluit browsers vooraf.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% van %2$s GB RAM nu vrij — ruime speling voor textures.</string>
+    <string name="ai_local_hist_game_fmt">%1$s-historie: min %2$d%% vrij RAM, piek %3$s, gem. ping %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Gemiddelde score laatste 5 sessies: %1$d/100 (gem. RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% pakketverlies</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% pakketverlies</string>
     <string name="ai_local_hist_empty_fmt">Live ping is %1$s. Houd Game-HUD aan bij je eerste start om telemetrie op te bouwen.</string>
     <string name="ai_idle_status">inactief</string>
     <string name="ai_local_hw_output_fmt">• Graphics &amp; schaal: Voor %1$s%2$s, gebruik %3$s\n• FPS &amp; thermiek: %4$s\n• Geheugen: %5$s\n• Telemetrie: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Stabiel binnen ±3 pnt van je vorige sessie.</string>
     <string name="ai_session_delta_baseline_fmt">Referentiesessie vastgelegd voor %1$s.</string>
     <string name="ai_session_fix_temp">Zet schaduwen/effecten een stap lager en voorkom laden of dikke hoesjes tijdens gamen voor 2–4°C minder warmte.</string>
-    <string name="ai_session_fix_mem">Schakel Gamemodus &gt; Geheugen vrijmaken in vooraf zodat vrij RAM boven 30% blijft.</string>
+    <string name="ai_session_fix_mem" formatted="false">Schakel Gamemodus &gt; Geheugen vrijmaken in vooraf zodat vrij RAM boven 30% blijft.</string>
     <string name="ai_session_fix_ping_fmt">Hoge jitter (%1$dms) schaadde de stabiliteit — kies 5 GHz Wi-Fi of ga dichter bij de router zitten.</string>
     <string name="ai_session_fix_balanced_fmt">CPU, geheugen en netwerk liepen in balans — er is ruimte voor hogere texturen%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">of %1$dms lage-latentie gameplay</string>
-    <string name="ai_session_output_fmt">• Beperkende factor: %1$s drukte de score het meest. %2$s\n• Telemetrie: Piek %3$s, min. vrij RAM %4$d%%%, gem. ping %5$s.\n• Voor de volgende match: %6$s</string>
+    <string name="ai_session_output_fmt">• Beperkende factor: %1$s drukte de score het meest. %2$s\n• Telemetrie: Piek %3$s, min. vrij RAM %4$d%%, gem. ping %5$s.\n• Voor de volgende match: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms jitter)</string>
     <string name="ai_qa_fps_temp_fmt">Thermische throttling (%1$s°C) verlaagt waarschijnlijk GPU-kloksnelheden.</string>
-    <string name="ai_qa_fps_ram_fmt">Weinig vrij RAM (%1$d%%% van %2$s GB) veroorzaakt haperingen door paging.</string>
-    <string name="ai_qa_fps_default_fmt">Schaduwen en nabewerking onder Ultra zetten verhelpt meestal 1%%% low-dips in %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• FPS-check: %1$s\n• Doellimiet: Zet framerate vast op %2$s fps i.p.v. \"Onbeperkt\" zodat GPU minder snel opwarmt.\n• Snelle winst: Gebruik Turbo Boost en houd het HUD in beeld als RAM onder %3$d%%% daalt.</string>
-    <string name="ai_qa_heat_out_fmt">• Live temperatuur: Accu is nu %1$s (laden=%2$s).\n• Veilig bereik: Blijf onder 39°C; continu 41°C+ remt CPU/GPU-klokken.\n• Koelen: Niet snelladen tijdens gamen, zet Auto Eco-limiet AAN en verlaag schermhelderheid ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">Weinig vrij RAM (%1$d%% van %2$s GB) veroorzaakt haperingen door paging.</string>
+    <string name="ai_qa_fps_default_fmt">Schaduwen en nabewerking onder Ultra zetten verhelpt meestal 1%% low-dips in %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• FPS-check: %1$s\n• Doellimiet: Zet framerate vast op %2$s fps i.p.v. \"Onbeperkt\" zodat GPU minder snel opwarmt.\n• Snelle winst: Gebruik Turbo Boost en houd het HUD in beeld als RAM onder %3$d%% daalt.</string>
+    <string name="ai_qa_heat_out_fmt">• Live temperatuur: Accu is nu %1$s (laden=%2$s).\n• Veilig bereik: Blijf onder 39°C; continu 41°C+ remt CPU/GPU-klokken.\n• Koelen: Niet snelladen tijdens gamen, zet Auto Eco-limiet AAN en verlaag schermhelderheid ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">geen melding</string>
-    <string name="ai_qa_ping_out_fmt">• Live netwerk: Huidige RTT %1$s met %2$s%%% verlies%3$s.\n• Minder jitter: Schakel van 2,4 GHz Wi-Fi (gedeeld met Bluetooth) naar 5 GHz of pauzeer cloud-backups.\n• Check: Bekijk de 2-min pinggrafiek in Dashboard op pieken boven 100ms.</string>
+    <string name="ai_qa_ping_out_fmt">• Live netwerk: Huidige RTT %1$s met %2$s%% verlies%3$s.\n• Minder jitter: Schakel van 2,4 GHz Wi-Fi (gedeeld met Bluetooth) naar 5 GHz of pauzeer cloud-backups.\n• Check: Bekijk de 2-min pinggrafiek in Dashboard op pieken boven 100ms.</string>
     <string name="ai_qa_ping_recent_fmt">(recent gem. %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Verversing vs accu: Scherm draait op %1$s en batterij op %2$s. Terug naar 60 Hz bespaart ~18–25%%% per uur.\n• Slimme limiet: Schakel Auto Eco-limiet in bij HUD-instellingen voor 60 Hz bij lege accu.\n• GPU-last: 85%%% renderschaal verlaagt stroomverbruik merkbaar met nauwelijks scherpteverlies.</string>
+    <string name="ai_qa_battery_out_fmt">• Verversing vs accu: Scherm draait op %1$s en batterij op %2$s. Terug naar 60 Hz bespaart ~18–25%% per uur.\n• Slimme limiet: Schakel Auto Eco-limiet in bij HUD-instellingen voor 60 Hz bij lege accu.\n• GPU-last: 85%% renderschaal verlaagt stroomverbruik merkbaar met nauwelijks scherpteverlies.</string>
     <string name="ai_reflex_need_more_fmt">Voltooi 3+ %1$s-sessies zodat de lokale coach je stabiliteit en trend kan analyseren.</string>
     <string name="ai_reflex_keep_logging">Blijf resultaten opslaan om je consistentie te meten.</string>
     <string name="ai_reflex_steady_fmt">Zeer constante score (±%1$s spreiding) — je spiergeheugen is stabiel.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Start een game met HUD ingeschakeld om je eerste sessie op te slaan.</string>
     <string name="latency_elevated">Netwerklatentie is verhoogd</string>
     <string name="latency_optimal">Netwerklatentie is optimaal</string>
-    <string name="latency_desc_fmt">Live RTT naar openbare DNS-servers (%1$s%%% pakketverlies). Dichter bij je router of 5 GHz verlaagt latentie.</string>
+    <string name="latency_desc_fmt">Live RTT naar openbare DNS-servers (%1$s%% pakketverlies). Dichter bij je router of 5 GHz verlaagt latentie.</string>
     <string name="free_ram_now">Vrij RAM op dit moment</string>
     <string name="ram_healthy_desc">Ruim voldoende werkgeheugen voor zware texturen.</string>
     <string name="ram_tight_desc">Geheugen zwaar bezet. Achtergrondcaches legen kan haperingen verminderen.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">TEMP °C</string>
     <string name="no_session_trends">Nog geen sessietrends vastgelegd</string>
     <string name="no_session_trends_desc">Start een game met het PlayVitals-HUD ingeschakeld om RAM en temperatuur over tijd bij te houden.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">SESSIE</string>
     <string name="session_scores_title">SESSIESCORES</string>
     <string name="ping_stability_title">Ping-stabiliteit</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">EXPORTEER PDF</string>
     <string name="export_json">EXPORTEER JSON</string>
     <string name="btn_done">KLAAR</string>
-    <string name="reading_mem_comfortable_fmt">Vrij geheugen bleef de hele sessie ruim (min %1$d%%% vrij).</string>
-    <string name="reading_mem_dipped_fmt">Vrij geheugen zakte naar %1$d%%% in intensieve scènes.</string>
+    <string name="reading_mem_comfortable_fmt">Vrij geheugen bleef de hele sessie ruim (min %1$d%% vrij).</string>
+    <string name="reading_mem_dipped_fmt">Vrij geheugen zakte naar %1$d%% in intensieve scènes.</string>
     <string name="reading_temp_cool_fmt">De accutemperatuur bleef koel (piek %1$s°C).</string>
     <string name="reading_temp_warm_fmt">De accutemperatuur bereikte %1$s°C onder langdurige belasting.</string>
     <string name="reading_temp_unavailable">De accutemperatuursensor was tijdens deze sessie niet beschikbaar.</string>

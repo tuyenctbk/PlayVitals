@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d コア</string>
     <string name="game_mode_badge_on">ゲームモード ON</string>
     <string name="game_mode_badge_std">標準</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">バッテリー</string>
     <string name="dash_thermals_label">温度状態</string>
     <string name="thermals_cool_fmt">%1$s°C • 良好</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">テレメトリ計測値</string>
     <string name="pdf_avg_latency_fmt">• 平均ネットワーク遅延: %1$d ms (ジッター: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• 平均ネットワーク遅延: -- (オフライン)</string>
-    <string name="pdf_min_ram_fmt">• 最小空きRAM: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• 最小空きRAM: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• ピークバッテリー温度: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• ピークバッテリー温度: -- (センサー利用不可)</string>
     <string name="pdf_session_summary">セッションサマリー</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">プリセットとコーチングは実際のハードウェア仕様とセッションログに基づいています。標準で無料のオンデバイス分析が動作し、オプションでBYOK Geminiクラウドにも対応します。</string>
     <string name="ai_mode_local_name">オンデバイス・スマートエンジン</string>
     <string name="ai_mode_local_badge">オンデバイス無料</string>
-    <string name="ai_mode_local_desc">100%無料＆オフライン。ハードウェア仕様、熱余裕、記録されたRoomセッションの傾向を使用します。</string>
+    <string name="ai_mode_local_desc" formatted="false">100%無料＆オフライン。ハードウェア仕様、熱余裕、記録されたRoomセッションの傾向を使用します。</string>
     <string name="ai_mode_byok_name">BYOK Gemini クラウド</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">個人のGoogle AI Studio Gemini APIキーを使用します。レート制限時やオフライン時は自動的にオンデバイス分析へ切り替わります。</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">予期しない応答 (HTTP %1$d)。</string>
     <string name="byok_test_network_error_fmt">キーの確認中にネットワークエラーが発生しました: %1$s</string>
     <string name="ai_offline_status">オフライン</string>
-    <string name="ai_local_scale_comp">銃撃戦中のフレーム低下を防ぐため、90%スケールの中/バランスシェーダーでフレームタイムを安定させます。</string>
-    <string name="ai_local_scale_flagship_fmt">100%%% ネイティブ解像度 (%1$s)、高テクスチャ、ソフトシャドウ。</string>
-    <string name="ai_local_scale_mid_fmt">85–90%%% レンダースケール (%1$s)、中テクスチャ、低シャドウ。</string>
-    <string name="ai_local_scale_low">75% レンダースケール、低シャドウ、MSAAオフ、植生エフェクト最小。</string>
+    <string name="ai_local_scale_comp" formatted="false">銃撃戦中のフレーム低下を防ぐため、90%スケールの中/バランスシェーダーでフレームタイムを安定させます。</string>
+    <string name="ai_local_scale_flagship_fmt">100%% ネイティブ解像度 (%1$s)、高テクスチャ、ソフトシャドウ。</string>
+    <string name="ai_local_scale_mid_fmt">85–90%% レンダースケール (%1$s)、中テクスチャ、低シャドウ。</string>
+    <string name="ai_local_scale_low" formatted="false">75% レンダースケール、低シャドウ、MSAAオフ、植生エフェクト最小。</string>
     <string name="ai_local_thermal_alert_charging_fmt">温度アラート (充電中に %1$s°C): GPUスロットリングを止めるため充電器を外し、FPSを 60 Hz に制限してください。</string>
     <string name="ai_local_thermal_warm_fmt">デバイスがすでに温まっています (%1$s°C): FPSティアを1段階下げ (60 Hz)、シャドウを「低」に落としてください。</string>
-    <string name="ai_local_thermal_cool_fmt">温度は良好です (%1$s°C): %2$s まで安全に引き上げ可能です。バッテリー25%%%未満での自動Ecoリミッターを有効にしてください。</string>
+    <string name="ai_local_thermal_cool_fmt">温度は良好です (%1$s°C): %2$s まで安全に引き上げ可能です。バッテリー25%%未満での自動Ecoリミッターを有効にしてください。</string>
     <string name="ai_local_thermal_unknown_fmt">%1$s のフレーム上限を目標にし、長時間のセッションに備えてEcoリフレッシュリミッターを有効にしておきましょう。</string>
-    <string name="ai_local_ram_tight_fmt">空きRAMが少なめです (%2$s GB中 %1$d%%%)。起動前にターボブーストを実行し、バックグラウンドのブラウザを閉じてください。</string>
-    <string name="ai_local_ram_ample_fmt">現在 %2$s GB中 %1$d%%% のRAMが空いています — テクスチャストリーミングに十分な余裕があります。</string>
-    <string name="ai_local_hist_game_fmt">%1$s の履歴: 最小空きRAM %2$d%%%、ピーク温度 %3$s、平均Ping %4$s。</string>
+    <string name="ai_local_ram_tight_fmt">空きRAMが少なめです (%2$s GB中 %1$d%%)。起動前にターボブーストを実行し、バックグラウンドのブラウザを閉じてください。</string>
+    <string name="ai_local_ram_ample_fmt">現在 %2$s GB中 %1$d%% のRAMが空いています — テクスチャストリーミングに十分な余裕があります。</string>
+    <string name="ai_local_hist_game_fmt">%1$s の履歴: 最小空きRAM %2$d%%、ピーク温度 %3$s、平均Ping %4$s。</string>
     <string name="ai_local_hist_recent_fmt">直近5セッションの平均スコアは %1$d/100 です (平均RTT %2$s%3$s)。</string>
-    <string name="ai_local_hist_loss_fmt">、パケットロス %1$s%%%</string>
+    <string name="ai_local_hist_loss_fmt">、パケットロス %1$s%%</string>
     <string name="ai_local_hist_empty_fmt">現在のライブPingは %1$s です。初回起動時にゲームHUDを有効にして、ゲーム別のチューニングデータを蓄積しましょう。</string>
     <string name="ai_idle_status">アイドル</string>
     <string name="ai_local_hw_output_fmt">• グラフィックス &amp; スケール: %1$s%2$s では %3$s を使用\n• フレームレート &amp; 温度: %4$s\n• メモリパイプライン: %5$s\n• テレメトリ分析: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">前回のプレイとほぼ同水準（±3ポイント以内）で安定しています。</string>
     <string name="ai_session_delta_baseline_fmt">%1$s のベースラインセッションを記録しました。</string>
     <string name="ai_session_fix_temp">シャドウやエフェクトを1段階下げ、厚手のケースを外すか充電しながらのプレイを避けて 2–4°C 温度を下げましょう。</string>
-    <string name="ai_session_fix_mem">マップ読み込み中に空きRAMを30%以上に保つため、起動前に「ゲームモード &gt; 起動時にメモリを消去」を有効にしてください。</string>
+    <string name="ai_session_fix_mem" formatted="false">マップ読み込み中に空きRAMを30%以上に保つため、起動前に「ゲームモード &gt; 起動時にメモリを消去」を有効にしてください。</string>
     <string name="ai_session_fix_ping_fmt">高いジッター (%1$dms) が安定性に影響しました — ランクマッチの前に 5 GHz Wi-Fi に切り替えるかルーターに近づいてください。</string>
     <string name="ai_session_fix_balanced_fmt">CPU、メモリ、ネットワークのバランスは良好でした — より高画質なテクスチャ%1$sを試す余裕があります。</string>
     <string name="ai_session_fix_latency_clause_fmt">や %1$dms の低遅延プレイ</string>
-    <string name="ai_session_output_fmt">• 主な制限要因: %1$s が最もスコアに影響しました。%2$s\n• セッション計測値: ピーク温度 %3$s、最小空きRAM %4$d%%%、平均Ping %5$s。\n• 次のマッチの前に: %6$s</string>
+    <string name="ai_session_output_fmt">• 主な制限要因: %1$s が最もスコアに影響しました。%2$s\n• セッション計測値: ピーク温度 %3$s、最小空きRAM %4$d%%、平均Ping %5$s。\n• 次のマッチの前に: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (ジッター ±%2$dms)</string>
     <string name="ai_qa_fps_temp_fmt">サーマルスロットリング (%1$s°C) によりGPUクロックが制限されている可能性が高いです。</string>
-    <string name="ai_qa_fps_ram_fmt">空きメモリの不足 (%2$s GB中 %1$d%%% 空き) によりバックグラウンドのページングによるカクつきが発生しています。</string>
-    <string name="ai_qa_fps_default_fmt">シャドウとポストプロセスを「ウルトラ」より下げることで、通常 %1$s での 1%%% low フレーム低下を解消できます。</string>
-    <string name="ai_qa_fps_out_fmt">• フレーム低下チェック: %1$s\n• 目標上限: GPUの発熱を抑えるため、「無制限」ではなく %2$s fps にフレームレートを固定してください。\n• 即効対策: ダッシュボードでターボブーストを使用し、ゲームHUDをオンにしてRAMが %3$d%%% を下回るタイミングを把握しましょう。</string>
-    <string name="ai_qa_heat_out_fmt">• ライブ温度計測: 現在のバッテリー温度は %1$s です (充電中=%2$s)。\n• 安全範囲: セッション中は 39°C 未満を保ってください。41°C以上が続くとAndroidの熱制御によりCPU/GPUクロックが制限されます。\n• 冷却対策: ゲーム中の急速充電を避け、自動EcoリフレッシュリミッターをONにし、画面輝度を約15%%%下げてください。</string>
+    <string name="ai_qa_fps_ram_fmt">空きメモリの不足 (%2$s GB中 %1$d%% 空き) によりバックグラウンドのページングによるカクつきが発生しています。</string>
+    <string name="ai_qa_fps_default_fmt">シャドウとポストプロセスを「ウルトラ」より下げることで、通常 %1$s での 1%% low フレーム低下を解消できます。</string>
+    <string name="ai_qa_fps_out_fmt">• フレーム低下チェック: %1$s\n• 目標上限: GPUの発熱を抑えるため、「無制限」ではなく %2$s fps にフレームレートを固定してください。\n• 即効対策: ダッシュボードでターボブーストを使用し、ゲームHUDをオンにしてRAMが %3$d%% を下回るタイミングを把握しましょう。</string>
+    <string name="ai_qa_heat_out_fmt">• ライブ温度計測: 現在のバッテリー温度は %1$s です (充電中=%2$s)。\n• 安全範囲: セッション中は 39°C 未満を保ってください。41°C以上が続くとAndroidの熱制御によりCPU/GPUクロックが制限されます。\n• 冷却対策: ゲーム中の急速充電を避け、自動EcoリフレッシュリミッターをONにし、画面輝度を約15%%下げてください。</string>
     <string name="ai_qa_heat_not_reporting">計測不可</string>
-    <string name="ai_qa_ping_out_fmt">• ライブ回線状態: 現在のRTTは %1$s、パケットロスは %2$s%%% です%3$s。\n• ジッター低減: Bluetoothと干渉しやすい 2.4 GHz Wi-Fi から 5 GHz Wi-Fi に切り替えるか、ランク戦中はクラウド写真同期を停止してください。\n• マッチ前確認: キューを入れる前にダッシュボードの2分間Ping波形を見て、100msを超えるスパイクがないか確認しましょう。</string>
+    <string name="ai_qa_ping_out_fmt">• ライブ回線状態: 現在のRTTは %1$s、パケットロスは %2$s%% です%3$s。\n• ジッター低減: Bluetoothと干渉しやすい 2.4 GHz Wi-Fi から 5 GHz Wi-Fi に切り替えるか、ランク戦中はクラウド写真同期を停止してください。\n• マッチ前確認: キューを入れる前にダッシュボードの2分間Ping波形を見て、100msを超えるスパイクがないか確認しましょう。</string>
     <string name="ai_qa_ping_recent_fmt">(直近平均 %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• リフレッシュレートと電力: ディスプレイは %1$s で動作中で、バッテリー残量は %2$s です。ゲーム内FPSを 60 Hz に下げると1時間あたり約 18–25%%% のバッテリーを節約できます。\n• スマートリミッター: HUD設定で「自動エコ・リフレッシュレート制限」を有効にすると、バッテリー低下時に自動でEco 60 Hzへ切り替わります。\n• GPU負荷: レンダースケールを 85%%% に下げると、画質の低下を最小限に抑えつつGPU消費電力を大幅に削減できます。</string>
+    <string name="ai_qa_battery_out_fmt">• リフレッシュレートと電力: ディスプレイは %1$s で動作中で、バッテリー残量は %2$s です。ゲーム内FPSを 60 Hz に下げると1時間あたり約 18–25%% のバッテリーを節約できます。\n• スマートリミッター: HUD設定で「自動エコ・リフレッシュレート制限」を有効にすると、バッテリー低下時に自動でEco 60 Hzへ切り替わります。\n• GPU負荷: レンダースケールを 85%% に下げると、画質の低下を最小限に抑えつつGPU消費電力を大幅に削減できます。</string>
     <string name="ai_reflex_need_more_fmt">オンデバイスコーチが一貫性と反応トレンドを分析できるよう、%1$s を3回以上完了してください。</string>
     <string name="ai_reflex_keep_logging">引き続き記録を重ねて、試行ごとの安定度を測定しましょう。</string>
     <string name="ai_reflex_steady_fmt">抜群の安定感 (±%1$s のばらつき) — マッスルメモリーが非常に安定しています。</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">HUDを有効にしてゲームを起動し、最初のセッションを記録しましょう。</string>
     <string name="latency_elevated">ネットワーク遅延が高めです</string>
     <string name="latency_optimal">ネットワーク遅延は最適です</string>
-    <string name="latency_desc_fmt">パブリックDNSサーバーへのライブRTT (パケットロス %1$s%%%)。Wi-Fiルーターに近づくか 5GHz に切り替えると遅延が下がります。</string>
+    <string name="latency_desc_fmt">パブリックDNSサーバーへのライブRTT (パケットロス %1$s%%)。Wi-Fiルーターに近づくか 5GHz に切り替えると遅延が下がります。</string>
     <string name="free_ram_now">現在の空きRAM</string>
     <string name="ram_healthy_desc">高負荷なゲームテクスチャにも対応できる十分な余裕があります。</string>
     <string name="ram_tight_desc">メモリが多く使用されています。バックグラウンドキャッシュを消去するとカクつきを軽減できる場合があります。</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">温度 °C</string>
     <string name="no_session_trends">セッショントレンドの記録がまだありません</string>
     <string name="no_session_trends_desc">PlayVitals HUDを有効にしてゲームを起動すると、RAMと温度のパフォーマンス推移を記録できます。</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">セッション</string>
     <string name="session_scores_title">セッションスコア</string>
     <string name="ping_stability_title">Ping安定性</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">PDF出力</string>
     <string name="export_json">JSON出力</string>
     <string name="btn_done">完了</string>
-    <string name="reading_mem_comfortable_fmt">セッション全体を通して十分な空きメモリが維持されました（最小空き %1$d%%%）。</string>
-    <string name="reading_mem_dipped_fmt">高負荷なシーンで空きメモリが %1$d%%% まで低下しました。</string>
+    <string name="reading_mem_comfortable_fmt">セッション全体を通して十分な空きメモリが維持されました（最小空き %1$d%%）。</string>
+    <string name="reading_mem_dipped_fmt">高負荷なシーンで空きメモリが %1$d%% まで低下しました。</string>
     <string name="reading_temp_cool_fmt">バッテリー温度は低く保たれました（ピーク %1$s°C）。</string>
     <string name="reading_temp_warm_fmt">継続的な負荷によりバッテリー温度が %1$s°C に達しました。</string>
     <string name="reading_temp_unavailable">このセッション中はバッテリー温度センサーを利用できませんでした。</string>

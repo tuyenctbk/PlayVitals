@@ -45,6 +45,16 @@ class GameRepository(private val dao: GameDao) {
         dao.deleteGame(packageName)
     }
 
+    suspend fun pruneUninstalledUnusedGames(installedPackages: Set<String>) {
+        val unused = dao.getUnusedGamePackages()
+        val stale = unused.filter { it !in installedPackages }
+        if (stale.isNotEmpty()) {
+            stale.chunked(500).forEach { chunk ->
+                dao.deleteUnusedGames(chunk)
+            }
+        }
+    }
+
     suspend fun saveSession(session: GameSession): Long {
         val sessionId = dao.insertSession(session)
         // Update game aggregations

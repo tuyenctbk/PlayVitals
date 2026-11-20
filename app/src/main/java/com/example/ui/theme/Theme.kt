@@ -116,11 +116,15 @@ fun MyApplicationTheme(
 
 /**
  * Scales and highlights the element when focused via D-pad or keyboard navigation.
+ * Place before `clickable` (or pass to `Button`/`IconButton`/`Switch` modifier) so
+ * `onFocusChanged` observes the interactive focus target without creating a duplicate
+ * focus stop. Set [addFocusTarget] = true only for non-clickable custom pointerInput targets.
  */
 fun Modifier.tvFocusHighlight(
     shape: Shape = RoundedCornerShape(12.dp),
     focusedBorderColor: Color = Color(0xFF00E5FF),
-    focusedScale: Float = 1.035f
+    focusedScale: Float = 1.035f,
+    addFocusTarget: Boolean = false
 ): Modifier = composed {
     var isFocused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
@@ -133,8 +137,6 @@ fun Modifier.tvFocusHighlight(
     )
 
     this
-        .focusable()
-        .onFocusChanged { isFocused = it.isFocused }
         .graphicsLayer {
             scaleX = scale
             scaleY = scale
@@ -144,6 +146,8 @@ fun Modifier.tvFocusHighlight(
             color = if (isFocused) focusedBorderColor else Color.Transparent,
             shape = shape
         )
+        .onFocusChanged { isFocused = it.isFocused || it.hasFocus }
+        .then(if (addFocusTarget) Modifier.focusable() else Modifier)
 }
 
 /**

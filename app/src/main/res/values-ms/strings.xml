@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d Teras</string>
     <string name="game_mode_badge_on">MOD PERMAINAN HIDUP</string>
     <string name="game_mode_badge_std">STANDARD</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">Bateri</string>
     <string name="dash_thermals_label">Terma</string>
     <string name="thermals_cool_fmt">%1$s°C • Sejuk</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">BACAAN TELEMETRI</string>
     <string name="pdf_avg_latency_fmt">• Purata Kependaman Rangkaian: %1$d ms (Jitter: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Purata Kependaman Rangkaian: -- (Luar Talian)</string>
-    <string name="pdf_min_ram_fmt">• RAM Percuma Minimum: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• RAM Percuma Minimum: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Suhu Bateri Puncak: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Suhu Bateri Puncak: -- (Sensor T/A)</string>
     <string name="pdf_session_summary">RINGKASAN SESI</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Praset dan bimbingan berasaskan spesifikasi perkakasan sebenar dan log sesi anda — percuma pada peranti secara lalai, dengan sokongan awan BYOK Gemini pilihan.</string>
     <string name="ai_mode_local_name">Enjin Pintar Pada Peranti</string>
     <string name="ai_mode_local_badge">PERCUMA PADA PERANTI</string>
-    <string name="ai_mode_local_desc">100% percuma &amp; luar talian. Menggunakan spesifikasi perkakasan, ruang terma dan trend sesi Room anda.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% percuma &amp; luar talian. Menggunakan spesifikasi perkakasan, ruang terma dan trend sesi Room anda.</string>
     <string name="ai_mode_byok_name">Awan BYOK Gemini</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">Menggunakan kunci API Gemini Google AI Studio peribadi anda. Beralih ke peranti secara automatik jika terhad kadar atau luar talian.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Respons tidak dijangka (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Ralat rangkaian semasa menyemak kunci: %1$s</string>
     <string name="ai_offline_status">Luar Talian</string>
-    <string name="ai_local_scale_comp">Shader Sederhana/Seimbang pada skala 90% supaya masa bingkai kekal stabil dan tidak jatuh semasa pertempuran.</string>
-    <string name="ai_local_scale_flagship_fmt">Resolusi asli 100%%% (%1$s) dengan tekstur Tinggi dan bayang Lembut.</string>
-    <string name="ai_local_scale_mid_fmt">Skala pemaparan 85–90%%% (%1$s) dengan tekstur Sederhana dan bayang Rendah.</string>
-    <string name="ai_local_scale_low">Skala pemaparan 75% dengan bayang Rendah, MSAA dimatikan, dan Dedaunan minimum.</string>
+    <string name="ai_local_scale_comp" formatted="false">Shader Sederhana/Seimbang pada skala 90% supaya masa bingkai kekal stabil dan tidak jatuh semasa pertempuran.</string>
+    <string name="ai_local_scale_flagship_fmt">Resolusi asli 100%% (%1$s) dengan tekstur Tinggi dan bayang Lembut.</string>
+    <string name="ai_local_scale_mid_fmt">Skala pemaparan 85–90%% (%1$s) dengan tekstur Sederhana dan bayang Rendah.</string>
+    <string name="ai_local_scale_low" formatted="false">Skala pemaparan 75% dengan bayang Rendah, MSAA dimatikan, dan Dedaunan minimum.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Amaran Terma (%1$s°C semasa mengecas): cabut pengecas dan hadkan FPS kepada 60 Hz untuk menghentikan pendikitan GPU.</string>
     <string name="ai_local_thermal_warm_fmt">Peranti sudah panas (%1$s°C): turunkan satu tahap FPS (60 Hz) dan tetapkan bayang kepada Rendah.</string>
-    <string name="ai_local_thermal_cool_fmt">Terma sejuk (%1$s°C): selamat untuk mendesak %2$s; dayakan Pengehad Eco Auto di bawah 25%%% bateri.</string>
+    <string name="ai_local_thermal_cool_fmt">Terma sejuk (%1$s°C): selamat untuk mendesak %2$s; dayakan Pengehad Eco Auto di bawah 25%% bateri.</string>
     <string name="ai_local_thermal_unknown_fmt">Sasarkan had bingkai %1$s dan pastikan Pengehad Segar Eco bersedia untuk sesi panjang.</string>
-    <string name="ai_local_ram_tight_fmt">RAM percuma terhad (%1$d%%% daripada %2$s GB). Jalankan Tingkatan Turbo &amp; tutup pelayar latar sebelum melancar.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% daripada %2$s GB RAM kini percuma — ruang yang cukup untuk penstriman tekstur.</string>
-    <string name="ai_local_hist_game_fmt">Sejarah %1$s: min %2$d%%% RAM percuma, puncak %3$s, purata ping %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">RAM percuma terhad (%1$d%% daripada %2$s GB). Jalankan Tingkatan Turbo &amp; tutup pelayar latar sebelum melancar.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% daripada %2$s GB RAM kini percuma — ruang yang cukup untuk penstriman tekstur.</string>
+    <string name="ai_local_hist_game_fmt">Sejarah %1$s: min %2$d%% RAM percuma, puncak %3$s, purata ping %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Skor purata 5 sesi terkini ialah %1$d/100 (purata RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% kehilangan paket</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% kehilangan paket</string>
     <string name="ai_local_hist_empty_fmt">Ping langsung ialah %1$s. Pastikan HUD Permainan didayakan pada pelancaran pertama untuk membina telemetri penalaan setiap permainan.</string>
     <string name="ai_idle_status">melahu</string>
     <string name="ai_local_hw_output_fmt">• Grafik &amp; Skala: Untuk %1$s%2$s, gunakan %3$s\n• Kadar Bingkai &amp; Terma: %4$s\n• Saluran Memori: %5$s\n• Cerapan Telemetri: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Konsisten dalam ±3 mata daripada larian terakhir anda.</string>
     <string name="ai_session_delta_baseline_fmt">Sesi asas direkodkan untuk %1$s.</string>
     <string name="ai_session_fix_temp">Turunkan bayang/kesan satu takuk dan tanggalkan sarung tebal atau elakkan mengecas semasa bermain untuk mengurangkan 2–4°C.</string>
-    <string name="ai_session_fix_mem">Dayakan Mod Permainan &gt; Kosongkan Memori sebelum melancar agar RAM percuma kekal di atas 30% semasa memuat peta.</string>
+    <string name="ai_session_fix_mem" formatted="false">Dayakan Mod Permainan &gt; Kosongkan Memori sebelum melancar agar RAM percuma kekal di atas 30% semasa memuat peta.</string>
     <string name="ai_session_fix_ping_fmt">Jitter tinggi (%1$dms) menjejaskan kestabilan — tukar ke Wi-Fi 5 GHz atau bergerak lebih dekat dengan penghala sebelum perlawanan berperingkat.</string>
     <string name="ai_session_fix_balanced_fmt">Rentak perkakasan kelihatan seimbang merentas CPU, memori dan rangkaian — anda mempunyai ruang untuk menguji tekstur lebih tinggi%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">atau permainan kependaman rendah %1$dms</string>
-    <string name="ai_session_output_fmt">• Faktor Penghad: %1$s paling menurunkan prestasi larian ini. %2$s\n• Telemetri Sesi: Puncak %3$s, RAM percuma terendah %4$d%%%, purata ping %5$s.\n• Sebelum Perlawanan Seterusnya: %6$s</string>
+    <string name="ai_session_output_fmt">• Faktor Penghad: %1$s paling menurunkan prestasi larian ini. %2$s\n• Telemetri Sesi: Puncak %3$s, RAM percuma terendah %4$d%%, purata ping %5$s.\n• Sebelum Perlawanan Seterusnya: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms jitter)</string>
     <string name="ai_qa_fps_temp_fmt">Pendikitan terma (%1$s°C) berkemungkinan mengehadkan jam GPU.</string>
-    <string name="ai_qa_fps_ram_fmt">Memori percuma rendah (%1$d%%% percuma daripada %2$s GB) mencetuskan sangkut penomboran latar belakang.</string>
-    <string name="ai_qa_fps_default_fmt">Menurunkan bayang dan pasca-pemprosesan di bawah Ultra biasanya menghapuskan kejatuhan bingkai 1%%% terendah pada %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• Semakan Jatuh Bingkai: %1$s\n• Had Sasaran: Kunci kadar bingkai ke %2$s fps berbanding \"Tanpa Had\" supaya haba GPU naik lebih perlahan.\n• Cara Pantas: Gunakan Tingkatan Turbo di Papan Pemuka dan hidupkan HUD Permainan untuk mengesan kejatuhan RAM di bawah %3$d%%%.</string>
-    <string name="ai_qa_heat_out_fmt">• Bacaan Terma Langsung: Bateri kini pada %1$s (mengecas=%2$s).\n• Julat Selamat: Pastikan sesi di bawah 39°C; 41°C+ berterusan menyebabkan pengawal terma Android memotong jam CPU/GPU.\n• Langkah Penyejukan: Jangan cas pantas semasa bermain, HIDUPKAN Pengehad Segar Eco Auto, dan kurangkan kecerahan skrin sebanyak ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">Memori percuma rendah (%1$d%% percuma daripada %2$s GB) mencetuskan sangkut penomboran latar belakang.</string>
+    <string name="ai_qa_fps_default_fmt">Menurunkan bayang dan pasca-pemprosesan di bawah Ultra biasanya menghapuskan kejatuhan bingkai 1%% terendah pada %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• Semakan Jatuh Bingkai: %1$s\n• Had Sasaran: Kunci kadar bingkai ke %2$s fps berbanding \"Tanpa Had\" supaya haba GPU naik lebih perlahan.\n• Cara Pantas: Gunakan Tingkatan Turbo di Papan Pemuka dan hidupkan HUD Permainan untuk mengesan kejatuhan RAM di bawah %3$d%%.</string>
+    <string name="ai_qa_heat_out_fmt">• Bacaan Terma Langsung: Bateri kini pada %1$s (mengecas=%2$s).\n• Julat Selamat: Pastikan sesi di bawah 39°C; 41°C+ berterusan menyebabkan pengawal terma Android memotong jam CPU/GPU.\n• Langkah Penyejukan: Jangan cas pantas semasa bermain, HIDUPKAN Pengehad Segar Eco Auto, dan kurangkan kecerahan skrin sebanyak ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">tidak melaporkan</string>
-    <string name="ai_qa_ping_out_fmt">• Vital Rangkaian Langsung: RTT semasa ialah %1$s dengan %2$s%%% kehilangan paket%3$s.\n• Pengurangan Jitter: Tukar dari Wi-Fi 2.4 GHz (dikongsi dengan Bluetooth) ke Wi-Fi 5 GHz, atau matikan penyegerakan foto awan latar semasa permainan berperingkat.\n• Semakan Perlawanan: Pantau bentuk gelombang ping 2 minit di Papan Pemuka untuk lonjakan melebihi 100ms sebelum beratur.</string>
+    <string name="ai_qa_ping_out_fmt">• Vital Rangkaian Langsung: RTT semasa ialah %1$s dengan %2$s%% kehilangan paket%3$s.\n• Pengurangan Jitter: Tukar dari Wi-Fi 2.4 GHz (dikongsi dengan Bluetooth) ke Wi-Fi 5 GHz, atau matikan penyegerakan foto awan latar semasa permainan berperingkat.\n• Semakan Perlawanan: Pantau bentuk gelombang ping 2 minit di Papan Pemuka untuk lonjakan melebihi 100ms sebelum beratur.</string>
     <string name="ai_qa_ping_recent_fmt">(purata terkini %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Segar lwn Kuasa: Paparan anda berjalan pada %1$s dan bateri pada %2$s. Menurunkan FPS permainan ke 60 Hz menjimatkan kira-kira 18–25%%% bateri sejam.\n• Pengehad Pintar: Dayakan Pengehad Kadar Segar Eco Auto dalam Tetapan HUD supaya PlayVitals beralih ke Eco 60 Hz apabila bateri rendah.\n• Beban GPU: Menurunkan skala pemaparan ke 85%%% mengurangkan watt GPU dengan ketara tanpa kehilangan ketajaman yang ketara.</string>
+    <string name="ai_qa_battery_out_fmt">• Segar lwn Kuasa: Paparan anda berjalan pada %1$s dan bateri pada %2$s. Menurunkan FPS permainan ke 60 Hz menjimatkan kira-kira 18–25%% bateri sejam.\n• Pengehad Pintar: Dayakan Pengehad Kadar Segar Eco Auto dalam Tetapan HUD supaya PlayVitals beralih ke Eco 60 Hz apabila bateri rendah.\n• Beban GPU: Menurunkan skala pemaparan ke 85%% mengurangkan watt GPU dengan ketara tanpa kehilangan ketajaman yang ketara.</string>
     <string name="ai_reflex_need_more_fmt">Lengkapkan 3+ larian %1$s supaya jurulatih pada peranti dapat menganalisis konsistensi dan trend tindak balas anda.</string>
     <string name="ai_reflex_keep_logging">Teruskan merekod larian untuk mengukur konsistensi dari satu percubaan ke percubaan lain.</string>
     <string name="ai_reflex_steady_fmt">Konsistensi sangat mantap (serakan ±%1$s) — memori otot anda stabil.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Lancarkan permainan dengan HUD didayakan untuk merekod sesi pertama anda.</string>
     <string name="latency_elevated">Kependaman rangkaian tinggi</string>
     <string name="latency_optimal">Kependaman rangkaian optimum</string>
-    <string name="latency_desc_fmt">RTT langsung ke pelayan DNS awam (%1$s%%% kehilangan paket). Bergerak lebih dekat ke penghala Wi-Fi atau bertukar ke 5GHz membantu mengurangkan kependaman.</string>
+    <string name="latency_desc_fmt">RTT langsung ke pelayan DNS awam (%1$s%% kehilangan paket). Bergerak lebih dekat ke penghala Wi-Fi atau bertukar ke 5GHz membantu mengurangkan kependaman.</string>
     <string name="free_ram_now">RAM percuma sekarang</string>
     <string name="ram_healthy_desc">Banyak ruang tersedia untuk tekstur permainan yang berat.</string>
     <string name="ram_tight_desc">Memori digunakan dengan tinggi. Mengosongkan cache latar belakang boleh mengurangkan sangkut.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">SUHU °C</string>
     <string name="no_session_trends">Belum Ada Trend Sesi Direkodkan</string>
     <string name="no_session_trends_desc">Lancarkan permainan dengan HUD PlayVitals didayakan untuk menjejak prestasi RAM &amp; terma dari semasa ke semasa.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">SESI</string>
     <string name="session_scores_title">SKOR SESI</string>
     <string name="ping_stability_title">Kestabilan ping</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">EKSPORT PDF</string>
     <string name="export_json">EKSPORT JSON</string>
     <string name="btn_done">SELESAI</string>
-    <string name="reading_mem_comfortable_fmt">Memori percuma kekal selesa sepanjang sesi (min %1$d%%% percuma).</string>
-    <string name="reading_mem_dipped_fmt">Memori percuma menurun ke %1$d%%% semasa adegan intensif.</string>
+    <string name="reading_mem_comfortable_fmt">Memori percuma kekal selesa sepanjang sesi (min %1$d%% percuma).</string>
+    <string name="reading_mem_dipped_fmt">Memori percuma menurun ke %1$d%% semasa adegan intensif.</string>
     <string name="reading_temp_cool_fmt">Suhu bateri kekal sejuk (puncak %1$s°C).</string>
     <string name="reading_temp_warm_fmt">Suhu bateri mencapai %1$s°C di bawah beban berterusan.</string>
     <string name="reading_temp_unavailable">Sensor suhu bateri tidak tersedia semasa sesi ini.</string>

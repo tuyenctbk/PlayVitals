@@ -150,8 +150,8 @@ fun GameModeScreen(
                             )
                         )
                         .border(2.dp, coreAccent, CircleShape)
-                        .clickable { viewModel.toggleGameMode(!gameModeState.isGameModeEnabled) }
                         .tvFocusHighlight(shape = CircleShape)
+                        .clickable { viewModel.toggleGameMode(!gameModeState.isGameModeEnabled) }
                         .testTag("game_mode_master_switch")
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -471,8 +471,8 @@ private fun GameModeToggleCard(
             .clip(RoundedCornerShape(12.dp))
             .background(DarkSurface)
             .border(1.dp, borderColor, RoundedCornerShape(12.dp))
-            .clickable { onCheckedChange(!checked) }
             .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
+            .clickable { onCheckedChange(!checked) }
             .padding(14.dp)
     ) {
         Row(

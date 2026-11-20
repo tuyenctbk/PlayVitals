@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d Çekirdek</string>
     <string name="game_mode_badge_on">OYUN MODU AÇIK</string>
     <string name="game_mode_badge_std">STANDART</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">Pil</string>
     <string name="dash_thermals_label">Sıcaklık</string>
     <string name="thermals_cool_fmt">%1$s°C • Serin</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">TELEMETRİ OKUMALARI</string>
     <string name="pdf_avg_latency_fmt">• Ortalama Ağ Gecikmesi: %1$d ms (Titreşim: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Ortalama Ağ Gecikmesi: -- (Çevrimdışı)</string>
-    <string name="pdf_min_ram_fmt">• Minimum Boş RAM: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• Minimum Boş RAM: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Tepe Pil Sıcaklığı: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Tepe Pil Sıcaklığı: -- (Sensör Yok)</string>
     <string name="pdf_session_summary">OTURUM ÖZETİ</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Ön ayarlar ve koçluk gerçek donanımınız ve oturum günlüklerinize dayanır — varsayılan olarak cihazda ücretsiz, isteğe bağlı BYOK Gemini bulut desteğiyle.</string>
     <string name="ai_mode_local_name">Cihaz İçi Akıllı Motor</string>
     <string name="ai_mode_local_badge">YEREL ÜCRETSİZ</string>
-    <string name="ai_mode_local_desc">%100 ücretsiz &amp; çevrimdışı. Gerçek donanımı, termal payı ve Room oturum trendlerini kullanır.</string>
+    <string name="ai_mode_local_desc" formatted="false">%100 ücretsiz &amp; çevrimdışı. Gerçek donanımı, termal payı ve Room oturum trendlerini kullanır.</string>
     <string name="ai_mode_byok_name">BYOK Gemini Bulut</string>
     <string name="ai_mode_byok_badge">GEMINI BYOK</string>
     <string name="ai_mode_byok_desc">Kişisel Google AI Studio Gemini API anahtarınızı kullanır. Çevrimdışı veya kota dolumunda otomatik yerele döner.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Beklenmeyen yanıt (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Anahtar kontrol edilirken ağ hatası: %1$s</string>
     <string name="ai_offline_status">Çevrimdışı</string>
-    <string name="ai_local_scale_comp">Çatışmalarda kare sürelerinin düşmemesi için %90 ölçekte Orta/Dengeli gölgelendiriciler.</string>
-    <string name="ai_local_scale_flagship_fmt">Yüksek dokular ve Yumuşak gölgelerle 100%%% doğal çözünürlük (%1$s).</string>
-    <string name="ai_local_scale_mid_fmt">Orta dokular ve Düşük gölgelerle 85–90%%% işleme ölçeği (%1$s).</string>
-    <string name="ai_local_scale_low">Düşük gölgeler, MSAA kapalı ve minimum bitki örtüsü ile %75 işleme ölçeği.</string>
+    <string name="ai_local_scale_comp" formatted="false">Çatışmalarda kare sürelerinin düşmemesi için %90 ölçekte Orta/Dengeli gölgelendiriciler.</string>
+    <string name="ai_local_scale_flagship_fmt">Yüksek dokular ve Yumuşak gölgelerle 100%% doğal çözünürlük (%1$s).</string>
+    <string name="ai_local_scale_mid_fmt">Orta dokular ve Düşük gölgelerle 85–90%% işleme ölçeği (%1$s).</string>
+    <string name="ai_local_scale_low" formatted="false">Düşük gölgeler, MSAA kapalı ve minimum bitki örtüsü ile %75 işleme ölçeği.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Termal Uyarı (şarjda %1$s°C): şarj cihazını çıkarın ve GPU kısıtlamasını durdurmak için FPS\'i 60 Hz\'e sabitleyin.</string>
     <string name="ai_local_thermal_warm_fmt">Cihaz zaten ılık (%1$s°C): bir FPS kademesi düşürün (60 Hz) ve gölgeleri Düşük yapın.</string>
-    <string name="ai_local_thermal_cool_fmt">Sıcaklık serin (%1$s°C): %2$s için güvenli; 25%%% pil altında Otomatik Eco Sınırlayıcıyı açın.</string>
+    <string name="ai_local_thermal_cool_fmt">Sıcaklık serin (%1$s°C): %2$s için güvenli; 25%% pil altında Otomatik Eco Sınırlayıcıyı açın.</string>
     <string name="ai_local_thermal_unknown_fmt">%1$s kare sınırını hedefleyin ve uzun oturumlar için Eco Yenileme Sınırlayıcıyı hazır tutun.</string>
-    <string name="ai_local_ram_tight_fmt">Boş RAM kısıtlı (%1$d%%% / %2$s GB). Başlatmadan önce Turbo Boost çalıştırın ve tarayıcıları kapatın.</string>
-    <string name="ai_local_ram_ample_fmt">Şu anda %2$s GB RAM\'in %1$d%%% kadarı boş — doku akışı için geniş alan.</string>
-    <string name="ai_local_hist_game_fmt">%1$s geçmişi: min %2$d%%% boş RAM, tepe %3$s, ort. ping %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">Boş RAM kısıtlı (%1$d%% / %2$s GB). Başlatmadan önce Turbo Boost çalıştırın ve tarayıcıları kapatın.</string>
+    <string name="ai_local_ram_ample_fmt">Şu anda %2$s GB RAM\'in %1$d%% kadarı boş — doku akışı için geniş alan.</string>
+    <string name="ai_local_hist_game_fmt">%1$s geçmişi: min %2$d%% boş RAM, tepe %3$s, ort. ping %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Son 5 oturum ortalama puanı %1$d/100 (ort. RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% paket kaybı</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% paket kaybı</string>
     <string name="ai_local_hist_empty_fmt">Canlı ping: %1$s. Oyuna özel telemetri oluşturmak için ilk açılışta Oyun HUD\'unu açık tutun.</string>
     <string name="ai_idle_status">boşta</string>
     <string name="ai_local_hw_output_fmt">• Grafik &amp; Ölçek: %1$s%2$s için %3$s kullanın\n• FPS &amp; Termal: %4$s\n• Bellek: %5$s\n• Telemetri: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Son oturumunuzla ±3 puan aralığında tutarlı.</string>
     <string name="ai_session_delta_baseline_fmt">%1$s için temel oturum kaydedildi.</string>
     <string name="ai_session_fix_temp">2–4°C düşürmek için gölgeleri/efektleri bir kademe azaltın, kalın kılıfları çıkarın veya oynarken şarj etmeyin.</string>
-    <string name="ai_session_fix_mem">Harita yüklemelerinde boş RAM\'in %30 üzerinde kalması için açmadan önce Oyun Modu &gt; Belleği Temizle\'yi açın.</string>
+    <string name="ai_session_fix_mem" formatted="false">Harita yüklemelerinde boş RAM\'in %30 üzerinde kalması için açmadan önce Oyun Modu &gt; Belleği Temizle\'yi açın.</string>
     <string name="ai_session_fix_ping_fmt">Yüksek titreşim (%1$dms) kararlılığı düşürdü — dereceli maçlar öncesi 5 GHz Wi-Fi\'a geçin veya yönlendiriciye yaklaşın.</string>
     <string name="ai_session_fix_balanced_fmt">CPU, bellek ve ağ dengeli ilerledi — daha yüksek dokuları denemek için payınız var%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">veya %1$dms düşük gecikmeli oyun</string>
-    <string name="ai_session_output_fmt">• Kısıtlayıcı Faktör: Puanı en çok %1$s düşürdü. %2$s\n• Oturum Telemetrisi: Tepe %3$s, en düşük boş RAM %4$d%%%, ort. ping %5$s.\n• Sonraki Maç Öncesi: %6$s</string>
+    <string name="ai_session_output_fmt">• Kısıtlayıcı Faktör: Puanı en çok %1$s düşürdü. %2$s\n• Oturum Telemetrisi: Tepe %3$s, en düşük boş RAM %4$d%%, ort. ping %5$s.\n• Sonraki Maç Öncesi: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms titreşim)</string>
     <string name="ai_qa_fps_temp_fmt">Termal kısma (%1$s°C) muhtemelen GPU saat hızlarını düşürüyor.</string>
-    <string name="ai_qa_fps_ram_fmt">Düşük boş bellek (%1$d%%% / %2$s GB) arka plan sayfalama takılmalarına yol açar.</string>
-    <string name="ai_qa_fps_default_fmt">Gölgeleri ve işlem sonrası efektleri Ultra altına düşürmek %1$s oyununda 1%%% düşüşlerini genelde giderir.</string>
-    <string name="ai_qa_fps_out_fmt">• FPS Düşüş Kontrolü: %1$s\n• Hedef Sınır: GPU daha yavaş ısınsın diye kare hızını \"Sınırsız\" yerine %2$s fps\'e kilitleyin.\n• Hızlı Kazanç: Pano\'da Turbo Boost kullanın ve RAM %3$d%%% altına düşerse HUD\'u takip edin.</string>
-    <string name="ai_qa_heat_out_fmt">• Canlı Termal Değer: Pil şu an %1$s (şarj=%2$s).\n• Güvenli Aralık: 39°C altında kalın; sürekli 41°C+ Android\'in CPU/GPU hızlarını düşürmesine yol açar.\n• Soğutma: Oynarken hızlı şarj etmeyin, Oto Eco Sınırlayıcıyı açın ve parlaklığı ~15%%% kısın.</string>
+    <string name="ai_qa_fps_ram_fmt">Düşük boş bellek (%1$d%% / %2$s GB) arka plan sayfalama takılmalarına yol açar.</string>
+    <string name="ai_qa_fps_default_fmt">Gölgeleri ve işlem sonrası efektleri Ultra altına düşürmek %1$s oyununda 1%% düşüşlerini genelde giderir.</string>
+    <string name="ai_qa_fps_out_fmt">• FPS Düşüş Kontrolü: %1$s\n• Hedef Sınır: GPU daha yavaş ısınsın diye kare hızını \"Sınırsız\" yerine %2$s fps\'e kilitleyin.\n• Hızlı Kazanç: Pano\'da Turbo Boost kullanın ve RAM %3$d%% altına düşerse HUD\'u takip edin.</string>
+    <string name="ai_qa_heat_out_fmt">• Canlı Termal Değer: Pil şu an %1$s (şarj=%2$s).\n• Güvenli Aralık: 39°C altında kalın; sürekli 41°C+ Android\'in CPU/GPU hızlarını düşürmesine yol açar.\n• Soğutma: Oynarken hızlı şarj etmeyin, Oto Eco Sınırlayıcıyı açın ve parlaklığı ~15%% kısın.</string>
     <string name="ai_qa_heat_not_reporting">veri yok</string>
-    <string name="ai_qa_ping_out_fmt">• Canlı Ağ Durumu: Mevcut RTT %1$s, %2$s%%% kayıp%3$s.\n• Daha Az Titreşim: Bluetooth ile paylaşılan 2,4 GHz Wi-Fi yerine 5 GHz\'e geçin veya bulut fotoğraf eşitlemesini duraklatın.\n• Kontrol: Sıraya girmeden önce 2 dk ping grafiğinde 100ms üzeri sıçramalara bakın.</string>
+    <string name="ai_qa_ping_out_fmt">• Canlı Ağ Durumu: Mevcut RTT %1$s, %2$s%% kayıp%3$s.\n• Daha Az Titreşim: Bluetooth ile paylaşılan 2,4 GHz Wi-Fi yerine 5 GHz\'e geçin veya bulut fotoğraf eşitlemesini duraklatın.\n• Kontrol: Sıraya girmeden önce 2 dk ping grafiğinde 100ms üzeri sıçramalara bakın.</string>
     <string name="ai_qa_ping_recent_fmt">(son ort. %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Yenileme vs Güç: Ekran %1$s çalışıyor, pil %2$s. Oyun içi FPS\'i 60 Hz\'e düşürmek saatte ~18–25%%% tasarruf sağlar.\n• Akıllı Sınırlayıcı: Pil azaldığında 60 Hz\'e geçmek için HUD Ayarlarından Oto Eco Sınırlayıcıyı açın.\n• GPU Yükü: İşleme ölçeğini 85%%% yapmak netlik kaybını minimal tutarak güç tüketimini belirgin azaltır.</string>
+    <string name="ai_qa_battery_out_fmt">• Yenileme vs Güç: Ekran %1$s çalışıyor, pil %2$s. Oyun içi FPS\'i 60 Hz\'e düşürmek saatte ~18–25%% tasarruf sağlar.\n• Akıllı Sınırlayıcı: Pil azaldığında 60 Hz\'e geçmek için HUD Ayarlarından Oto Eco Sınırlayıcıyı açın.\n• GPU Yükü: İşleme ölçeğini 85%% yapmak netlik kaybını minimal tutarak güç tüketimini belirgin azaltır.</string>
     <string name="ai_reflex_need_more_fmt">Yerel koçun tutarlılık ve tepki eğilimini analiz edebilmesi için 3+ %1$s turu tamamlayın.</string>
     <string name="ai_reflex_keep_logging">Dokunuşlar arası tutarlılığı ölçmek için denemeleri kaydetmeye devam edin.</string>
     <string name="ai_reflex_steady_fmt">Kaya gibi tutarlılık (±%1$s dağılım) — kas hafızanız istikrarlı.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">İlk oturumunuzu kaydetmek için HUD etkinken bir oyun başlatın.</string>
     <string name="latency_elevated">Ağ gecikmesi yüksek</string>
     <string name="latency_optimal">Ağ gecikmesi ideal</string>
-    <string name="latency_desc_fmt">Genel DNS sunucularına canlı RTT (%1$s%%% paket kaybı). Wi-Fi yönlendiricisine yaklaşmak veya 5 GHz\'e geçmek gecikmeyi azaltır.</string>
+    <string name="latency_desc_fmt">Genel DNS sunucularına canlı RTT (%1$s%% paket kaybı). Wi-Fi yönlendiricisine yaklaşmak veya 5 GHz\'e geçmek gecikmeyi azaltır.</string>
     <string name="free_ram_now">Şu anki boş RAM</string>
     <string name="ram_healthy_desc">Zorlu oyun dokuları için yeterli boş bellek mevcut.</string>
     <string name="ram_tight_desc">Bellek yoğun kullanılıyor. Arka plan önbelleklerini temizlemek takılmaları azaltabilir.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">SICAK °C</string>
     <string name="no_session_trends">Henüz Oturum Eğilimi Kaydedilmedi</string>
     <string name="no_session_trends_desc">Zamanla RAM ve termal performansı izlemek için PlayVitals HUD etkinken bir oyun başlatın.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">OTURUM</string>
     <string name="session_scores_title">OTURUM PUANLARI</string>
     <string name="ping_stability_title">Ping kararlılığı</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">PDF DIŞA AKTAR</string>
     <string name="export_json">JSON DIŞA AKTAR</string>
     <string name="btn_done">BİTTİ</string>
-    <string name="reading_mem_comfortable_fmt">Boş bellek tüm oturum boyunca rahat kaldı (min %1$d%%% boş).</string>
-    <string name="reading_mem_dipped_fmt">Yoğun sahnelerde boş bellek %1$d%%% seviyesine indi.</string>
+    <string name="reading_mem_comfortable_fmt">Boş bellek tüm oturum boyunca rahat kaldı (min %1$d%% boş).</string>
+    <string name="reading_mem_dipped_fmt">Yoğun sahnelerde boş bellek %1$d%% seviyesine indi.</string>
     <string name="reading_temp_cool_fmt">Pil sıcaklığı serin kaldı (tepe %1$s°C).</string>
     <string name="reading_temp_warm_fmt">Sürekli yük altında pil sıcaklığı %1$s°C değerine ulaştı.</string>
     <string name="reading_temp_unavailable">Bu oturumda pil sıcaklık sensörü kullanılamıyordu.</string>

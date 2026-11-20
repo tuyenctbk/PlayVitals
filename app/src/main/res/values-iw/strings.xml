@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d ליבות</string>
     <string name="game_mode_badge_on">מצב משחק פועל</string>
     <string name="game_mode_badge_std">רגיל</string>
-    <string name="storage_usage_fmt">%1$s/%2$s ג״ב (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s ג״ב (%3$d%%)</string>
     <string name="dash_battery_label">סוללה</string>
     <string name="dash_thermals_label">חום</string>
     <string name="thermals_cool_fmt">%1$s°C • קריר</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">קריאות טלמטריה</string>
     <string name="pdf_avg_latency_fmt">• השהיית רשת ממוצעת: %1$d מ״ש (ריצוד: %2$d מ״ש)</string>
     <string name="pdf_latency_unavailable">• השהיית רשת ממוצעת: -- (לא מקוון)</string>
-    <string name="pdf_min_ram_fmt">• מינימום RAM פנוי: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• מינימום RAM פנוי: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• טמפרטורת סוללה בשיא: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• טמפרטורת סוללה בשיא: -- (חיישן לא זמין)</string>
     <string name="pdf_session_summary">סיכום הפעלה</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">ההגדרות וההנחיות מבוססות על מפרט החומרה האמיתי ויומני ההפעלות שלך — בחינם במכשיר כברירת מחדל, עם תמיכת ענן BYOK Gemini אופציונלית.</string>
     <string name="ai_mode_local_name">מנוע חכם במכשיר</string>
     <string name="ai_mode_local_badge">חינם במכשיר</string>
-    <string name="ai_mode_local_desc">100% חינמי ולא מקוון. משתמש במפרט החומרה, במרווח התרמי ובמגמות הפעלה מ-Room.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% חינמי ולא מקוון. משתמש במפרט החומרה, במרווח התרמי ובמגמות הפעלה מ-Room.</string>
     <string name="ai_mode_byok_name">ענן BYOK Gemini</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">משתמש במפתח Google AI Studio Gemini API האישי שלך. חוזר אוטומטית למכשיר בהגבלת קצב או ללא חיבור.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">תגובה בלתי צפויה (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">שגיאת רשת בעת בדיקת המפתח: %1$s</string>
     <string name="ai_offline_status">לא מקוון</string>
-    <string name="ai_local_scale_comp">הצללות בינוניות/מאוזנות בקנה מידה 90% כדי שזמני הפריימים יישארו יציבים ולא יצנחו בקרבות.</string>
-    <string name="ai_local_scale_flagship_fmt">רזולוציה טבעית 100%%% (%1$s) עם טקסטורות גבוהות וצללים רכים.</string>
-    <string name="ai_local_scale_mid_fmt">קנה מידה 85–90%%% (%1$s) עם טקסטורות בינוניות וצללים נמוכים.</string>
-    <string name="ai_local_scale_low">קנה מידה 75% עם צללים נמוכים, MSAA כבוי וצמחייה מינימלית.</string>
+    <string name="ai_local_scale_comp" formatted="false">הצללות בינוניות/מאוזנות בקנה מידה 90% כדי שזמני הפריימים יישארו יציבים ולא יצנחו בקרבות.</string>
+    <string name="ai_local_scale_flagship_fmt">רזולוציה טבעית 100%% (%1$s) עם טקסטורות גבוהות וצללים רכים.</string>
+    <string name="ai_local_scale_mid_fmt">קנה מידה 85–90%% (%1$s) עם טקסטורות בינוניות וצללים נמוכים.</string>
+    <string name="ai_local_scale_low" formatted="false">קנה מידה 75% עם צללים נמוכים, MSAA כבוי וצמחייה מינימלית.</string>
     <string name="ai_local_thermal_alert_charging_fmt">התראת חום (%1$s°C בזמן טעינה): נתק את המטען והגבל FPS ל-60 הרץ כדי לעצור האטת GPU.</string>
     <string name="ai_local_thermal_warm_fmt">המכשיר כבר חם (%1$s°C): רד רמה אחת ב-FPS (60 הרץ) והורד צללים לנמוכים.</string>
-    <string name="ai_local_thermal_cool_fmt">החום קריר (%1$s°C): בטוח להריץ %2$s; הפעל מגביל Eco אוטומטי מתחת ל-25%%% סוללה.</string>
+    <string name="ai_local_thermal_cool_fmt">החום קריר (%1$s°C): בטוח להריץ %2$s; הפעל מגביל Eco אוטומטי מתחת ל-25%% סוללה.</string>
     <string name="ai_local_thermal_unknown_fmt">כוון לתקרת פריימים של %1$s ושמור את מגביל הרענון Eco מוכן להפעלות ארוכות.</string>
-    <string name="ai_local_ram_tight_fmt">זיכרון ה-RAM הפנוי מצומצם (%1$d%%% מתוך %2$s ג״ב). הפעל האצת טורבו וסגור דפדפנים ברקע לפני ההפעלה.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% מתוך %2$s ג״ב RAM פנויים כעת — מרווח שופע להזרמת טקסטורות.</string>
-    <string name="ai_local_hist_game_fmt">היסטוריית %1$s: מינ׳ %2$d%%% RAM פנוי, שיא %3$s, פינג ממוצע %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">זיכרון ה-RAM הפנוי מצומצם (%1$d%% מתוך %2$s ג״ב). הפעל האצת טורבו וסגור דפדפנים ברקע לפני ההפעלה.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% מתוך %2$s ג״ב RAM פנויים כעת — מרווח שופע להזרמת טקסטורות.</string>
+    <string name="ai_local_hist_game_fmt">היסטוריית %1$s: מינ׳ %2$d%% RAM פנוי, שיא %3$s, פינג ממוצע %4$s.</string>
     <string name="ai_local_hist_recent_fmt">הציון הממוצע ב-5 ההפעלות האחרונות הוא %1$d/100 (RTT ממוצע %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% אובדן מנות</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% אובדן מנות</string>
     <string name="ai_local_hist_empty_fmt">הפינג החי הוא %1$s. השאר את HUD המשחק פעיל בהפעלה הראשונה כדי לבנות טלמטריית כוונון לכל משחק.</string>
     <string name="ai_idle_status">המתנה</string>
     <string name="ai_local_hw_output_fmt">• גרפיקה וקנה מידה: עבור %1$s%2$s, השתמש ב-%3$s\n• קצב פריימים וחום: %4$s\n• צינור זיכרון: %5$s\n• תובנת טלמטריה: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">עקבי בטווח ±3 נק׳ מההרצה האחרונה שלך.</string>
     <string name="ai_session_delta_baseline_fmt">תועדה הפעלת בסיס עבור %1$s.</string>
     <string name="ai_session_fix_temp">הורד צללים/אפקטים בדרגה אחת והסר כיסוי עבה או הימנע מטעינה בזמן משחק כדי להפחית 2–4°C.</string>
-    <string name="ai_session_fix_mem">הפעל מצב משחק &gt; נקה זיכרון לפני ההפעלה כדי ש-RAM פנוי יישאר מעל 30% בטעינת מפה.</string>
+    <string name="ai_session_fix_mem" formatted="false">הפעל מצב משחק &gt; נקה זיכרון לפני ההפעלה כדי ש-RAM פנוי יישאר מעל 30% בטעינת מפה.</string>
     <string name="ai_session_fix_ping_fmt">ריצוד גבוה (%1$dמ״ש) פגע ביציבות — עבור ל-Wi-Fi 5 גיגה-הרץ או התקרב לנתב לפני משחקי דירוג.</string>
     <string name="ai_session_fix_balanced_fmt">איזון החומרה נראה יציב ב-CPU, בזיכרון וברשת — יש לך מקום לבדוק טקסטורות גבוהות יותר%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">או משחק בהשהיה נמוכה של %1$dמ״ש</string>
-    <string name="ai_session_output_fmt">• גורם מגביל: %1$s משך את ההרצה מטה יותר מכל. %2$s\n• טלמטריית הפעלה: שיא %3$s, RAM פנוי נמוך ביותר %4$d%%%, פינג ממוצע %5$s.\n• לפני המשחק הבא: %6$s</string>
+    <string name="ai_session_output_fmt">• גורם מגביל: %1$s משך את ההרצה מטה יותר מכל. %2$s\n• טלמטריית הפעלה: שיא %3$s, RAM פנוי נמוך ביותר %4$d%%, פינג ממוצע %5$s.\n• לפני המשחק הבא: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dמ״ש (ריצוד ±%2$dמ״ש)</string>
     <string name="ai_qa_fps_temp_fmt">האטה תרמית (%1$s°C) כנראה מגבילה את שעוני ה-GPU.</string>
-    <string name="ai_qa_fps_ram_fmt">זיכרון פנוי נמוך (%1$d%%% פנוי מתוך %2$s ג״ב) גורם לגמגומי דפדוף ברקע.</string>
-    <string name="ai_qa_fps_default_fmt">הורדת צללים ועיבוד-אחר מתחת לאולטרה מבטלת לרוב נפילות 1%%% low ב-%1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• בדיקת נפילות פריימים: %1$s\n• תקרת יעד: נעל קצב פריימים ל-%2$s fps במקום \"ללא הגבלה\" כדי שחום ה-GPU יעלה לאט יותר.\n• פעולה מהירה: השתמש בהאצת טורבו בלוח הבקרה והשאר HUD פעיל לזיהוי צניחות RAM מתחת ל-%3$d%%%.</string>
-    <string name="ai_qa_heat_out_fmt">• קריאה תרמית חיה: הסוללה כעת ב-%1$s (טעינה=%2$s).\n• טווח בטוח: שמור הפעלות מתחת ל-39°C; 41°C+ מתמשך גורם לווסתי Android לחתוך תדרי CPU/GPU.\n• צעדי קירור: אל תטען בטעינה מהירה בזמן משחק, הפעל מגביל רענון Eco אוטומטי והנמך בהירות בכ-~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">זיכרון פנוי נמוך (%1$d%% פנוי מתוך %2$s ג״ב) גורם לגמגומי דפדוף ברקע.</string>
+    <string name="ai_qa_fps_default_fmt">הורדת צללים ועיבוד-אחר מתחת לאולטרה מבטלת לרוב נפילות 1%% low ב-%1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• בדיקת נפילות פריימים: %1$s\n• תקרת יעד: נעל קצב פריימים ל-%2$s fps במקום \"ללא הגבלה\" כדי שחום ה-GPU יעלה לאט יותר.\n• פעולה מהירה: השתמש בהאצת טורבו בלוח הבקרה והשאר HUD פעיל לזיהוי צניחות RAM מתחת ל-%3$d%%.</string>
+    <string name="ai_qa_heat_out_fmt">• קריאה תרמית חיה: הסוללה כעת ב-%1$s (טעינה=%2$s).\n• טווח בטוח: שמור הפעלות מתחת ל-39°C; 41°C+ מתמשך גורם לווסתי Android לחתוך תדרי CPU/GPU.\n• צעדי קירור: אל תטען בטעינה מהירה בזמן משחק, הפעל מגביל רענון Eco אוטומטי והנמך בהירות בכ-~15%%.</string>
     <string name="ai_qa_heat_not_reporting">לא מדווח</string>
-    <string name="ai_qa_ping_out_fmt">• מדדי רשת חיים: RTT נוכחי הוא %1$s עם %2$s%%% אובדן מנות%3$s.\n• הפחתת ריצוד: עבור מ-Wi-Fi 2.4 GHz (המשותף עם Bluetooth) ל-5 GHz או השבת סנכרון תמונות ענן ברקע במשחקי דירוג.\n• בדיקת משחק: צפה בגל הפינג של 2 הדקות בלוח הבקרה אחר קפיצות מעל 100מ״ש לפני כניסה לתור.</string>
+    <string name="ai_qa_ping_out_fmt">• מדדי רשת חיים: RTT נוכחי הוא %1$s עם %2$s%% אובדן מנות%3$s.\n• הפחתת ריצוד: עבור מ-Wi-Fi 2.4 GHz (המשותף עם Bluetooth) ל-5 GHz או השבת סנכרון תמונות ענן ברקע במשחקי דירוג.\n• בדיקת משחק: צפה בגל הפינג של 2 הדקות בלוח הבקרה אחר קפיצות מעל 100מ״ש לפני כניסה לתור.</string>
     <string name="ai_qa_ping_recent_fmt">(ממוצע אחרון %1$dמ״ש)</string>
-    <string name="ai_qa_battery_out_fmt">• רענון מול סוללה: המסך רץ ב-%1$s והסוללה ב-%2$s. הורדת FPS במשחק ל-60 הרץ חוסכת בערך 18–25%%% סוללה לשעה.\n• מגביל חכם: הפעל מגביל קצב רענון Eco אוטומטי בהגדרות HUD כדי ש-PlayVitals יעבור ל-Eco 60 הרץ בסוללה נמוכה.\n• עומס GPU: הורדת קנה מידה ל-85%%% מפחיתה משמעותית הספק GPU עם אובדן חדות זניח.</string>
+    <string name="ai_qa_battery_out_fmt">• רענון מול סוללה: המסך רץ ב-%1$s והסוללה ב-%2$s. הורדת FPS במשחק ל-60 הרץ חוסכת בערך 18–25%% סוללה לשעה.\n• מגביל חכם: הפעל מגביל קצב רענון Eco אוטומטי בהגדרות HUD כדי ש-PlayVitals יעבור ל-Eco 60 הרץ בסוללה נמוכה.\n• עומס GPU: הורדת קנה מידה ל-85%% מפחיתה משמעותית הספק GPU עם אובדן חדות זניח.</string>
     <string name="ai_reflex_need_more_fmt">השלם 3+ ריצות %1$s כדי שהמאמן במכשיר יוכל לנתח את העקביות ומגמת התגובה שלך.</string>
     <string name="ai_reflex_keep_logging">המשך לתעד ריצות כדי למדוד עקביות מניסיון לניסיון.</string>
     <string name="ai_reflex_steady_fmt">עקביות יציבה כסלע (פיזור ±%1$s) — זיכרון השריר שלך יציב.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">הפעל משחק עם HUD פעיל כדי לתעד את ההפעלה הראשונה שלך.</string>
     <string name="latency_elevated">השהיית הרשת מוגברת</string>
     <string name="latency_optimal">השהיית הרשת מיטבית</string>
-    <string name="latency_desc_fmt">RTT חי לשרתי DNS ציבוריים (%1$s%%% אובדן מנות). התקרבות לנתב Wi-Fi או מעבר ל-5GHz עוזרים להפחית השהיה.</string>
+    <string name="latency_desc_fmt">RTT חי לשרתי DNS ציבוריים (%1$s%% אובדן מנות). התקרבות לנתב Wi-Fi או מעבר ל-5GHz עוזרים להפחית השהיה.</string>
     <string name="free_ram_now">זיכרון RAM פנוי כעת</string>
     <string name="ram_healthy_desc">מרווח פנוי בשפע לטקסטורות משחק תובעניות.</string>
     <string name="ram_tight_desc">הזיכרון מנוצל בעומס כבד. ניקוי מטמון רקע עשוי להפחית קרטועים.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">חום °C</string>
     <string name="no_session_trends">טרם תועדו מגמות הפעלה</string>
     <string name="no_session_trends_desc">הפעל משחק כשה-PlayVitals HUD דולק כדי לעקוב אחר RAM וחום לאורך זמן.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">הפעלה</string>
     <string name="session_scores_title">ציוני הפעלה</string>
     <string name="ping_stability_title">יציבות פינג</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">ייצוא PDF</string>
     <string name="export_json">ייצוא JSON</string>
     <string name="btn_done">בוצע</string>
-    <string name="reading_mem_comfortable_fmt">הזיכרון הפנוי נשאר נוח כל ההפעלה (מינ׳ %1$d%%% פנוי).</string>
-    <string name="reading_mem_dipped_fmt">הזיכרון הפנוי ירד ל-%1$d%%% בסצנות אינטנסיביות.</string>
+    <string name="reading_mem_comfortable_fmt">הזיכרון הפנוי נשאר נוח כל ההפעלה (מינ׳ %1$d%% פנוי).</string>
+    <string name="reading_mem_dipped_fmt">הזיכרון הפנוי ירד ל-%1$d%% בסצנות אינטנסיביות.</string>
     <string name="reading_temp_cool_fmt">טמפרטורת הסוללה נשארה קרירה (שיא %1$s°C).</string>
     <string name="reading_temp_warm_fmt">טמפרטורת הסוללה הגיעה ל-%1$s°C תחת עומס ממושך.</string>
     <string name="reading_temp_unavailable">חיישן טמפרטורת הסוללה לא היה זמין במהלך הפעלה זו.</string>

@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d Πυρήνες</string>
     <string name="game_mode_badge_on">ΛΕΙΤΟΥΡΓΙΑ ΠΑΙΧΝΙΔΙΟΥ ΕΝΕΡΓΗ</string>
     <string name="game_mode_badge_std">ΚΑΝΟΝΙΚΗ</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">Μπαταρία</string>
     <string name="dash_thermals_label">Θερμοκρασία</string>
     <string name="thermals_cool_fmt">%1$s°C • Δροσερή</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">ΜΕΤΡΗΣΕΙΣ ΤΗΛΕΜΕΤΡΙΑΣ</string>
     <string name="pdf_avg_latency_fmt">• Μέση Καθυστέρηση Δικτύου: %1$d ms (Jitter: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Μέση Καθυστέρηση Δικτύου: -- (Εκτός σύνδεσης)</string>
-    <string name="pdf_min_ram_fmt">• Ελάχιστη Ελεύθερη RAM: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• Ελάχιστη Ελεύθερη RAM: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Μέγιστη Θερμοκρασία Μπαταρίας: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Μέγιστη Θερμοκρασία Μπαταρίας: -- (Αισθητήρας Μ/Δ)</string>
     <string name="pdf_session_summary">ΣΥΝΟΨΗ ΣΥΝΕΔΡΙΑΣ</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Οι προεπιλογές και η καθοδήγηση βασίζονται στις πραγματικές προδιαγραφές υλικού και τα αρχεία συνεδριών σας — δωρεάν στη συσκευή από προεπιλογή, με προαιρετική υποστήριξη BYOK Gemini cloud.</string>
     <string name="ai_mode_local_name">Έξυπνη Μηχανή Συσκευής</string>
     <string name="ai_mode_local_badge">ΔΩΡΕΑΝ ΣΤΗ ΣΥΣΚΕΥΗ</string>
-    <string name="ai_mode_local_desc">100% δωρεάν &amp; εκτός σύνδεσης. Χρησιμοποιεί προδιαγραφές υλικού, θερμικό περιθώριο και τάσεις συνεδριών Room.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% δωρεάν &amp; εκτός σύνδεσης. Χρησιμοποιεί προδιαγραφές υλικού, θερμικό περιθώριο και τάσεις συνεδριών Room.</string>
     <string name="ai_mode_byok_name">BYOK Gemini Cloud</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">Χρησιμοποιεί το προσωπικό σας κλειδί API Google AI Studio Gemini. Επιστρέφει αυτόματα στη συσκευή αν υπάρξει όριο ή έλλειψη σύνδεσης.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Μη αναμενόμενη απόκριση (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Σφάλμα δικτύου κατά τον έλεγχο κλειδιού: %1$s</string>
     <string name="ai_offline_status">Εκτός σύνδεσης</string>
-    <string name="ai_local_scale_comp">Μεσαία/Ισορροπημένα shaders σε κλίμακα 90% ώστε οι χρόνοι καρέ να μένουν σταθεροί χωρίς πτώσεις στις μάχες.</string>
-    <string name="ai_local_scale_flagship_fmt">100%%% εγγενής ανάλυση (%1$s) με Υψηλές υφές και Απαλές σκιές.</string>
-    <string name="ai_local_scale_mid_fmt">Κλίμακα απόδοσης 85–90%%% (%1$s) με Μεσαίες υφές και Χαμηλές σκιές.</string>
-    <string name="ai_local_scale_low">Κλίμακα απόδοσης 75% με Χαμηλές σκιές, MSAA ανενεργό και ελάχιστη βλάστηση.</string>
+    <string name="ai_local_scale_comp" formatted="false">Μεσαία/Ισορροπημένα shaders σε κλίμακα 90% ώστε οι χρόνοι καρέ να μένουν σταθεροί χωρίς πτώσεις στις μάχες.</string>
+    <string name="ai_local_scale_flagship_fmt">100%% εγγενής ανάλυση (%1$s) με Υψηλές υφές και Απαλές σκιές.</string>
+    <string name="ai_local_scale_mid_fmt">Κλίμακα απόδοσης 85–90%% (%1$s) με Μεσαίες υφές και Χαμηλές σκιές.</string>
+    <string name="ai_local_scale_low" formatted="false">Κλίμακα απόδοσης 75% με Χαμηλές σκιές, MSAA ανενεργό και ελάχιστη βλάστηση.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Θερμική Ειδοποίηση (%1$s°C κατά τη φόρτιση): αποσυνδέστε τον φορτιστή και περιορίστε τα FPS στα 60 Hz για να σταματήσει ο περιορισμός GPU.</string>
     <string name="ai_local_thermal_warm_fmt">Η συσκευή είναι ήδη ζεστή (%1$s°C): κατεβείτε ένα επίπεδο FPS (60 Hz) και μειώστε τις σκιές σε Χαμηλές.</string>
-    <string name="ai_local_thermal_cool_fmt">Η θερμοκρασία είναι δροσερή (%1$s°C): ασφαλές για %2$s· ενεργοποιήστε τον Αυτόματο Περιοριστή Eco κάτω από 25%%% μπαταρία.</string>
+    <string name="ai_local_thermal_cool_fmt">Η θερμοκρασία είναι δροσερή (%1$s°C): ασφαλές για %2$s· ενεργοποιήστε τον Αυτόματο Περιοριστή Eco κάτω από 25%% μπαταρία.</string>
     <string name="ai_local_thermal_unknown_fmt">Στοχεύστε σε όριο καρέ %1$s και κρατήστε έτοιμο τον Περιοριστή Eco για μεγάλες συνεδρίες.</string>
-    <string name="ai_local_ram_tight_fmt">Η ελεύθερη RAM είναι περιορισμένη (%1$d%%% από %2$s GB). Εκτελέστε Ενίσχυση Turbo &amp; κλείστε προγράμματα περιήγησης παρασκηνίου πριν την εκκίνηση.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% από %2$s GB RAM είναι ελεύθερη — άφθονο περιθώριο για ροή υφών.</string>
-    <string name="ai_local_hist_game_fmt">Ιστορικό %1$s: ελάχ. %2$d%%% ελεύθερη RAM, μέγ. %3$s, μέσο ping %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">Η ελεύθερη RAM είναι περιορισμένη (%1$d%% από %2$s GB). Εκτελέστε Ενίσχυση Turbo &amp; κλείστε προγράμματα περιήγησης παρασκηνίου πριν την εκκίνηση.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% από %2$s GB RAM είναι ελεύθερη — άφθονο περιθώριο για ροή υφών.</string>
+    <string name="ai_local_hist_game_fmt">Ιστορικό %1$s: ελάχ. %2$d%% ελεύθερη RAM, μέγ. %3$s, μέσο ping %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Ο μέσος όρος βαθμολογίας των 5 πρόσφατων συνεδριών είναι %1$d/100 (μέσο RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% απώλεια πακέτων</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% απώλεια πακέτων</string>
     <string name="ai_local_hist_empty_fmt">Το ζωντανό ping είναι %1$s. Κρατήστε ενεργό το HUD Παιχνιδιού στην πρώτη εκκίνηση για να δημιουργηθεί τηλεμετρία ρύθμισης ανά παιχνίδι.</string>
     <string name="ai_idle_status">αδρανές</string>
     <string name="ai_local_hw_output_fmt">• Γραφικά &amp; Κλίμακα: Για %1$s%2$s, χρησιμοποιήστε %3$s\n• Καρέ &amp; Θερμοκρασία: %4$s\n• Διαχείριση Μνήμης: %5$s\n• Τηλεμετρία: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Σταθερό εντός ±3 βαθμών από την τελευταία συνεδρία.</string>
     <string name="ai_session_delta_baseline_fmt">Καταγράφηκε συνεδρία αναφοράς για %1$s.</string>
     <string name="ai_session_fix_temp">Μειώστε σκιές/εφέ κατά ένα επίπεδο και αφαιρέστε χοντρές θήκες ή αποφύγετε τη φόρτιση παίζοντας για μείωση 2–4°C.</string>
-    <string name="ai_session_fix_mem">Ενεργοποιήστε Λειτουργία Παιχνιδιού &gt; Καθαρισμός Μνήμης πριν την εκκίνηση ώστε η ελεύθερη RAM να μένει πάνω από 30% στη φόρτωση χάρτη.</string>
+    <string name="ai_session_fix_mem" formatted="false">Ενεργοποιήστε Λειτουργία Παιχνιδιού &gt; Καθαρισμός Μνήμης πριν την εκκίνηση ώστε η ελεύθερη RAM να μένει πάνω από 30% στη φόρτωση χάρτη.</string>
     <string name="ai_session_fix_ping_fmt">Το υψηλό jitter (%1$dms) επηρέασε τη σταθερότητα — αλλάξτε σε Wi-Fi 5 GHz ή πλησιάστε το router πριν από ranked αγώνες.</string>
     <string name="ai_session_fix_balanced_fmt">Ο ρυθμός υλικού ήταν ισορροπημένος σε CPU, μνήμη και δίκτυο — έχετε περιθώριο να δοκιμάσετε υψηλότερες υφές%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">ή παιχνίδι χαμηλής καθυστέρησης %1$dms</string>
-    <string name="ai_session_output_fmt">• Περιοριστικός Παράγοντας: Το %1$s έριξε περισσότερο την απόδοση. %2$s\n• Τηλεμετρία Συνεδρίας: Μέγιστη %3$s, ελάχιστη ελεύθερη RAM %4$d%%%, μέσο ping %5$s.\n• Πριν τον Επόμενο Αγώνα: %6$s</string>
+    <string name="ai_session_output_fmt">• Περιοριστικός Παράγοντας: Το %1$s έριξε περισσότερο την απόδοση. %2$s\n• Τηλεμετρία Συνεδρίας: Μέγιστη %3$s, ελάχιστη ελεύθερη RAM %4$d%%, μέσο ping %5$s.\n• Πριν τον Επόμενο Αγώνα: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms jitter)</string>
     <string name="ai_qa_fps_temp_fmt">Ο θερμικός περιορισμός (%1$s°C) πιθανόν περιορίζει τους χρονισμούς της GPU.</string>
-    <string name="ai_qa_fps_ram_fmt">Η χαμηλή ελεύθερη μνήμη (%1$d%%% ελεύθερη από %2$s GB) προκαλεί κολλήματα από σελιδοποίηση παρασκηνίου.</string>
-    <string name="ai_qa_fps_default_fmt">Η μείωση σκιών και post-processing κάτω από Ultra συνήθως εξαλείφει τις πτώσεις 1%%% low σε %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• Έλεγχος Πτώσεων Καρέ: %1$s\n• Όριο Στόχος: Κλειδώστε τα καρέ στα %2$s fps αντί για \"Χωρίς όριο\" ώστε η GPU να θερμαίνεται πιο αργά.\n• Γρήγορη Λύση: Χρησιμοποιήστε Ενίσχυση Turbo στον Πίνακα και κρατήστε το HUD ενεργό για να εντοπίζετε πτώσεις RAM κάτω από %3$d%%%.</string>
-    <string name="ai_qa_heat_out_fmt">• Ζωντανή Θερμική Ένδειξη: Η μπαταρία είναι %1$s (φόρτιση=%2$s).\n• Ασφαλές Εύρος: Κρατήστε τις συνεδρίες κάτω από 39°C· συνεχείς θερμοκρασίες 41°C+ προκαλούν μείωση χρονισμού CPU/GPU.\n• Κινήσεις Ψύξης: Μην κάνετε ταχεία φόρτιση παίζοντας, ενεργοποιήστε τον Αυτόματο Περιοριστή Eco και μειώστε τη φωτεινότητα κατά ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">Η χαμηλή ελεύθερη μνήμη (%1$d%% ελεύθερη από %2$s GB) προκαλεί κολλήματα από σελιδοποίηση παρασκηνίου.</string>
+    <string name="ai_qa_fps_default_fmt">Η μείωση σκιών και post-processing κάτω από Ultra συνήθως εξαλείφει τις πτώσεις 1%% low σε %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• Έλεγχος Πτώσεων Καρέ: %1$s\n• Όριο Στόχος: Κλειδώστε τα καρέ στα %2$s fps αντί για \"Χωρίς όριο\" ώστε η GPU να θερμαίνεται πιο αργά.\n• Γρήγορη Λύση: Χρησιμοποιήστε Ενίσχυση Turbo στον Πίνακα και κρατήστε το HUD ενεργό για να εντοπίζετε πτώσεις RAM κάτω από %3$d%%.</string>
+    <string name="ai_qa_heat_out_fmt">• Ζωντανή Θερμική Ένδειξη: Η μπαταρία είναι %1$s (φόρτιση=%2$s).\n• Ασφαλές Εύρος: Κρατήστε τις συνεδρίες κάτω από 39°C· συνεχείς θερμοκρασίες 41°C+ προκαλούν μείωση χρονισμού CPU/GPU.\n• Κινήσεις Ψύξης: Μην κάνετε ταχεία φόρτιση παίζοντας, ενεργοποιήστε τον Αυτόματο Περιοριστή Eco και μειώστε τη φωτεινότητα κατά ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">δεν αναφέρεται</string>
-    <string name="ai_qa_ping_out_fmt">• Ζωντανό Δίκτυο: Το τρέχον RTT είναι %1$s με %2$s%%% απώλεια πακέτων%3$s.\n• Μείωση Jitter: Αλλάξτε από Wi-Fi 2.4 GHz (κοινό με Bluetooth) σε Wi-Fi 5 GHz ή απενεργοποιήστε τον συγχρονισμό φωτογραφιών cloud κατά το gaming.\n• Έλεγχος Αγώνα: Παρακολουθήστε το γράφημα ping 2 λεπτών στον Πίνακα για αιχμές άνω των 100ms πριν την ουρά.</string>
+    <string name="ai_qa_ping_out_fmt">• Ζωντανό Δίκτυο: Το τρέχον RTT είναι %1$s με %2$s%% απώλεια πακέτων%3$s.\n• Μείωση Jitter: Αλλάξτε από Wi-Fi 2.4 GHz (κοινό με Bluetooth) σε Wi-Fi 5 GHz ή απενεργοποιήστε τον συγχρονισμό φωτογραφιών cloud κατά το gaming.\n• Έλεγχος Αγώνα: Παρακολουθήστε το γράφημα ping 2 λεπτών στον Πίνακα για αιχμές άνω των 100ms πριν την ουρά.</string>
     <string name="ai_qa_ping_recent_fmt">(πρόσφατος μ.ό. %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Ανανέωση vs Ενέργεια: Η οθόνη τρέχει στα %1$s και η μπαταρία είναι %2$s. Η μείωση των FPS στα 60 Hz εξοικονομεί περίπου 18–25%%% μπαταρία ανά ώρα.\n• Έξυπνος Περιοριστής: Ενεργοποιήστε τον Αυτόματο Περιοριστή Eco στις Ρυθμίσεις HUD ώστε το PlayVitals να μεταβαίνει σε Eco 60 Hz σε χαμηλή μπαταρία.\n• Φόρτος GPU: Η μείωση κλίμακας απόδοσης στο 85%%% μειώνει αισθητά την κατανάλωση GPU με ελάχιστη απώλεια ευκρίνειας.</string>
+    <string name="ai_qa_battery_out_fmt">• Ανανέωση vs Ενέργεια: Η οθόνη τρέχει στα %1$s και η μπαταρία είναι %2$s. Η μείωση των FPS στα 60 Hz εξοικονομεί περίπου 18–25%% μπαταρία ανά ώρα.\n• Έξυπνος Περιοριστής: Ενεργοποιήστε τον Αυτόματο Περιοριστή Eco στις Ρυθμίσεις HUD ώστε το PlayVitals να μεταβαίνει σε Eco 60 Hz σε χαμηλή μπαταρία.\n• Φόρτος GPU: Η μείωση κλίμακας απόδοσης στο 85%% μειώνει αισθητά την κατανάλωση GPU με ελάχιστη απώλεια ευκρίνειας.</string>
     <string name="ai_reflex_need_more_fmt">Ολοκληρώστε 3+ προσπάθειες %1$s ώστε ο προπονητής συσκευής να αναλύσει τη συνέπεια και την τάση αντίδρασής σας.</string>
     <string name="ai_reflex_keep_logging">Συνεχίστε να καταγράφετε προσπάθειες για μέτρηση της συνέπειας από βολή σε βολή.</string>
     <string name="ai_reflex_steady_fmt">Εξαιρετική συνέπεια (εύρος ±%1$s) — η μυϊκή σας μνήμη είναι σταθερή.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Εκκινήστε ένα παιχνίδι με ενεργό HUD για να καταγράψετε την πρώτη σας συνεδρία.</string>
     <string name="latency_elevated">Η καθυστέρηση δικτύου είναι αυξημένη</string>
     <string name="latency_optimal">Η καθυστέρηση δικτύου είναι βέλτιστη</string>
-    <string name="latency_desc_fmt">Ζωντανό RTT προς δημόσιους διακομιστές DNS (%1$s%%% απώλεια πακέτων). Πλησιάστε το Wi-Fi router ή αλλάξτε σε 5GHz για χαμηλότερη καθυστέρηση.</string>
+    <string name="latency_desc_fmt">Ζωντανό RTT προς δημόσιους διακομιστές DNS (%1$s%% απώλεια πακέτων). Πλησιάστε το Wi-Fi router ή αλλάξτε σε 5GHz για χαμηλότερη καθυστέρηση.</string>
     <string name="free_ram_now">Ελεύθερη RAM τώρα</string>
     <string name="ram_healthy_desc">Άφθονο διαθέσιμο περιθώριο για απαιτητικές υφές παιχνιδιών.</string>
     <string name="ram_tight_desc">Η μνήμη χρησιμοποιείται έντονα. Ο καθαρισμός cache παρασκηνίου μπορεί να μειώσει τα κολλήματα.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">ΘΕΡΜ °C</string>
     <string name="no_session_trends">Δεν Έχουν Καταγραφεί Τάσεις Συνεδριών Ακόμη</string>
     <string name="no_session_trends_desc">Εκκινήστε ένα παιχνίδι με ενεργό PlayVitals HUD για να παρακολουθείτε τη RAM &amp; τη θερμοκρασία διαχρονικά.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">ΣΥΝΕΔΡΙΑ</string>
     <string name="session_scores_title">ΒΑΘΜΟΛΟΓΙΕΣ ΣΥΝΕΔΡΙΑΣ</string>
     <string name="ping_stability_title">Σταθερότητα ping</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">ΕΞΑΓΩΓΗ PDF</string>
     <string name="export_json">ΕΞΑΓΩΓΗ JSON</string>
     <string name="btn_done">ΤΕΛΟΣ</string>
-    <string name="reading_mem_comfortable_fmt">Η ελεύθερη μνήμη παρέμεινε άνετη σε όλη τη συνεδρία (ελάχ. %1$d%%% ελεύθερη).</string>
-    <string name="reading_mem_dipped_fmt">Η ελεύθερη μνήμη έπεσε στο %1$d%%% κατά τις έντονες σκηνές.</string>
+    <string name="reading_mem_comfortable_fmt">Η ελεύθερη μνήμη παρέμεινε άνετη σε όλη τη συνεδρία (ελάχ. %1$d%% ελεύθερη).</string>
+    <string name="reading_mem_dipped_fmt">Η ελεύθερη μνήμη έπεσε στο %1$d%% κατά τις έντονες σκηνές.</string>
     <string name="reading_temp_cool_fmt">Η θερμοκρασία μπαταρίας παρέμεινε δροσερή (μέγ. %1$s°C).</string>
     <string name="reading_temp_warm_fmt">Η θερμοκρασία μπαταρίας έφτασε τους %1$s°C υπό συνεχή φόρτο.</string>
     <string name="reading_temp_unavailable">Ο αισθητήρας θερμοκρασίας μπαταρίας δεν ήταν διαθέσιμος σε αυτή τη συνεδρία.</string>

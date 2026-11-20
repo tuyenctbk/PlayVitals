@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d Nhân</string>
     <string name="game_mode_badge_on">CHẾ ĐỘ GAME BẬT</string>
     <string name="game_mode_badge_std">TIÊU CHUẨN</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">Pin</string>
     <string name="dash_thermals_label">Nhiệt độ</string>
     <string name="thermals_cool_fmt">%1$s°C • Mát</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">CHỈ SỐ ĐO LƯỜNG</string>
     <string name="pdf_avg_latency_fmt">• Độ trễ mạng trung bình: %1$d ms (Dao động: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Độ trễ mạng trung bình: -- (Ngoại tuyến)</string>
-    <string name="pdf_min_ram_fmt">• RAM trống tối thiểu: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• RAM trống tối thiểu: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Nhiệt độ pin cao nhất: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Nhiệt độ pin cao nhất: -- (Cảm biến K/C)</string>
     <string name="pdf_session_summary">TÓM TẮT PHIÊN</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Các thiết lập sẵn và hướng dẫn dựa trên thông số phần cứng thực tế và nhật ký phiên của bạn — miễn phí mặc định trên thiết bị, hỗ trợ tùy chọn đám mây BYOK Gemini.</string>
     <string name="ai_mode_local_name">Động cơ Thông minh Trên Thiết bị</string>
     <string name="ai_mode_local_badge">MIỄN PHÍ TRÊN MÁY</string>
-    <string name="ai_mode_local_desc">Miễn phí 100% &amp; ngoại tuyến. Sử dụng thông số phần cứng, dư địa nhiệt và xu hướng phiên lưu trong Room.</string>
+    <string name="ai_mode_local_desc" formatted="false">Miễn phí 100% &amp; ngoại tuyến. Sử dụng thông số phần cứng, dư địa nhiệt và xu hướng phiên lưu trong Room.</string>
     <string name="ai_mode_byok_name">Đám mây BYOK Gemini</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">Sử dụng khóa API Gemini Google AI Studio cá nhân của bạn. Tự động chuyển về xử lý trên thiết bị nếu hết hạn mức hoặc ngoại tuyến.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Phản hồi không mong đợi (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Lỗi mạng khi kiểm tra khóa: %1$s</string>
     <string name="ai_offline_status">Ngoại tuyến</string>
-    <string name="ai_local_scale_comp">Shader Trung bình/Cân bằng ở tỷ lệ 90% để thời gian khung hình ổn định thay vì tụt khi giao tranh.</string>
-    <string name="ai_local_scale_flagship_fmt">Độ phân giải gốc 100%%% (%1$s) với kết cấu Cao và đổ bóng Mềm.</string>
-    <string name="ai_local_scale_mid_fmt">Tỷ lệ kết xuất 85–90%%% (%1$s) với kết cấu Trung bình và đổ bóng Thấp.</string>
-    <string name="ai_local_scale_low">Tỷ lệ kết xuất 75% với đổ bóng Thấp, tắt MSAA và thảm thực vật tối thiểu.</string>
+    <string name="ai_local_scale_comp" formatted="false">Shader Trung bình/Cân bằng ở tỷ lệ 90% để thời gian khung hình ổn định thay vì tụt khi giao tranh.</string>
+    <string name="ai_local_scale_flagship_fmt">Độ phân giải gốc 100%% (%1$s) với kết cấu Cao và đổ bóng Mềm.</string>
+    <string name="ai_local_scale_mid_fmt">Tỷ lệ kết xuất 85–90%% (%1$s) với kết cấu Trung bình và đổ bóng Thấp.</string>
+    <string name="ai_local_scale_low" formatted="false">Tỷ lệ kết xuất 75% với đổ bóng Thấp, tắt MSAA và thảm thực vật tối thiểu.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Cảnh báo Nhiệt độ (%1$s°C khi đang sạc): rút sạc và giới hạn FPS ở 60 Hz để ngăn giảm xung GPU.</string>
     <string name="ai_local_thermal_warm_fmt">Thiết bị đang ấm (%1$s°C): hạ một mức FPS (60 Hz) và giảm đổ bóng xuống Thấp.</string>
-    <string name="ai_local_thermal_cool_fmt">Nhiệt độ mát (%1$s°C): an toàn để chạy %2$s; bật Tự động giới hạn Eco dưới 25%%% pin.</string>
+    <string name="ai_local_thermal_cool_fmt">Nhiệt độ mát (%1$s°C): an toàn để chạy %2$s; bật Tự động giới hạn Eco dưới 25%% pin.</string>
     <string name="ai_local_thermal_unknown_fmt">Đặt mục tiêu giới hạn khung hình %1$s và giữ Bộ giới hạn Tần số Eco sẵn sàng cho các phiên chơi dài.</string>
-    <string name="ai_local_ram_tight_fmt">RAM trống đang ít (%1$d%%% trên %2$s GB). Chạy Tăng tốc Turbo &amp; đóng trình duyệt chạy nền trước khi mở game.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% trên %2$s GB RAM hiện đang trống — dư địa thoải mái cho việc nạp kết cấu.</string>
-    <string name="ai_local_hist_game_fmt">Lịch sử %1$s: RAM trống tối thiểu %2$d%%%, đỉnh nhiệt %3$s, ping TB %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">RAM trống đang ít (%1$d%% trên %2$s GB). Chạy Tăng tốc Turbo &amp; đóng trình duyệt chạy nền trước khi mở game.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% trên %2$s GB RAM hiện đang trống — dư địa thoải mái cho việc nạp kết cấu.</string>
+    <string name="ai_local_hist_game_fmt">Lịch sử %1$s: RAM trống tối thiểu %2$d%%, đỉnh nhiệt %3$s, ping TB %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Điểm trung bình 5 phiên gần đây là %1$d/100 (RTT TB %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% mất gói</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% mất gói</string>
     <string name="ai_local_hist_empty_fmt">Ping trực tiếp là %1$s. Hãy bật HUD Game trong lần mở đầu tiên để xây dựng dữ liệu tinh chỉnh theo từng trò chơi.</string>
     <string name="ai_idle_status">nhàn rỗi</string>
     <string name="ai_local_hw_output_fmt">• Đồ họa &amp; Tỷ lệ: Với %1$s%2$s, hãy dùng %3$s\n• Khung hình &amp; Nhiệt độ: %4$s\n• Luồng Bộ nhớ: %5$s\n• Phân tích Đo lường: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Ổn định trong khoảng ±3 điểm so với lần chạy gần nhất.</string>
     <string name="ai_session_delta_baseline_fmt">Đã ghi nhận phiên cơ sở cho %1$s.</string>
     <string name="ai_session_fix_temp">Hạ đổ bóng/hiệu ứng xuống một mức và tháo ốp lưng dày hoặc tránh vừa sạc vừa chơi để giảm 2–4°C.</string>
-    <string name="ai_session_fix_mem">Bật Chế độ Game &gt; Dọn Bộ nhớ trước khi vào game để giữ RAM trống trên 30% khi tải bản đồ.</string>
+    <string name="ai_session_fix_mem" formatted="false">Bật Chế độ Game &gt; Dọn Bộ nhớ trước khi vào game để giữ RAM trống trên 30% khi tải bản đồ.</string>
     <string name="ai_session_fix_ping_fmt">Dao động mạng cao (%1$dms) làm giảm độ ổn định — hãy chuyển sang Wi-Fi 5 GHz hoặc đến gần bộ định tuyến hơn trước trận đấu hạng.</string>
     <string name="ai_session_fix_balanced_fmt">Nhịp độ phần cứng cân bằng giữa CPU, bộ nhớ và mạng — bạn có dư địa để thử nghiệm kết cấu cao hơn%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">hoặc chơi độ trễ thấp %1$dms</string>
-    <string name="ai_session_output_fmt">• Yếu tố Giới hạn: %1$s kéo hiệu suất phiên xuống nhiều nhất. %2$s\n• Đo lường Phiên: Đỉnh nhiệt %3$s, RAM trống thấp nhất %4$d%%%, ping TB %5$s.\n• Trước Trận Tiếp theo: %6$s</string>
+    <string name="ai_session_output_fmt">• Yếu tố Giới hạn: %1$s kéo hiệu suất phiên xuống nhiều nhất. %2$s\n• Đo lường Phiên: Đỉnh nhiệt %3$s, RAM trống thấp nhất %4$d%%, ping TB %5$s.\n• Trước Trận Tiếp theo: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms dao động)</string>
     <string name="ai_qa_fps_temp_fmt">Giảm xung do nhiệt (%1$s°C) có khả năng đang giới hạn xung nhịp GPU.</string>
-    <string name="ai_qa_fps_ram_fmt">Bộ nhớ trống thấp (%1$d%%% trống trên %2$s GB) gây khựng do phân trang nền.</string>
-    <string name="ai_qa_fps_default_fmt">Giảm đổ bóng và hậu kỳ dưới mức Ultra thường loại bỏ hiện tượng tụt khung hình 1%%% thấp nhất trên %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• Kiểm tra Tụt khung hình: %1$s\n• Giới hạn Mục tiêu: Khóa tốc độ khung hình ở %2$s fps thay vì \"Không giới hạn\" để GPU nóng chậm hơn.\n• Mẹo Nhanh: Dùng Tăng tốc Turbo trên Bảng điều khiển và bật HUD Game để phát hiện RAM giảm dưới %3$d%%%.</string>
-    <string name="ai_qa_heat_out_fmt">• Chỉ số Nhiệt Trực tiếp: Pin hiện ở mức %1$s (đang sạc=%2$s).\n• Ngưỡng An toàn: Giữ phiên chơi dưới 39°C; duy trì trên 41°C+ khiến bộ điều nhiệt Android hạ xung CPU/GPU.\n• Giải pháp Hạ nhiệt: Không sạc nhanh khi chơi game, BẬT Tự động giới hạn Eco và giảm độ sáng màn hình khoảng ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">Bộ nhớ trống thấp (%1$d%% trống trên %2$s GB) gây khựng do phân trang nền.</string>
+    <string name="ai_qa_fps_default_fmt">Giảm đổ bóng và hậu kỳ dưới mức Ultra thường loại bỏ hiện tượng tụt khung hình 1%% thấp nhất trên %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• Kiểm tra Tụt khung hình: %1$s\n• Giới hạn Mục tiêu: Khóa tốc độ khung hình ở %2$s fps thay vì \"Không giới hạn\" để GPU nóng chậm hơn.\n• Mẹo Nhanh: Dùng Tăng tốc Turbo trên Bảng điều khiển và bật HUD Game để phát hiện RAM giảm dưới %3$d%%.</string>
+    <string name="ai_qa_heat_out_fmt">• Chỉ số Nhiệt Trực tiếp: Pin hiện ở mức %1$s (đang sạc=%2$s).\n• Ngưỡng An toàn: Giữ phiên chơi dưới 39°C; duy trì trên 41°C+ khiến bộ điều nhiệt Android hạ xung CPU/GPU.\n• Giải pháp Hạ nhiệt: Không sạc nhanh khi chơi game, BẬT Tự động giới hạn Eco và giảm độ sáng màn hình khoảng ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">không báo cáo</string>
-    <string name="ai_qa_ping_out_fmt">• Mạng Trực tiếp: RTT hiện tại là %1$s với %2$s%%% mất gói%3$s.\n• Giảm Dao động: Chuyển từ Wi-Fi 2.4 GHz (dùng chung với Bluetooth) sang Wi-Fi 5 GHz hoặc tắt đồng bộ ảnh đám mây chạy nền khi đấu hạng.\n• Kiểm tra Trận đấu: Quan sát biểu đồ sóng ping 2 phút trên Bảng điều khiển để phát hiện các đỉnh vượt 100ms trước khi tìm trận.</string>
+    <string name="ai_qa_ping_out_fmt">• Mạng Trực tiếp: RTT hiện tại là %1$s với %2$s%% mất gói%3$s.\n• Giảm Dao động: Chuyển từ Wi-Fi 2.4 GHz (dùng chung với Bluetooth) sang Wi-Fi 5 GHz hoặc tắt đồng bộ ảnh đám mây chạy nền khi đấu hạng.\n• Kiểm tra Trận đấu: Quan sát biểu đồ sóng ping 2 phút trên Bảng điều khiển để phát hiện các đỉnh vượt 100ms trước khi tìm trận.</string>
     <string name="ai_qa_ping_recent_fmt">(TB gần đây %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Tần số quét vs Pin: Màn hình đang chạy ở %1$s và pin còn %2$s. Giảm FPS trong game xuống 60 Hz tiết kiệm khoảng 18–25%%% pin mỗi giờ.\n• Bộ giới hạn Thông minh: Bật Tự động giới hạn tần số quét Eco trong Cài đặt HUD để PlayVitals chuyển sang Eco 60 Hz khi pin yếu.\n• Tải GPU: Giảm tỷ lệ kết xuất xuống 85%%% giúp giảm đáng kể công suất GPU mà ít mất độ sắc nét.</string>
+    <string name="ai_qa_battery_out_fmt">• Tần số quét vs Pin: Màn hình đang chạy ở %1$s và pin còn %2$s. Giảm FPS trong game xuống 60 Hz tiết kiệm khoảng 18–25%% pin mỗi giờ.\n• Bộ giới hạn Thông minh: Bật Tự động giới hạn tần số quét Eco trong Cài đặt HUD để PlayVitals chuyển sang Eco 60 Hz khi pin yếu.\n• Tải GPU: Giảm tỷ lệ kết xuất xuống 85%% giúp giảm đáng kể công suất GPU mà ít mất độ sắc nét.</string>
     <string name="ai_reflex_need_more_fmt">Hoàn thành từ 3 lần chạy %1$s trở lên để huấn luyện viên trên thiết bị phân tích độ ổn định và xu hướng phản xạ của bạn.</string>
     <string name="ai_reflex_keep_logging">Tiếp tục ghi lại các lần chạy để đo lường độ ổn định giữa các lượt thử.</string>
     <string name="ai_reflex_steady_fmt">Độ ổn định cực kỳ vững vàng (biên độ ±%1$s) — trí nhớ cơ bắp của bạn rất ổn định.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Mở trò chơi với HUD được bật để ghi lại phiên đầu tiên của bạn.</string>
     <string name="latency_elevated">Độ trễ mạng đang cao</string>
     <string name="latency_optimal">Độ trễ mạng tối ưu</string>
-    <string name="latency_desc_fmt">RTT trực tiếp tới máy chủ DNS công cộng (%1$s%%% mất gói). Di chuyển lại gần bộ định tuyến Wi-Fi hoặc chuyển sang 5GHz sẽ giúp giảm độ trễ.</string>
+    <string name="latency_desc_fmt">RTT trực tiếp tới máy chủ DNS công cộng (%1$s%% mất gói). Di chuyển lại gần bộ định tuyến Wi-Fi hoặc chuyển sang 5GHz sẽ giúp giảm độ trễ.</string>
     <string name="free_ram_now">RAM trống hiện tại</string>
     <string name="ram_healthy_desc">Còn nhiều dư địa bộ nhớ cho các kết cấu đồ họa nặng.</string>
     <string name="ram_tight_desc">Bộ nhớ đang được sử dụng cao. Dọn bộ nhớ đệm nền có thể giúp giảm giật khựng.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">NHIỆT °C</string>
     <string name="no_session_trends">Chưa có Xu hướng Phiên nào được Ghi</string>
     <string name="no_session_trends_desc">Mở trò chơi khi đã bật HUD PlayVitals để theo dõi hiệu năng RAM &amp; nhiệt độ theo thời gian.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">PHIÊN</string>
     <string name="session_scores_title">ĐIỂM PHIÊN CHƠI</string>
     <string name="ping_stability_title">Độ ổn định ping</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">XUẤT PDF</string>
     <string name="export_json">XUẤT JSON</string>
     <string name="btn_done">XONG</string>
-    <string name="reading_mem_comfortable_fmt">Bộ nhớ trống duy trì thoải mái suốt phiên (tối thiểu %1$d%%% trống).</string>
-    <string name="reading_mem_dipped_fmt">Bộ nhớ trống giảm xuống %1$d%%% trong các cảnh đồ họa nặng.</string>
+    <string name="reading_mem_comfortable_fmt">Bộ nhớ trống duy trì thoải mái suốt phiên (tối thiểu %1$d%% trống).</string>
+    <string name="reading_mem_dipped_fmt">Bộ nhớ trống giảm xuống %1$d%% trong các cảnh đồ họa nặng.</string>
     <string name="reading_temp_cool_fmt">Nhiệt độ pin duy trì mát mẻ (cao nhất %1$s°C).</string>
     <string name="reading_temp_warm_fmt">Nhiệt độ pin đạt %1$s°C khi chịu tải liên tục.</string>
     <string name="reading_temp_unavailable">Cảm biến nhiệt độ pin không khả dụng trong phiên này.</string>

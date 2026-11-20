@@ -326,8 +326,8 @@ private fun InsightCard(
                     mod
                         .bounceClickScale()
                         .clip(RoundedCornerShape(16.dp))
-                        .clickable { onClick() }
                         .tvFocusHighlight(shape = RoundedCornerShape(16.dp))
+                        .clickable { onClick() }
                 } else mod
             }
     ) {

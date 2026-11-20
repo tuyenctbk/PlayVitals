@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d คอร์</string>
     <string name="game_mode_badge_on">โหมดเกมเปิดอยู่</string>
     <string name="game_mode_badge_std">มาตรฐาน</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">แบตเตอรี่</string>
     <string name="dash_thermals_label">ความร้อน</string>
     <string name="thermals_cool_fmt">%1$s°C • เย็น</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">ค่าที่อ่านได้จากการวัด</string>
     <string name="pdf_avg_latency_fmt">• ความหน่วงเครือข่ายเฉลี่ย: %1$d ms (จิตเตอร์: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• ความหน่วงเครือข่ายเฉลี่ย: -- (ออฟไลน์)</string>
-    <string name="pdf_min_ram_fmt">• RAM ว่างต่ำสุด: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• RAM ว่างต่ำสุด: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• อุณหภูมิแบตเตอรี่สูงสุด: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• อุณหภูมิแบตเตอรี่สูงสุด: -- (ไม่มีข้อมูลเซ็นเซอร์)</string>
     <string name="pdf_session_summary">สรุปเซสชัน</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">พรีเซ็ตและคำแนะนำอ้างอิงจากสเปกฮาร์ดแวร์จริงและบันทึกเซสชันของคุณ — ทำงานฟรีในเครื่องเป็นค่าเริ่มต้น พร้อมรองรับคลาวด์ BYOK Gemini เป็นทางเลือก</string>
     <string name="ai_mode_local_name">เอนจินอัจฉริยะในเครื่อง</string>
     <string name="ai_mode_local_badge">ฟรีในเครื่อง</string>
-    <string name="ai_mode_local_desc">ฟรีและออฟไลน์ 100% ใช้สเปกฮาร์ดแวร์ ความร้อนสำรอง และแนวโน้มเซสชันที่บันทึกไว้ในเครื่องของคุณ</string>
+    <string name="ai_mode_local_desc" formatted="false">ฟรีและออฟไลน์ 100% ใช้สเปกฮาร์ดแวร์ ความร้อนสำรอง และแนวโน้มเซสชันที่บันทึกไว้ในเครื่องของคุณ</string>
     <string name="ai_mode_byok_name">คลาวด์ BYOK Gemini</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">ใช้คีย์ Gemini API จาก Google AI Studio ส่วนตัวของคุณ และจะสลับกลับมาใช้เอนจินในเครื่องโดยอัตโนมัติหากถึงขีดจำกัดโควต้าหรือออฟไลน์</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">การตอบกลับที่ไม่คาดคิด (HTTP %1$d)</string>
     <string name="byok_test_network_error_fmt">เกิดข้อผิดพลาดเครือข่ายขณะตรวจสอบคีย์: %1$s</string>
     <string name="ai_offline_status">ออฟไลน์</string>
-    <string name="ai_local_scale_comp">เชดเดอร์ระดับปานกลาง/สมดุลที่สเกล 90% เพื่อให้เวลาเฟรมคงที่แทนที่จะกระตุกระหว่างการปะทะ</string>
-    <string name="ai_local_scale_flagship_fmt">ความละเอียดจริง 100%%% (%1$s) พร้อมพื้นผิวระดับสูงและเงานุ่มนวล</string>
-    <string name="ai_local_scale_mid_fmt">สเกลการเรนเดอร์ 85–90%%% (%1$s) พร้อมพื้นผิวระดับปานกลางและเงาระดับต่ำ</string>
-    <string name="ai_local_scale_low">สเกลการเรนเดอร์ 75% พร้อมเงาระดับต่ำ ปิด MSAA และลดรายละเอียดใบไม้ให้น้อยที่สุด</string>
+    <string name="ai_local_scale_comp" formatted="false">เชดเดอร์ระดับปานกลาง/สมดุลที่สเกล 90% เพื่อให้เวลาเฟรมคงที่แทนที่จะกระตุกระหว่างการปะทะ</string>
+    <string name="ai_local_scale_flagship_fmt">ความละเอียดจริง 100%% (%1$s) พร้อมพื้นผิวระดับสูงและเงานุ่มนวล</string>
+    <string name="ai_local_scale_mid_fmt">สเกลการเรนเดอร์ 85–90%% (%1$s) พร้อมพื้นผิวระดับปานกลางและเงาระดับต่ำ</string>
+    <string name="ai_local_scale_low" formatted="false">สเกลการเรนเดอร์ 75% พร้อมเงาระดับต่ำ ปิด MSAA และลดรายละเอียดใบไม้ให้น้อยที่สุด</string>
     <string name="ai_local_thermal_alert_charging_fmt">แจ้งเตือนความร้อน (%1$s°C ขณะชาร์จ): ถอดสายชาร์จและจำกัด FPS ไว้ที่ 60 Hz เพื่อหยุดการลดความเร็วของ GPU</string>
     <string name="ai_local_thermal_warm_fmt">อุปกรณ์เริ่มอุ่นแล้ว (%1$s°C): ลดระดับ FPS ลงหนึ่งขั้น (60 Hz) และปรับเงาเป็นระดับต่ำ</string>
-    <string name="ai_local_thermal_cool_fmt">ความร้อนยังเย็นอยู่ (%1$s°C): สามารถดันไปที่ %2$s ได้อย่างปลอดภัย และเปิดตัวจำกัด Eco อัตโนมัติเมื่อแบตเตอรี่ต่ำกว่า 25%%%</string>
+    <string name="ai_local_thermal_cool_fmt">ความร้อนยังเย็นอยู่ (%1$s°C): สามารถดันไปที่ %2$s ได้อย่างปลอดภัย และเปิดตัวจำกัด Eco อัตโนมัติเมื่อแบตเตอรี่ต่ำกว่า 25%%</string>
     <string name="ai_local_thermal_unknown_fmt">ตั้งเป้าหมายขีดจำกัดเฟรมที่ %1$s และเปิดเตรียมตัวจำกัดอัตรารีเฟรช Eco ไว้สำหรับการเล่นระยะยาว</string>
-    <string name="ai_local_ram_tight_fmt">RAM ว่างค่อนข้างตึงตัว (%1$d%%% จาก %2$s GB) กดเร่งความเร็วและปิดเบราว์เซอร์ในพื้นหลังก่อนเริ่มเกม</string>
-    <string name="ai_local_ram_ample_fmt">ขณะนี้มี RAM ว่าง %1$d%%% จาก %2$s GB — มีพื้นที่สำรองเพียงพอสำหรับการโหลดพื้นผิวความละเอียดสูง</string>
-    <string name="ai_local_hist_game_fmt">ประวัติของ %1$s: RAM ว่างต่ำสุด %2$d%%%, อุณหภูมิสูงสุด %3$s, ปิงเฉลี่ย %4$s</string>
+    <string name="ai_local_ram_tight_fmt">RAM ว่างค่อนข้างตึงตัว (%1$d%% จาก %2$s GB) กดเร่งความเร็วและปิดเบราว์เซอร์ในพื้นหลังก่อนเริ่มเกม</string>
+    <string name="ai_local_ram_ample_fmt">ขณะนี้มี RAM ว่าง %1$d%% จาก %2$s GB — มีพื้นที่สำรองเพียงพอสำหรับการโหลดพื้นผิวความละเอียดสูง</string>
+    <string name="ai_local_hist_game_fmt">ประวัติของ %1$s: RAM ว่างต่ำสุด %2$d%%, อุณหภูมิสูงสุด %3$s, ปิงเฉลี่ย %4$s</string>
     <string name="ai_local_hist_recent_fmt">คะแนนเฉลี่ย 5 เซสชันล่าสุดคือ %1$d/100 (RTT เฉลี่ย %2$s%3$s)</string>
-    <string name="ai_local_hist_loss_fmt">, แพ็กเก็ตสูญหาย %1$s%%%</string>
+    <string name="ai_local_hist_loss_fmt">, แพ็กเก็ตสูญหาย %1$s%%</string>
     <string name="ai_local_hist_empty_fmt">ปิงสดอยู่ที่ %1$s เปิดใช้งาน HUD เกมไว้ในการเล่นครั้งแรกเพื่อสร้างข้อมูลการปรับแต่งเฉพาะเกม</string>
     <string name="ai_idle_status">ว่าง</string>
     <string name="ai_local_hw_output_fmt">• กราฟิกและสเกล: สำหรับ %1$s%2$s ให้ใช้ %3$s\n• อัตราเฟรมและความร้อน: %4$s\n• ไปป์ไลน์หน่วยความจำ: %5$s\n• ข้อมูลเชิงลึกจากการวัด: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">สม่ำเสมออยู่ในช่วง ±3 คะแนนจากการเล่นครั้งล่าสุดของคุณ</string>
     <string name="ai_session_delta_baseline_fmt">บันทึกเซสชันพื้นฐานสำหรับ %1$s แล้ว</string>
     <string name="ai_session_fix_temp">ลดเงา/เอฟเฟกต์ลงหนึ่งระดับ และถอดเคสหนาหรือหลีกเลี่ยงการชาร์จขณะเล่นเพื่อลดอุณหภูมิลง 2–4°C</string>
-    <string name="ai_session_fix_mem">เปิดใช้ โหมดเกม &gt; ล้างหน่วยความจำ ก่อนเริ่มเกมเพื่อให้มี RAM ว่างมากกว่า 30% ระหว่างการโหลดแผนที่</string>
+    <string name="ai_session_fix_mem" formatted="false">เปิดใช้ โหมดเกม &gt; ล้างหน่วยความจำ ก่อนเริ่มเกมเพื่อให้มี RAM ว่างมากกว่า 30% ระหว่างการโหลดแผนที่</string>
     <string name="ai_session_fix_ping_fmt">จิตเตอร์ที่สูง (%1$dms) ส่งผลต่อความเสถียร — สลับไปใช้ Wi-Fi 5 GHz หรือขยับเข้าใกล้เราเตอร์มากขึ้นก่อนเข้าแมตช์จัดอันดับ</string>
     <string name="ai_session_fix_balanced_fmt">การทำงานของฮาร์ดแวร์มีความสมดุลทั้ง CPU หน่วยความจำ และเครือข่าย — คุณยังมีพื้นที่เหลือให้ทดสอบพื้นผิวที่คมชัดขึ้น%1$s</string>
     <string name="ai_session_fix_latency_clause_fmt">หรือการเล่นความหน่วงต่ำที่ %1$dms</string>
-    <string name="ai_session_output_fmt">• ปัจจัยจำกัด: %1$s ดึงคะแนนเซสชันนี้ลงมากที่สุด %2$s\n• ข้อมูลการวัดเซสชัน: อุณหภูมิสูงสุด %3$s, RAM ว่างต่ำสุด %4$d%%%, ปิงเฉลี่ย %5$s\n• ก่อนแมตช์ถัดไป: %6$s</string>
+    <string name="ai_session_output_fmt">• ปัจจัยจำกัด: %1$s ดึงคะแนนเซสชันนี้ลงมากที่สุด %2$s\n• ข้อมูลการวัดเซสชัน: อุณหภูมิสูงสุด %3$s, RAM ว่างต่ำสุด %4$d%%, ปิงเฉลี่ย %5$s\n• ก่อนแมตช์ถัดไป: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (จิตเตอร์ ±%2$dms)</string>
     <string name="ai_qa_fps_temp_fmt">การลดความเร็วเนื่องจากความร้อน (%1$s°C) น่าจะเป็นสาเหตุที่จำกัดสัญญาณนาฬิกาของ GPU</string>
-    <string name="ai_qa_fps_ram_fmt">หน่วยความจำว่างที่ต่ำ (ว่าง %1$d%%% จาก %2$s GB) ทำให้เกิดอาการกระตุกจากการสลับเพจหน่วยความจำในพื้นหลัง</string>
-    <string name="ai_qa_fps_default_fmt">การลดเงาและเอฟเฟกต์หลังการประมวลผลให้ต่ำกว่าระดับอัลตร้ามักจะช่วยขจัดอาการเฟรมตก 1%%% low บน %1$s ได้</string>
-    <string name="ai_qa_fps_out_fmt">• การตรวจสอบเฟรมตก: %1$s\n• ขีดจำกัดเป้าหมาย: ล็อกอัตราเฟรมไว้ที่ %2$s fps แทนการปล่อยไม่จำกัด เพื่อให้ความร้อนสะสมของ GPU ช้าลง\n• วิธีแก้ด่วน: ใช้การเร่งความเร็วในแดชบอร์ดและเปิด HUD เกมไว้เพื่อคอยดูจังหวะที่ RAM ลดต่ำกว่า %3$d%%%</string>
-    <string name="ai_qa_heat_out_fmt">• ค่าความร้อนสด: แบตเตอรี่อยู่ที่ %1$s ในขณะนี้ (การชาร์จ=%2$s)\n• ช่วงที่ปลอดภัย: รักษาอุณหภูมิเซสชันให้ต่ำกว่า 39°C การที่อุณหภูมิแช่อยู่ที่ 41°C+ จะทำให้ระบบควบคุมความร้อนของ Android ลดความเร็ว CPU/GPU\n• วิธีลดความร้อน: อย่าชาร์จเร็วขณะเล่นเกม เปิดตัวจำกัดอัตรารีเฟรช Eco อัตโนมัติ และลดความสว่างหน้าจอลง ~15%%%</string>
+    <string name="ai_qa_fps_ram_fmt">หน่วยความจำว่างที่ต่ำ (ว่าง %1$d%% จาก %2$s GB) ทำให้เกิดอาการกระตุกจากการสลับเพจหน่วยความจำในพื้นหลัง</string>
+    <string name="ai_qa_fps_default_fmt">การลดเงาและเอฟเฟกต์หลังการประมวลผลให้ต่ำกว่าระดับอัลตร้ามักจะช่วยขจัดอาการเฟรมตก 1%% low บน %1$s ได้</string>
+    <string name="ai_qa_fps_out_fmt">• การตรวจสอบเฟรมตก: %1$s\n• ขีดจำกัดเป้าหมาย: ล็อกอัตราเฟรมไว้ที่ %2$s fps แทนการปล่อยไม่จำกัด เพื่อให้ความร้อนสะสมของ GPU ช้าลง\n• วิธีแก้ด่วน: ใช้การเร่งความเร็วในแดชบอร์ดและเปิด HUD เกมไว้เพื่อคอยดูจังหวะที่ RAM ลดต่ำกว่า %3$d%%</string>
+    <string name="ai_qa_heat_out_fmt">• ค่าความร้อนสด: แบตเตอรี่อยู่ที่ %1$s ในขณะนี้ (การชาร์จ=%2$s)\n• ช่วงที่ปลอดภัย: รักษาอุณหภูมิเซสชันให้ต่ำกว่า 39°C การที่อุณหภูมิแช่อยู่ที่ 41°C+ จะทำให้ระบบควบคุมความร้อนของ Android ลดความเร็ว CPU/GPU\n• วิธีลดความร้อน: อย่าชาร์จเร็วขณะเล่นเกม เปิดตัวจำกัดอัตรารีเฟรช Eco อัตโนมัติ และลดความสว่างหน้าจอลง ~15%%</string>
     <string name="ai_qa_heat_not_reporting">ไม่รายงานค่า</string>
     <string name="ai_qa_ping_out_fmt">• สถานะเครือข่ายสด: RTT ปัจจุบันคือ %1$s โดยมีแพ็กเก็ตสูญหาย %2$s%%%3$s\n• การลดจิตเตอร์: สลับจาก Wi-Fi 2.4 GHz (ที่ใช้คลื่นร่วมกับบลูทูธ) ไปเป็น Wi-Fi 5 GHz หรือปิดการซิงค์รูปภาพคลาวด์ในพื้นหลังระหว่างเล่นเกมจัดอันดับ\n• การตรวจสอบก่อนเข้าคิว: ดูกราฟคลื่นปิง 2 นาทีบนแดชบอร์ดว่ามีจังหวะพุ่งเกิน 100ms หรือไม่ก่อนกดเข้าคิว</string>
     <string name="ai_qa_ping_recent_fmt">(ค่าเฉลี่ยล่าสุด %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• อัตรารีเฟรชเทียบกับพลังงาน: หน้าจอของคุณทำงานที่ %1$s และแบตเตอรี่อยู่ที่ %2$s การลด FPS ในเกมลงเหลือ 60 Hz จะช่วยประหยัดแบตเตอรี่ได้ประมาณ 18–25%%% ต่อชั่วโมง\n• ตัวจำกัดอัจฉริยะ: เปิดตัวจำกัดอัตรารีเฟรช Eco อัตโนมัติในการตั้งค่า HUD เพื่อให้ PlayVitals ปรับเป็น Eco 60 Hz เมื่อแบตเตอรี่เหลือน้อย\n• โหลดของ GPU: การลดสเกลการเรนเดอร์ลงเหลือ 85%%% ช่วยลดการใช้พลังงานของ GPU ได้อย่างชัดเจนโดยที่ความคมชัดลดลงเพียงเล็กน้อย</string>
+    <string name="ai_qa_battery_out_fmt">• อัตรารีเฟรชเทียบกับพลังงาน: หน้าจอของคุณทำงานที่ %1$s และแบตเตอรี่อยู่ที่ %2$s การลด FPS ในเกมลงเหลือ 60 Hz จะช่วยประหยัดแบตเตอรี่ได้ประมาณ 18–25%% ต่อชั่วโมง\n• ตัวจำกัดอัจฉริยะ: เปิดตัวจำกัดอัตรารีเฟรช Eco อัตโนมัติในการตั้งค่า HUD เพื่อให้ PlayVitals ปรับเป็น Eco 60 Hz เมื่อแบตเตอรี่เหลือน้อย\n• โหลดของ GPU: การลดสเกลการเรนเดอร์ลงเหลือ 85%% ช่วยลดการใช้พลังงานของ GPU ได้อย่างชัดเจนโดยที่ความคมชัดลดลงเพียงเล็กน้อย</string>
     <string name="ai_reflex_need_more_fmt">ฝึกซ้อม %1$s ให้ครบ 3 ครั้งขึ้นไปเพื่อให้โค้ชในเครื่องวิเคราะห์ความสม่ำเสมอและแนวโน้มปฏิกิริยาของคุณได้</string>
     <string name="ai_reflex_keep_logging">บันทึกการฝึกต่อไปเพื่อวัดความสม่ำเสมอในแต่ละจังหวะ</string>
     <string name="ai_reflex_steady_fmt">ความสม่ำเสมอที่ยอดเยี่ยม (ส่วนต่าง ±%1$s) — ความจำของกล้ามเนื้อของคุณนิ่งมาก</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">เปิดเกมโดยเปิดใช้งาน HUD เพื่อบันทึกเซสชันแรกของคุณ</string>
     <string name="latency_elevated">ความหน่วงเครือข่ายค่อนข้างสูง</string>
     <string name="latency_optimal">ความหน่วงเครือข่ายอยู่ในเกณฑ์เหมาะสม</string>
-    <string name="latency_desc_fmt">RTT สดไปยังเซิร์ฟเวอร์ DNS สาธารณะ (แพ็กเก็ตสูญหาย %1$s%%%) การขยับเข้าใกล้เราเตอร์ Wi-Fi หรือสลับไปใช้คลื่น 5GHz จะช่วยลดความหน่วงได้</string>
+    <string name="latency_desc_fmt">RTT สดไปยังเซิร์ฟเวอร์ DNS สาธารณะ (แพ็กเก็ตสูญหาย %1$s%%) การขยับเข้าใกล้เราเตอร์ Wi-Fi หรือสลับไปใช้คลื่น 5GHz จะช่วยลดความหน่วงได้</string>
     <string name="free_ram_now">RAM ว่างในขณะนี้</string>
     <string name="ram_healthy_desc">มีพื้นที่สำรองเหลือเฟือสำหรับพื้นผิวเกมที่ต้องการทรัพยากรสูง</string>
     <string name="ram_tight_desc">มีการใช้งานหน่วยความจำค่อนข้างหนัก การล้างแคชพื้นหลังอาจช่วยลดอาการกระตุกได้</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">อุณหภูมิ °C</string>
     <string name="no_session_trends">ยังไม่มีบันทึกแนวโน้มเซสชัน</string>
     <string name="no_session_trends_desc">เปิดเกมโดยเปิดใช้งาน PlayVitals HUD เพื่อติดตามประสิทธิภาพของ RAM และความร้อนเมื่อเวลาผ่านไป</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">เซสชัน</string>
     <string name="session_scores_title">คะแนนเซสชัน</string>
     <string name="ping_stability_title">ความเสถียรของปิง</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">ส่งออก PDF</string>
     <string name="export_json">ส่งออก JSON</string>
     <string name="btn_done">เสร็จสิ้น</string>
-    <string name="reading_mem_comfortable_fmt">หน่วยความจำว่างอยู่ในระดับที่เพียงพอตลอดทั้งเซสชัน (ว่างต่ำสุด %1$d%%%)</string>
-    <string name="reading_mem_dipped_fmt">หน่วยความจำว่างลดลงเหลือ %1$d%%% ในช่วงฉากที่มีการประมวลผลหนัก</string>
+    <string name="reading_mem_comfortable_fmt">หน่วยความจำว่างอยู่ในระดับที่เพียงพอตลอดทั้งเซสชัน (ว่างต่ำสุด %1$d%%)</string>
+    <string name="reading_mem_dipped_fmt">หน่วยความจำว่างลดลงเหลือ %1$d%% ในช่วงฉากที่มีการประมวลผลหนัก</string>
     <string name="reading_temp_cool_fmt">อุณหภูมิแบตเตอรี่เย็นตลอดการเล่น (สูงสุด %1$s°C)</string>
     <string name="reading_temp_warm_fmt">อุณหภูมิแบตเตอรี่แตะระดับ %1$s°C ภายใต้ภาระโหลดต่อเนื่อง</string>
     <string name="reading_temp_unavailable">ไม่สามารถใช้งานเซ็นเซอร์อุณหภูมิแบตเตอรี่ได้ในระหว่างเซสชันนี้</string>

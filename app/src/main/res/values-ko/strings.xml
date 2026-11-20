@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d 코어</string>
     <string name="game_mode_badge_on">게임 모드 ON</string>
     <string name="game_mode_badge_std">표준</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">배터리</string>
     <string name="dash_thermals_label">발열 상태</string>
     <string name="thermals_cool_fmt">%1$s°C • 쾌적</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">텔레메트리 측정값</string>
     <string name="pdf_avg_latency_fmt">• 평균 네트워크 지연 시간: %1$d ms (지터: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• 평균 네트워크 지연 시간: -- (오프라인)</string>
-    <string name="pdf_min_ram_fmt">• 최소 여유 RAM: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• 최소 여유 RAM: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• 최고 배터리 온도: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• 최고 배터리 온도: -- (센서 없음)</string>
     <string name="pdf_session_summary">세션 요약</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">프리셋과 코칭은 실제 하드웨어 사양과 세션 로그를 기반으로 합니다. 기본적으로 무료 온디바이스 엔진이 작동하며 선택적으로 BYOK Gemini 클라우드를 지원합니다.</string>
     <string name="ai_mode_local_name">온디바이스 스마트 엔진</string>
     <string name="ai_mode_local_badge">온디바이스 무료</string>
-    <string name="ai_mode_local_desc">100% 무료 및 오프라인. 기기의 하드웨어 사양, 발열 여유 공간 및 기록된 Room 세션 추이를 사용합니다.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% 무료 및 오프라인. 기기의 하드웨어 사양, 발열 여유 공간 및 기록된 Room 세션 추이를 사용합니다.</string>
     <string name="ai_mode_byok_name">BYOK Gemini 클라우드</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">개인의 Google AI Studio Gemini API 키를 사용합니다. 할당량 제한 또는 오프라인 시 온디바이스 엔진으로 자동 전환됩니다.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">예기치 않은 응답입니다 (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">키를 확인하는 중 네트워크 오류가 발생했습니다: %1$s</string>
     <string name="ai_offline_status">오프라인</string>
-    <string name="ai_local_scale_comp">교전 중 프레임이 떨어지지 않고 일정하게 유지되도록 90% 배율의 중간/균형 셰이더를 사용하세요.</string>
-    <string name="ai_local_scale_flagship_fmt">100%%% 네이티브 해상도(%1$s), 높은 텍스처 및 부드러운 그림자.</string>
-    <string name="ai_local_scale_mid_fmt">85–90%%% 렌더링 배율(%1$s), 중간 텍스처 및 낮은 그림자.</string>
-    <string name="ai_local_scale_low">75% 렌더링 배율, 낮은 그림자, MSAA 끄기 및 수풀 효과 최소화.</string>
+    <string name="ai_local_scale_comp" formatted="false">교전 중 프레임이 떨어지지 않고 일정하게 유지되도록 90% 배율의 중간/균형 셰이더를 사용하세요.</string>
+    <string name="ai_local_scale_flagship_fmt">100%% 네이티브 해상도(%1$s), 높은 텍스처 및 부드러운 그림자.</string>
+    <string name="ai_local_scale_mid_fmt">85–90%% 렌더링 배율(%1$s), 중간 텍스처 및 낮은 그림자.</string>
+    <string name="ai_local_scale_low" formatted="false">75% 렌더링 배율, 낮은 그림자, MSAA 끄기 및 수풀 효과 최소화.</string>
     <string name="ai_local_thermal_alert_charging_fmt">발열 경고 (충전 중 %1$s°C): GPU 쓰로틀링을 막으려면 충전기를 분리하고 FPS를 60 Hz로 제한하세요.</string>
     <string name="ai_local_thermal_warm_fmt">기기가 이미 따뜻합니다 (%1$s°C): FPS 등급을 한 단계 낮추고(60 Hz) 그림자를 \'낮음\'으로 내리세요.</string>
-    <string name="ai_local_thermal_cool_fmt">발열 상태가 쾌적합니다 (%1$s°C): %2$s까지 안전하게 높일 수 있으며, 배터리 25%%% 미만 시 자동 에코 제한기를 켜 두세요.</string>
+    <string name="ai_local_thermal_cool_fmt">발열 상태가 쾌적합니다 (%1$s°C): %2$s까지 안전하게 높일 수 있으며, 배터리 25%% 미만 시 자동 에코 제한기를 켜 두세요.</string>
     <string name="ai_local_thermal_unknown_fmt">목표 프레임을 %1$s로 설정하고 장시간 세션을 위해 에코 주사율 제한기를 준비해 두세요.</string>
-    <string name="ai_local_ram_tight_fmt">여유 RAM이 부족합니다 (%2$s GB 중 %1$d%%%). 실행하기 전에 터보 부스트를 실행하고 백그라운드 브라우저를 닫으세요.</string>
-    <string name="ai_local_ram_ample_fmt">현재 %2$s GB 중 %1$d%%%의 RAM이 비어 있습니다 — 텍스처 스트리밍에 충분한 여유 공간입니다.</string>
-    <string name="ai_local_hist_game_fmt">%1$s 기록: 최소 여유 RAM %2$d%%%, 최고 온도 %3$s, 평균 핑 %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">여유 RAM이 부족합니다 (%2$s GB 중 %1$d%%). 실행하기 전에 터보 부스트를 실행하고 백그라운드 브라우저를 닫으세요.</string>
+    <string name="ai_local_ram_ample_fmt">현재 %2$s GB 중 %1$d%%의 RAM이 비어 있습니다 — 텍스처 스트리밍에 충분한 여유 공간입니다.</string>
+    <string name="ai_local_hist_game_fmt">%1$s 기록: 최소 여유 RAM %2$d%%, 최고 온도 %3$s, 평균 핑 %4$s.</string>
     <string name="ai_local_hist_recent_fmt">최근 5회 세션 평균 점수는 %1$d/100입니다 (평균 RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, 패킷 손실 %1$s%%%</string>
+    <string name="ai_local_hist_loss_fmt">, 패킷 손실 %1$s%%</string>
     <string name="ai_local_hist_empty_fmt">실시간 핑은 %1$s입니다. 첫 실행 시 게임 HUD를 켜 두어 게임별 튜닝 데이터를 구축하세요.</string>
     <string name="ai_idle_status">유휴</string>
     <string name="ai_local_hw_output_fmt">• 그래픽 &amp; 배율: %1$s%2$s에서는 %3$s 사용\n• 프레임 레이트 &amp; 발열: %4$s\n• 메모리 파이프라인: %5$s\n• 텔레메트리 인사이트: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">지난번 세션과 ±3점 이내로 일관성을 유지했습니다.</string>
     <string name="ai_session_delta_baseline_fmt">%1$s의 기준 세션이 기록되었습니다.</string>
     <string name="ai_session_fix_temp">온도를 2–4°C 낮추려면 그림자/효과를 한 단계 낮추고 두꺼운 케이스를 분리하거나 충전 중 플레이를 피하세요.</string>
-    <string name="ai_session_fix_mem">맵 로딩 중 여유 RAM이 30% 이상 유지되도록 실행 전 \'게임 모드 &gt; 실행 시 메모리 정리\'를 활성화하세요.</string>
+    <string name="ai_session_fix_mem" formatted="false">맵 로딩 중 여유 RAM이 30% 이상 유지되도록 실행 전 \'게임 모드 &gt; 실행 시 메모리 정리\'를 활성화하세요.</string>
     <string name="ai_session_fix_ping_fmt">높은 지터(%1$dms)가 안정성을 떨어뜨렸습니다 — 랭크 매치 전에 5 GHz Wi-Fi로 전환하거나 공유기 가까이로 이동하세요.</string>
     <string name="ai_session_fix_balanced_fmt">CPU, 메모리 및 네트워크 전반의 하드웨어 페이스가 균형 잡혀 있었습니다 — 더 높은 텍스처%1$s를 테스트할 여유가 있습니다.</string>
     <string name="ai_session_fix_latency_clause_fmt">또는 %1$dms 저지연 플레이</string>
-    <string name="ai_session_output_fmt">• 제한 요인: %1$s 항목이 이번 세션 점수를 가장 많이 끌어내렸습니다. %2$s\n• 세션 텔레메트리: 최고 온도 %3$s, 최소 여유 RAM %4$d%%%, 평균 핑 %5$s.\n• 다음 매치 전 팁: %6$s</string>
+    <string name="ai_session_output_fmt">• 제한 요인: %1$s 항목이 이번 세션 점수를 가장 많이 끌어내렸습니다. %2$s\n• 세션 텔레메트리: 최고 온도 %3$s, 최소 여유 RAM %4$d%%, 평균 핑 %5$s.\n• 다음 매치 전 팁: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms 지터)</string>
     <string name="ai_qa_fps_temp_fmt">발열 쓰로틀링(%1$s°C)으로 인해 GPU 클럭이 제한되고 있을 가능성이 높습니다.</string>
-    <string name="ai_qa_fps_ram_fmt">부족한 여유 메모리(%2$s GB 중 %1$d%%% 여유)가 백그라운드 페이징 끊김 현상을 유발합니다.</string>
-    <string name="ai_qa_fps_default_fmt">그림자와 후처리를 \'울트라\' 아래로 낮추면 일반적으로 %1$s에서 발생하는 하위 1%%% 프레임 드롭이 해소됩니다.</string>
-    <string name="ai_qa_fps_out_fmt">• 프레임 드롭 점검: %1$s\n• 목표 상한: GPU 열이 천천히 쌓이도록 \'무제한\' 대신 프레임을 %2$s fps로 고정하세요.\n• 빠른 해결책: 대시보드에서 터보 부스트를 사용하고 게임 HUD를 켜서 RAM이 %3$d%%% 아래로 떨어지는지 확인하세요.</string>
-    <string name="ai_qa_heat_out_fmt">• 실시간 발열 수치: 현재 배터리는 %1$s입니다 (충전 중=%2$s).\n• 안전 범위: 세션을 39°C 미만으로 유지하세요. 41°C 이상이 지속되면 Android 열 거버너가 CPU/GPU 클럭을 낮춥니다.\n• 냉각 팁: 게임 중 고속 충전을 피하고, 자동 에코 주사율 제한기를 켜며, 화면 밝기를 약 15%%% 낮추세요.</string>
+    <string name="ai_qa_fps_ram_fmt">부족한 여유 메모리(%2$s GB 중 %1$d%% 여유)가 백그라운드 페이징 끊김 현상을 유발합니다.</string>
+    <string name="ai_qa_fps_default_fmt">그림자와 후처리를 \'울트라\' 아래로 낮추면 일반적으로 %1$s에서 발생하는 하위 1%% 프레임 드롭이 해소됩니다.</string>
+    <string name="ai_qa_fps_out_fmt">• 프레임 드롭 점검: %1$s\n• 목표 상한: GPU 열이 천천히 쌓이도록 \'무제한\' 대신 프레임을 %2$s fps로 고정하세요.\n• 빠른 해결책: 대시보드에서 터보 부스트를 사용하고 게임 HUD를 켜서 RAM이 %3$d%% 아래로 떨어지는지 확인하세요.</string>
+    <string name="ai_qa_heat_out_fmt">• 실시간 발열 수치: 현재 배터리는 %1$s입니다 (충전 중=%2$s).\n• 안전 범위: 세션을 39°C 미만으로 유지하세요. 41°C 이상이 지속되면 Android 열 거버너가 CPU/GPU 클럭을 낮춥니다.\n• 냉각 팁: 게임 중 고속 충전을 피하고, 자동 에코 주사율 제한기를 켜며, 화면 밝기를 약 15%% 낮추세요.</string>
     <string name="ai_qa_heat_not_reporting">측정 불가</string>
-    <string name="ai_qa_ping_out_fmt">• 실시간 네트워크 상태: 현재 RTT는 %1$s이며 패킷 손실은 %2$s%%%입니다%3$s.\n• 지터 감소: 블루투스와 간섭되는 2.4 GHz Wi-Fi에서 5 GHz Wi-Fi로 전환하거나 랭크 게임 중 클라우드 사진 동기화를 끄세요.\n• 매치 전 확인: 큐를 돌리기 전에 대시보드의 실시간 2분 핑 파형에서 100ms 이상의 스파이크가 있는지 확인하세요.</string>
+    <string name="ai_qa_ping_out_fmt">• 실시간 네트워크 상태: 현재 RTT는 %1$s이며 패킷 손실은 %2$s%%입니다%3$s.\n• 지터 감소: 블루투스와 간섭되는 2.4 GHz Wi-Fi에서 5 GHz Wi-Fi로 전환하거나 랭크 게임 중 클라우드 사진 동기화를 끄세요.\n• 매치 전 확인: 큐를 돌리기 전에 대시보드의 실시간 2분 핑 파형에서 100ms 이상의 스파이크가 있는지 확인하세요.</string>
     <string name="ai_qa_ping_recent_fmt">(최근 평균 %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• 주사율 vs 전력: 디스플레이가 %1$s로 작동 중이며 배터리는 %2$s입니다. 인게임 FPS를 60 Hz로 낮추면 시간당 약 18–25%%%의 배터리를 절약할 수 있습니다.\n• 스마트 제한기: HUD 설정에서 \'자동 에코 주사율 제한기\'를 켜면 배터리가 부족할 때 PlayVitals가 자동으로 Eco 60 Hz로 전환합니다.\n• GPU 부하: 렌더링 배율을 85%%%로 낮추면 선명도 손실을 최소화하면서 GPU 전력 소모를 눈에 띄게 줄일 수 있습니다.</string>
+    <string name="ai_qa_battery_out_fmt">• 주사율 vs 전력: 디스플레이가 %1$s로 작동 중이며 배터리는 %2$s입니다. 인게임 FPS를 60 Hz로 낮추면 시간당 약 18–25%%의 배터리를 절약할 수 있습니다.\n• 스마트 제한기: HUD 설정에서 \'자동 에코 주사율 제한기\'를 켜면 배터리가 부족할 때 PlayVitals가 자동으로 Eco 60 Hz로 전환합니다.\n• GPU 부하: 렌더링 배율을 85%%로 낮추면 선명도 손실을 최소화하면서 GPU 전력 소모를 눈에 띄게 줄일 수 있습니다.</string>
     <string name="ai_reflex_need_more_fmt">온디바이스 코치가 일관성과 반응 추이를 분석할 수 있도록 %1$s 훈련을 3회 이상 완료하세요.</string>
     <string name="ai_reflex_keep_logging">시도별 일관성을 측정하기 위해 계속 기록을 쌓으세요.</string>
     <string name="ai_reflex_steady_fmt">매우 탄탄한 일관성(±%1$s 편차) — 근육 기억이 안정적입니다.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">첫 세션을 기록하려면 HUD를 켜고 게임을 실행하세요.</string>
     <string name="latency_elevated">네트워크 지연 시간이 높습니다</string>
     <string name="latency_optimal">네트워크 지연 시간이 최적입니다</string>
-    <string name="latency_desc_fmt">공용 DNS 서버에 대한 실시간 RTT(%1$s%%% 패킷 손실). Wi-Fi 공유기에 가까이 가거나 5GHz로 전환하면 지연 시간을 낮추는 데 도움이 됩니다.</string>
+    <string name="latency_desc_fmt">공용 DNS 서버에 대한 실시간 RTT(%1$s%% 패킷 손실). Wi-Fi 공유기에 가까이 가거나 5GHz로 전환하면 지연 시간을 낮추는 데 도움이 됩니다.</string>
     <string name="free_ram_now">현재 여유 RAM</string>
     <string name="ram_healthy_desc">고사양 게임 텍스처를 처리하기에 충분한 여유 공간이 있습니다.</string>
     <string name="ram_tight_desc">메모리 사용량이 많습니다. 백그라운드 캐시를 정리하면 끊김 현상을 줄일 수 있습니다.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">온도 °C</string>
     <string name="no_session_trends">아직 기록된 세션 추이가 없습니다</string>
     <string name="no_session_trends_desc">시간 경과에 따른 RAM 및 발열 성능을 추적하려면 PlayVitals HUD를 켜고 게임을 실행하세요.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">세션</string>
     <string name="session_scores_title">세션 점수</string>
     <string name="ping_stability_title">핑 안정성</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">PDF 내보내기</string>
     <string name="export_json">JSON 내보내기</string>
     <string name="btn_done">완료</string>
-    <string name="reading_mem_comfortable_fmt">세션 내내 여유 메모리가 넉넉하게 유지되었습니다 (최소 여유 %1$d%%%).</string>
-    <string name="reading_mem_dipped_fmt">고부하 장면에서 여유 메모리가 %1$d%%%까지 감소했습니다.</string>
+    <string name="reading_mem_comfortable_fmt">세션 내내 여유 메모리가 넉넉하게 유지되었습니다 (최소 여유 %1$d%%).</string>
+    <string name="reading_mem_dipped_fmt">고부하 장면에서 여유 메모리가 %1$d%%까지 감소했습니다.</string>
     <string name="reading_temp_cool_fmt">배터리 온도가 쾌적하게 유지되었습니다 (최고 %1$s°C).</string>
     <string name="reading_temp_warm_fmt">지속적인 부하로 인해 배터리 온도가 %1$s°C에 도달했습니다.</string>
     <string name="reading_temp_unavailable">이 세션 동안 배터리 온도 센서를 사용할 수 없었습니다.</string>

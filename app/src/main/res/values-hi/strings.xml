@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d कोर</string>
     <string name="game_mode_badge_on">गेम मोड चालू</string>
     <string name="game_mode_badge_std">मानक</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">बैटरी</string>
     <string name="dash_thermals_label">तापमान</string>
     <string name="thermals_cool_fmt">%1$s°C • ठंडा</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">टेलीमेट्री रीडिंग</string>
     <string name="pdf_avg_latency_fmt">• औसत नेटवर्क लेटेंसी: %1$d ms (जिटर: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• औसत नेटवर्क लेटेंसी: -- (ऑफ़लाइन)</string>
-    <string name="pdf_min_ram_fmt">• न्यूनतम खाली RAM: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• न्यूनतम खाली RAM: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• अधिकतम बैटरी तापमान: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• अधिकतम बैटरी तापमान: -- (सेंसर अनुपलब्ध)</string>
     <string name="pdf_session_summary">सत्र सारांश</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">प्रीसेट और कोचिंग आपके वास्तविक हार्डवेयर स्पेक्स और सत्र लॉग पर आधारित हैं — डिफ़ॉल्ट रूप से डिवाइस पर निःशुल्क, वैकल्पिक BYOK Gemini क्लाउड समर्थन के साथ।</string>
     <string name="ai_mode_local_name">ऑन-डिवाइस स्मार्ट इंजन</string>
     <string name="ai_mode_local_badge">ऑन-डिवाइस निःशुल्क</string>
-    <string name="ai_mode_local_desc">100% निःशुल्क और ऑफ़लाइन। आपके हार्डवेयर स्पेक्स, थर्मल हेडरूम और रिकॉर्ड किए गए Room सत्र रुझानों का उपयोग करता है।</string>
+    <string name="ai_mode_local_desc" formatted="false">100% निःशुल्क और ऑफ़लाइन। आपके हार्डवेयर स्पेक्स, थर्मल हेडरूम और रिकॉर्ड किए गए Room सत्र रुझानों का उपयोग करता है।</string>
     <string name="ai_mode_byok_name">BYOK Gemini क्लाउड</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">आपकी व्यक्तिगत Google AI Studio Gemini API कुंजी का उपयोग करता है। दर-सीमित या ऑफ़लाइन होने पर स्वतः ऑन-डिवाइस पर लौट आता है।</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">अप्रत्याशित प्रतिक्रिया (HTTP %1$d)।</string>
     <string name="byok_test_network_error_fmt">कुंजी जांचते समय नेटवर्क त्रुटि: %1$s</string>
     <string name="ai_offline_status">ऑफ़लाइन</string>
-    <string name="ai_local_scale_comp">90% स्केल पर मध्यम/संतुलित शेडर ताकि मुकाबले के दौरान फ्रेम समय स्थिर रहे और गिरावट न हो।</string>
-    <string name="ai_local_scale_flagship_fmt">उच्च टेक्सचर और सॉफ्ट शैडो के साथ 100%%% नेटिव रिज़ॉल्यूशन (%1$s)।</string>
-    <string name="ai_local_scale_mid_fmt">मध्यम टेक्सचर और कम शैडो के साथ 85–90%%% रेंडर स्केल (%1$s)।</string>
-    <string name="ai_local_scale_low">कम शैडो, MSAA बंद और न्यूनतम पत्तों के साथ 75% रेंडर स्केल।</string>
+    <string name="ai_local_scale_comp" formatted="false">90% स्केल पर मध्यम/संतुलित शेडर ताकि मुकाबले के दौरान फ्रेम समय स्थिर रहे और गिरावट न हो।</string>
+    <string name="ai_local_scale_flagship_fmt">उच्च टेक्सचर और सॉफ्ट शैडो के साथ 100%% नेटिव रिज़ॉल्यूशन (%1$s)।</string>
+    <string name="ai_local_scale_mid_fmt">मध्यम टेक्सचर और कम शैडो के साथ 85–90%% रेंडर स्केल (%1$s)।</string>
+    <string name="ai_local_scale_low" formatted="false">कम शैडो, MSAA बंद और न्यूनतम पत्तों के साथ 75% रेंडर स्केल।</string>
     <string name="ai_local_thermal_alert_charging_fmt">थर्मल चेतावनी (चार्जिंग के दौरान %1$s°C): चार्जर निकालें और GPU थ्रॉटलिंग रोकने के लिए FPS को 60 Hz पर सीमित करें।</string>
     <string name="ai_local_thermal_warm_fmt">डिवाइस पहले से गर्म है (%1$s°C): एक FPS स्तर नीचे करें (60 Hz) और शैडो को कम पर सेट करें।</string>
-    <string name="ai_local_thermal_cool_fmt">तापमान ठंडा है (%1$s°C): %2$s चलाने के लिए सुरक्षित; 25%%% से कम बैटरी पर ऑटो Eco लिमिटर चालू करें।</string>
+    <string name="ai_local_thermal_cool_fmt">तापमान ठंडा है (%1$s°C): %2$s चलाने के लिए सुरक्षित; 25%% से कम बैटरी पर ऑटो Eco लिमिटर चालू करें।</string>
     <string name="ai_local_thermal_unknown_fmt">%1$s फ्रेम कैप का लक्ष्य रखें और लंबे सत्रों के लिए Eco रिफ्रेश लिमिटर तैयार रखें।</string>
-    <string name="ai_local_ram_tight_fmt">खाली RAM कम है (%2$s GB में से %1$d%%%)। लॉन्च करने से पहले टर्बो बूस्ट चलाएं और बैकग्राउंड ब्राउज़र बंद करें।</string>
-    <string name="ai_local_ram_ample_fmt">%2$s GB RAM में से %1$d%%% अभी खाली है — टेक्सचर स्ट्रीमिंग के लिए पर्याप्त हेडरूम।</string>
-    <string name="ai_local_hist_game_fmt">%1$s इतिहास: न्यूनतम %2$d%%% खाली RAM, शिखर %3$s, औसत पिंग %4$s।</string>
+    <string name="ai_local_ram_tight_fmt">खाली RAM कम है (%2$s GB में से %1$d%%)। लॉन्च करने से पहले टर्बो बूस्ट चलाएं और बैकग्राउंड ब्राउज़र बंद करें।</string>
+    <string name="ai_local_ram_ample_fmt">%2$s GB RAM में से %1$d%% अभी खाली है — टेक्सचर स्ट्रीमिंग के लिए पर्याप्त हेडरूम।</string>
+    <string name="ai_local_hist_game_fmt">%1$s इतिहास: न्यूनतम %2$d%% खाली RAM, शिखर %3$s, औसत पिंग %4$s।</string>
     <string name="ai_local_hist_recent_fmt">हाल के 5 सत्रों का औसत स्कोर %1$d/100 है (औसत RTT %2$s%3$s)।</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% पैकेट हानि</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% पैकेट हानि</string>
     <string name="ai_local_hist_empty_fmt">लाइव पिंग %1$s है। प्रति-गेम ट्यूनिंग टेलीमेट्री बनाने के लिए पहले लॉन्च पर गेम HUD सक्षम रखें।</string>
     <string name="ai_idle_status">निष्क्रिय</string>
     <string name="ai_local_hw_output_fmt">• ग्राफिक्स और स्केल: %1$s%2$s के लिए %3$s उपयोग करें\n• फ्रेम दर और तापमान: %4$s\n• मेमोरी पाइपलाइन: %5$s\n• टेलीमेट्री जानकारी: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">आपके पिछले रन से ±3 अंकों के भीतर स्थिर।</string>
     <string name="ai_session_delta_baseline_fmt">%1$s के लिए आधारभूत सत्र दर्ज किया गया।</string>
     <string name="ai_session_fix_temp">शैडो/इफेक्ट्स को एक स्तर कम करें और 2–4°C कम करने के लिए मोटा कवर हटाएं या खेलते समय चार्ज करने से बचें।</string>
-    <string name="ai_session_fix_mem">लॉन्च से पहले गेम मोड &gt; मेमोरी साफ करें सक्षम करें ताकि मैप लोड के दौरान खाली RAM 30% से ऊपर रहे।</string>
+    <string name="ai_session_fix_mem" formatted="false">लॉन्च से पहले गेम मोड &gt; मेमोरी साफ करें सक्षम करें ताकि मैप लोड के दौरान खाली RAM 30% से ऊपर रहे।</string>
     <string name="ai_session_fix_ping_fmt">उच्च जिटर (%1$dms) ने स्थिरता को नुकसान पहुंचाया — रैंक्ड मैचों से पहले 5 GHz Wi-Fi पर स्विच करें या राउटर के करीब जाएं।</string>
     <string name="ai_session_fix_balanced_fmt">CPU, मेमोरी और नेटवर्क में हार्डवेयर गति संतुलित रही — आपके पास उच्च टेक्सचर आज़माने की गुंजाइश है%1$s।</string>
     <string name="ai_session_fix_latency_clause_fmt">या %1$dms कम-लेटेंसी खेल</string>
-    <string name="ai_session_output_fmt">• सीमित कारक: %1$s ने रन को सबसे अधिक प्रभावित किया। %2$s\n• सत्र टेलीमेट्री: शिखर %3$s, न्यूनतम खाली RAM %4$d%%%, औसत पिंग %5$s।\n• अगले मैच से पहले: %6$s</string>
+    <string name="ai_session_output_fmt">• सीमित कारक: %1$s ने रन को सबसे अधिक प्रभावित किया। %2$s\n• सत्र टेलीमेट्री: शिखर %3$s, न्यूनतम खाली RAM %4$d%%, औसत पिंग %5$s।\n• अगले मैच से पहले: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms जिटर)</string>
     <string name="ai_qa_fps_temp_fmt">थर्मल थ्रॉटलिंग (%1$s°C) संभवतः GPU क्लॉक को सीमित कर रही है।</string>
-    <string name="ai_qa_fps_ram_fmt">कम खाली मेमोरी (%2$s GB में से %1$d%%% खाली) बैकग्राउंड पेजिंग रुकने का कारण बनती है।</string>
-    <string name="ai_qa_fps_default_fmt">अल्ट्रा से नीचे शैडो और पोस्ट-प्रोसेसिंग कम करने से आमतौर पर %1$s पर 1%%% न्यूनतम फ्रेम ड्रॉप समाप्त हो जाते हैं।</string>
-    <string name="ai_qa_fps_out_fmt">• फ्रेम-ड्रॉप जांच: %1$s\n• लक्ष्य सीमा: \"असीमित\" के बजाय फ्रेम दर को %2$s fps पर लॉक करें ताकि GPU गर्मी धीरे बढ़े।\n• त्वरित उपाय: डैशबोर्ड में टर्बो बूस्ट का उपयोग करें और %3$d%%% से नीचे RAM गिरावट देखने के लिए गेम HUD चालू रखें।</string>
-    <string name="ai_qa_heat_out_fmt">• लाइव थर्मल रीडआउट: बैटरी अभी %1$s है (चार्जिंग=%2$s)।\n• सुरक्षित सीमा: सत्र को 39°C से नीचे रखें; लगातार 41°C+ रहने पर Android थर्मल गवर्नर CPU/GPU क्लॉक कम कर देते हैं।\n• कूलिंग उपाय: गेमिंग के दौरान फ़ास्ट-चार्ज न करें, ऑटो Eco रिफ्रेश लिमिटर चालू करें और स्क्रीन की चमक ~15%%% कम करें।</string>
+    <string name="ai_qa_fps_ram_fmt">कम खाली मेमोरी (%2$s GB में से %1$d%% खाली) बैकग्राउंड पेजिंग रुकने का कारण बनती है।</string>
+    <string name="ai_qa_fps_default_fmt">अल्ट्रा से नीचे शैडो और पोस्ट-प्रोसेसिंग कम करने से आमतौर पर %1$s पर 1%% न्यूनतम फ्रेम ड्रॉप समाप्त हो जाते हैं।</string>
+    <string name="ai_qa_fps_out_fmt">• फ्रेम-ड्रॉप जांच: %1$s\n• लक्ष्य सीमा: \"असीमित\" के बजाय फ्रेम दर को %2$s fps पर लॉक करें ताकि GPU गर्मी धीरे बढ़े।\n• त्वरित उपाय: डैशबोर्ड में टर्बो बूस्ट का उपयोग करें और %3$d%% से नीचे RAM गिरावट देखने के लिए गेम HUD चालू रखें।</string>
+    <string name="ai_qa_heat_out_fmt">• लाइव थर्मल रीडआउट: बैटरी अभी %1$s है (चार्जिंग=%2$s)।\n• सुरक्षित सीमा: सत्र को 39°C से नीचे रखें; लगातार 41°C+ रहने पर Android थर्मल गवर्नर CPU/GPU क्लॉक कम कर देते हैं।\n• कूलिंग उपाय: गेमिंग के दौरान फ़ास्ट-चार्ज न करें, ऑटो Eco रिफ्रेश लिमिटर चालू करें और स्क्रीन की चमक ~15%% कम करें।</string>
     <string name="ai_qa_heat_not_reporting">रिपोर्ट नहीं कर रहा</string>
-    <string name="ai_qa_ping_out_fmt">• लाइव नेटवर्क वाइटल्स: वर्तमान RTT %1$s है और %2$s%%% पैकेट हानि%3$s।\n• जिटर कमी: 2.4 GHz Wi-Fi (Bluetooth के साथ साझा) से 5 GHz Wi-Fi पर स्विच करें, या रैंक्ड गेम के दौरान बैकग्राउंड क्लाउड फ़ोटो सिंक बंद करें।\n• मैच जांच: कतार में लगने से पहले 100ms से ऊपर के स्पाइक्स के लिए डैशबोर्ड के 2-मिनट पिंग वेवफ़ॉर्म को देखें।</string>
+    <string name="ai_qa_ping_out_fmt">• लाइव नेटवर्क वाइटल्स: वर्तमान RTT %1$s है और %2$s%% पैकेट हानि%3$s।\n• जिटर कमी: 2.4 GHz Wi-Fi (Bluetooth के साथ साझा) से 5 GHz Wi-Fi पर स्विच करें, या रैंक्ड गेम के दौरान बैकग्राउंड क्लाउड फ़ोटो सिंक बंद करें।\n• मैच जांच: कतार में लगने से पहले 100ms से ऊपर के स्पाइक्स के लिए डैशबोर्ड के 2-मिनट पिंग वेवफ़ॉर्म को देखें।</string>
     <string name="ai_qa_ping_recent_fmt">(हालिया औसत %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• रिफ्रेश बनाम पावर: आपका डिस्प्ले %1$s पर चल रहा है और बैटरी %2$s पर है। इन-गेम FPS को 60 Hz पर लाने से प्रति घंटे लगभग 18–25%%% बैटरी बचती है।\n• स्मार्ट लिमिटर: HUD सेटिंग्स में ऑटो Eco रिफ्रेश रेट लिमिटर सक्षम करें ताकि बैटरी कम होने पर PlayVitals Eco 60 Hz पर आ जाए।\n• GPU लोड: रेंडर स्केल को 85%%% तक कम करने से शार्पनेस में न्यूनतम कमी के साथ GPU पावर खपत काफी कम हो जाती है।</string>
+    <string name="ai_qa_battery_out_fmt">• रिफ्रेश बनाम पावर: आपका डिस्प्ले %1$s पर चल रहा है और बैटरी %2$s पर है। इन-गेम FPS को 60 Hz पर लाने से प्रति घंटे लगभग 18–25%% बैटरी बचती है।\n• स्मार्ट लिमिटर: HUD सेटिंग्स में ऑटो Eco रिफ्रेश रेट लिमिटर सक्षम करें ताकि बैटरी कम होने पर PlayVitals Eco 60 Hz पर आ जाए।\n• GPU लोड: रेंडर स्केल को 85%% तक कम करने से शार्पनेस में न्यूनतम कमी के साथ GPU पावर खपत काफी कम हो जाती है।</string>
     <string name="ai_reflex_need_more_fmt">3+ %1$s रन पूरे करें ताकि ऑन-डिवाइस कोच आपकी निरंतरता और प्रतिक्रिया प्रवृत्ति का विश्लेषण कर सके।</string>
     <string name="ai_reflex_keep_logging">प्रयास-दर-प्रयास निरंतरता मापने के लिए रन लॉग करते रहें।</string>
     <string name="ai_reflex_steady_fmt">अटूट निरंतरता (±%1$s फैलाव) — आपकी मसल मेमोरी स्थिर है।</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">अपना पहला सत्र रिकॉर्ड करने के लिए HUD सक्षम करके कोई गेम लॉन्च करें।</string>
     <string name="latency_elevated">नेटवर्क लेटेंसी बढ़ी हुई है</string>
     <string name="latency_optimal">नेटवर्क लेटेंसी इष्टतम है</string>
-    <string name="latency_desc_fmt">सार्वजनिक DNS सर्वरों के लिए लाइव RTT (%1$s%%% पैकेट हानि)। अपने Wi-Fi राउटर के करीब जाने या 5GHz पर स्विच करने से लेटेंसी कम होती है।</string>
+    <string name="latency_desc_fmt">सार्वजनिक DNS सर्वरों के लिए लाइव RTT (%1$s%% पैकेट हानि)। अपने Wi-Fi राउटर के करीब जाने या 5GHz पर स्विच करने से लेटेंसी कम होती है।</string>
     <string name="free_ram_now">अभी खाली RAM</string>
     <string name="ram_healthy_desc">मांग वाले गेम टेक्सचर के लिए भरपूर हेडरूम उपलब्ध है।</string>
     <string name="ram_tight_desc">मेमोरी का भारी उपयोग हो रहा है। बैकग्राउंड कैश साफ करने से रुकावटें कम हो सकती हैं।</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">तापमान °C</string>
     <string name="no_session_trends">अभी कोई सत्र रुझान रिकॉर्ड नहीं हुआ</string>
     <string name="no_session_trends_desc">समय के साथ RAM और थर्मल प्रदर्शन ट्रैक करने के लिए PlayVitals HUD सक्षम करके गेम लॉन्च करें।</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">सत्र</string>
     <string name="session_scores_title">सत्र स्कोर</string>
     <string name="ping_stability_title">पिंग स्थिरता</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">PDF निर्यात करें</string>
     <string name="export_json">JSON निर्यात करें</string>
     <string name="btn_done">हो गया</string>
-    <string name="reading_mem_comfortable_fmt">पूरे सत्र में खाली मेमोरी आरामदायक रही (न्यूनतम %1$d%%% खाली)।</string>
-    <string name="reading_mem_dipped_fmt">गहन दृश्यों के दौरान खाली मेमोरी %1$d%%% तक गिरी।</string>
+    <string name="reading_mem_comfortable_fmt">पूरे सत्र में खाली मेमोरी आरामदायक रही (न्यूनतम %1$d%% खाली)।</string>
+    <string name="reading_mem_dipped_fmt">गहन दृश्यों के दौरान खाली मेमोरी %1$d%% तक गिरी।</string>
     <string name="reading_temp_cool_fmt">बैटरी तापमान ठंडा रहा (शिखर %1$s°C)।</string>
     <string name="reading_temp_warm_fmt">लगातार लोड के तहत बैटरी तापमान %1$s°C तक पहुंच गया।</string>
     <string name="reading_temp_unavailable">इस सत्र के दौरान बैटरी तापमान सेंसर अनुपलब्ध था।</string>

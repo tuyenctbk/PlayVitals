@@ -51,16 +51,15 @@ object ExportReportHelper {
         return json.toString(2)
     }
 
-    fun exportAndShareJson(context: Context, session: GameSession): File? {
+    fun createJsonReportFile(context: Context, session: GameSession): File? {
         return try {
             val jsonContent = generateJsonReport(session)
-            val safeName = session.gameTitle.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "_").trim('_')
+            val safeName = session.gameTitle.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "_").trim('_').ifBlank { "session" }
             val fileName = "playvitals_report_${safeName}_${session.startTime}.json"
             val file = File(context.cacheDir, fileName)
             FileOutputStream(file).use { out ->
                 out.write(jsonContent.toByteArray())
             }
-            shareFile(context, file, "application/json", context.getString(R.string.export_json_title))
             file
         } catch (e: Exception) {
             e.printStackTrace()
@@ -68,7 +67,13 @@ object ExportReportHelper {
         }
     }
 
-    fun exportFullBackupJson(
+    fun exportAndShareJson(context: Context, session: GameSession): File? {
+        val file = createJsonReportFile(context, session) ?: return null
+        shareFile(context, file, "application/json", context.getString(R.string.export_json_title))
+        return file
+    }
+
+    fun createFullBackupJsonFile(
         context: Context,
         sessions: List<GameSession>,
         games: List<GameItem>,
@@ -118,7 +123,6 @@ object ExportReportHelper {
             FileOutputStream(file).use { out ->
                 out.write(root.toString(2).toByteArray())
             }
-            shareFile(context, file, "application/json", context.getString(R.string.export_backup_title))
             file
         } catch (e: Exception) {
             e.printStackTrace()
@@ -126,9 +130,20 @@ object ExportReportHelper {
         }
     }
 
-    fun exportAndSharePdf(context: Context, session: GameSession): File? {
+    fun exportFullBackupJson(
+        context: Context,
+        sessions: List<GameSession>,
+        games: List<GameItem>,
+        hudSettings: HudSettings
+    ): File? {
+        val file = createFullBackupJsonFile(context, sessions, games, hudSettings) ?: return null
+        shareFile(context, file, "application/json", context.getString(R.string.export_backup_title))
+        return file
+    }
+
+    fun createPdfReportFile(context: Context, session: GameSession): File? {
+        val pdfDocument = PdfDocument()
         return try {
-            val pdfDocument = PdfDocument()
             val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
             val page = pdfDocument.startPage(pageInfo)
             val canvas: Canvas = page.canvas
@@ -211,20 +226,25 @@ object ExportReportHelper {
 
             pdfDocument.finishPage(page)
 
-            val safeName = session.gameTitle.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "_").trim('_')
+            val safeName = session.gameTitle.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "_").trim('_').ifBlank { "session" }
             val fileName = "playvitals_report_${safeName}_${session.startTime}.pdf"
             val file = File(context.cacheDir, fileName)
             FileOutputStream(file).use { out ->
                 pdfDocument.writeTo(out)
             }
-            pdfDocument.close()
-
-            shareFile(context, file, "application/pdf", context.getString(R.string.export_pdf_title))
             file
         } catch (e: Exception) {
             e.printStackTrace()
             null
+        } finally {
+            pdfDocument.close()
         }
+    }
+
+    fun exportAndSharePdf(context: Context, session: GameSession): File? {
+        val file = createPdfReportFile(context, session) ?: return null
+        shareFile(context, file, "application/pdf", context.getString(R.string.export_pdf_title))
+        return file
     }
 
     private fun drawWrappedText(
@@ -254,7 +274,7 @@ object ExportReportHelper {
         }
     }
 
-    private fun shareFile(context: Context, file: File, mimeType: String, title: String) {
+    fun shareFile(context: Context, file: File, mimeType: String, title: String) {
         try {
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             val intent = Intent(Intent.ACTION_SEND).apply {

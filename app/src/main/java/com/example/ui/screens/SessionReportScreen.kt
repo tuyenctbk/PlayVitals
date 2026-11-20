@@ -45,8 +45,10 @@ import com.example.ui.components.GameIconBadge
 import com.example.ui.components.NeonCircularGauge
 import com.example.ui.theme.*
 import com.example.viewmodel.PlayVitalsViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -422,9 +424,21 @@ fun SessionReportScreen(
             ) {
                 Button(
                     onClick = {
-                        ExportReportHelper.exportAndSharePdf(context, session)
                         scope.launch {
-                            exportFeedback = context.getString(R.string.export_pdf_ready)
+                            val file = withContext(Dispatchers.IO) {
+                                ExportReportHelper.createPdfReportFile(context, session)
+                            }
+                            if (file != null) {
+                                ExportReportHelper.shareFile(
+                                    context,
+                                    file,
+                                    "application/pdf",
+                                    context.getString(R.string.export_pdf_title)
+                                )
+                                exportFeedback = context.getString(R.string.export_pdf_ready)
+                            } else {
+                                exportFeedback = context.getString(R.string.backup_failed)
+                            }
                             delay(3500)
                             exportFeedback = null
                         }
@@ -457,9 +471,21 @@ fun SessionReportScreen(
 
                 Button(
                     onClick = {
-                        ExportReportHelper.exportAndShareJson(context, session)
                         scope.launch {
-                            exportFeedback = context.getString(R.string.export_json_ready)
+                            val file = withContext(Dispatchers.IO) {
+                                ExportReportHelper.createJsonReportFile(context, session)
+                            }
+                            if (file != null) {
+                                ExportReportHelper.shareFile(
+                                    context,
+                                    file,
+                                    "application/json",
+                                    context.getString(R.string.export_json_title)
+                                )
+                                exportFeedback = context.getString(R.string.export_json_ready)
+                            } else {
+                                exportFeedback = context.getString(R.string.backup_failed)
+                            }
                             delay(3500)
                             exportFeedback = null
                         }

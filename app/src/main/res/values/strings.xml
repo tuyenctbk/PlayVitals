@@ -249,7 +249,7 @@
     <!-- AI Engine & BYOK Dialog & Service Strings -->
     <string name="ai_mode_local_name">On-Device Smart Engine</string>
     <string name="ai_mode_local_badge">ON-DEVICE FREE</string>
-    <string name="ai_mode_local_desc">100% free &amp; offline. Uses your hardware specs, thermal headroom, and recorded Room session trends.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% free &amp; offline. Uses your hardware specs, thermal headroom, and recorded Room session trends.</string>
     <string name="ai_mode_byok_name">BYOK Gemini Cloud</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">Uses your personal Google AI Studio Gemini API key. Automatically falls back on-device if rate-limited or offline.</string>
@@ -290,10 +290,10 @@
     <string name="byok_test_unexpected_fmt">Unexpected response (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Network error while checking key: %1$s</string>
     <string name="ai_offline_status">Offline</string>
-    <string name="ai_local_scale_comp">Medium/Balanced shaders at 90% scale so frame times stay locked instead of dropping during gunfights.</string>
+    <string name="ai_local_scale_comp" formatted="false">Medium/Balanced shaders at 90% scale so frame times stay locked instead of dropping during gunfights.</string>
     <string name="ai_local_scale_flagship_fmt">100%% native resolution (%1$s) with High textures and Soft shadows.</string>
     <string name="ai_local_scale_mid_fmt">85–90%% render scale (%1$s) with Medium textures and Low shadows.</string>
-    <string name="ai_local_scale_low">75% render scale with Low shadows, MSAA off, and Foliage minimal.</string>
+    <string name="ai_local_scale_low" formatted="false">75% render scale with Low shadows, MSAA off, and Foliage minimal.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Thermal Alert (%1$s°C while charging): unplug charger and cap FPS to 60 Hz to halt GPU throttle.</string>
     <string name="ai_local_thermal_warm_fmt">Device is already warm (%1$s°C): step down one FPS tier (60 Hz) and drop shadows to Low.</string>
     <string name="ai_local_thermal_cool_fmt">Thermals are cool (%1$s°C): safe to push %2$s; enable Auto Eco Limiter below 25%% battery.</string>
@@ -315,7 +315,7 @@
     <string name="ai_session_delta_steady">Consistent within ±3 pts of your last run.</string>
     <string name="ai_session_delta_baseline_fmt">Baseline session logged for %1$s.</string>
     <string name="ai_session_fix_temp">Drop shadows/effects one notch and remove bulky cases or avoid charging while playing to shave 2–4°C.</string>
-    <string name="ai_session_fix_mem">Enable Game Mode &gt; Clear Memory before launching so free RAM stays above 30% during map loads.</string>
+    <string name="ai_session_fix_mem" formatted="false">Enable Game Mode &gt; Clear Memory before launching so free RAM stays above 30% during map loads.</string>
     <string name="ai_session_fix_ping_fmt">High jitter (%1$dms) hurt stability — switch to 5 GHz Wi-Fi or move closer to the router before ranked matches.</string>
     <string name="ai_session_fix_balanced_fmt">Hardware pacing looked balanced across CPU, memory, and network — you have room to test higher textures%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt"> or %1$dms low-latency play</string>

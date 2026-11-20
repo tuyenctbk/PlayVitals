@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d 核</string>
     <string name="game_mode_badge_on">游戏模式已开启</string>
     <string name="game_mode_badge_std">标准模式</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">电池</string>
     <string name="dash_thermals_label">温控状态</string>
     <string name="thermals_cool_fmt">%1$s°C • 凉爽</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">遥测读数</string>
     <string name="pdf_avg_latency_fmt">• 平均网络延迟：%1$d ms（抖动：%2$d ms）</string>
     <string name="pdf_latency_unavailable">• 平均网络延迟：--（离线）</string>
-    <string name="pdf_min_ram_fmt">• 最低可用内存：%1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• 最低可用内存：%1$d%%</string>
     <string name="pdf_peak_temp_fmt">• 峰值电池温度：%1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• 峰值电池温度：--（传感器不可用）</string>
     <string name="pdf_session_summary">会话总结</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">画质预设与指导均基于您的真实硬件规格和会话日志 — 默认使用免费的本地端侧分析，并可选支持 BYOK Gemini 云端模型。</string>
     <string name="ai_mode_local_name">端侧智能引擎</string>
     <string name="ai_mode_local_badge">本地免费</string>
-    <string name="ai_mode_local_desc">100% 免费且离线。结合您的硬件规格、温控余量和本地记录的 Room 会话趋势进行分析。</string>
+    <string name="ai_mode_local_desc" formatted="false">100% 免费且离线。结合您的硬件规格、温控余量和本地记录的 Room 会话趋势进行分析。</string>
     <string name="ai_mode_byok_name">BYOK Gemini 云端</string>
     <string name="ai_mode_byok_badge">BYOK GEMINI</string>
     <string name="ai_mode_byok_desc">使用您个人的 Google AI Studio Gemini API 密钥。如果遇到速率限制或处于离线状态，会自动无缝回退至本地端侧引擎。</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">意外的响应状态 (HTTP %1$d)。</string>
     <string name="byok_test_network_error_fmt">验证密钥时出现网络错误：%1$s</string>
     <string name="ai_offline_status">离线</string>
-    <string name="ai_local_scale_comp">采用 90% 分辨率缩放与中等/均衡着色器，使帧时间保持稳定，避免交火时掉帧。</string>
-    <string name="ai_local_scale_flagship_fmt">100%%% 原生分辨率 (%1$s)，搭配高纹理与柔和阴影。</string>
-    <string name="ai_local_scale_mid_fmt">85–90%%% 渲染缩放 (%1$s)，搭配中等纹理与低阴影。</string>
-    <string name="ai_local_scale_low">75% 渲染缩放，低阴影，关闭 MSAA 并将植被特效设为最低。</string>
+    <string name="ai_local_scale_comp" formatted="false">采用 90% 分辨率缩放与中等/均衡着色器，使帧时间保持稳定，避免交火时掉帧。</string>
+    <string name="ai_local_scale_flagship_fmt">100%% 原生分辨率 (%1$s)，搭配高纹理与柔和阴影。</string>
+    <string name="ai_local_scale_mid_fmt">85–90%% 渲染缩放 (%1$s)，搭配中等纹理与低阴影。</string>
+    <string name="ai_local_scale_low" formatted="false">75% 渲染缩放，低阴影，关闭 MSAA 并将植被特效设为最低。</string>
     <string name="ai_local_thermal_alert_charging_fmt">温控提醒（充电时达 %1$s°C）：请拔下充电器并将帧率上限设为 60 Hz 以停止 GPU 降频。</string>
     <string name="ai_local_thermal_warm_fmt">设备已有些温热 (%1$s°C)：建议降低一档帧率上限 (60 Hz) 并将阴影调为“低”。</string>
-    <string name="ai_local_thermal_cool_fmt">温度凉爽 (%1$s°C)：可放心冲击 %2$s；建议开启电量低于 25%%% 时的自动 Eco 限制器。</string>
+    <string name="ai_local_thermal_cool_fmt">温度凉爽 (%1$s°C)：可放心冲击 %2$s；建议开启电量低于 25%% 时的自动 Eco 限制器。</string>
     <string name="ai_local_thermal_unknown_fmt">建议以 %1$s 为目标帧率上限，并为长时间游玩准备好 Eco 刷新率限制器。</string>
-    <string name="ai_local_ram_tight_fmt">可用内存吃紧（%2$s GB 中仅剩 %1$d%%%）。启动前请运行加速清理并关闭后台浏览器。</string>
-    <string name="ai_local_ram_ample_fmt">当前有 %1$d%%% 的内存可用（共 %2$s GB）— 具备充裕的纹理加载余量。</string>
-    <string name="ai_local_hist_game_fmt">%1$s 历史表现：最低可用内存 %2$d%%%，峰值温度 %3$s，平均延迟 %4$s。</string>
+    <string name="ai_local_ram_tight_fmt">可用内存吃紧（%2$s GB 中仅剩 %1$d%%）。启动前请运行加速清理并关闭后台浏览器。</string>
+    <string name="ai_local_ram_ample_fmt">当前有 %1$d%% 的内存可用（共 %2$s GB）— 具备充裕的纹理加载余量。</string>
+    <string name="ai_local_hist_game_fmt">%1$s 历史表现：最低可用内存 %2$d%%，峰值温度 %3$s，平均延迟 %4$s。</string>
     <string name="ai_local_hist_recent_fmt">最近 5 次会话平均得分为 %1$d/100（平均往返延迟 %2$s%3$s）。</string>
-    <string name="ai_local_hist_loss_fmt">，丢包率 %1$s%%%</string>
+    <string name="ai_local_hist_loss_fmt">，丢包率 %1$s%%</string>
     <string name="ai_local_hist_empty_fmt">当前实时延迟为 %1$s。首次启动时请保持游戏 HUD 开启，以积累针对该游戏的调优遥测数据。</string>
     <string name="ai_idle_status">空闲</string>
     <string name="ai_local_hw_output_fmt">• 画质与缩放：针对 %1$s%2$s，建议使用 %3$s\n• 帧率与温控：%4$s\n• 内存管线：%5$s\n• 遥测洞察：%6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">与上一次会话相比保持稳定（波动在 ±3 分以内）。</string>
     <string name="ai_session_delta_baseline_fmt">已为 %1$s 记录基准会话数据。</string>
     <string name="ai_session_fix_temp">将阴影/特效调低一档，取下厚重保护壳或避免边充边玩，可降低 2–4°C。</string>
-    <string name="ai_session_fix_mem">启动前开启“游戏模式 &gt; 启动时清理内存”，让地图加载期间可用内存保持在 30% 以上。</string>
+    <string name="ai_session_fix_mem" formatted="false">启动前开启“游戏模式 &gt; 启动时清理内存”，让地图加载期间可用内存保持在 30% 以上。</string>
     <string name="ai_session_fix_ping_fmt">较高的网络抖动 (%1$dms) 影响了稳定性 — 排位赛前建议切换至 5 GHz Wi-Fi 或靠近路由器。</string>
     <string name="ai_session_fix_balanced_fmt">CPU、内存与网络的硬件负载节奏均衡 — 您还有余量测试更高画质的纹理%1$s。</string>
     <string name="ai_session_fix_latency_clause_fmt">或 %1$dms 低延迟对战</string>
-    <string name="ai_session_output_fmt">• 主要瓶颈：%1$s 对本次评分拖累最大。%2$s\n• 会话遥测：峰值温度 %3$s，最低可用内存 %4$d%%%，平均延迟 %5$s。\n• 下局赛前建议：%6$s</string>
+    <string name="ai_session_output_fmt">• 主要瓶颈：%1$s 对本次评分拖累最大。%2$s\n• 会话遥测：峰值温度 %3$s，最低可用内存 %4$d%%，平均延迟 %5$s。\n• 下局赛前建议：%6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms（抖动 ±%2$dms）</string>
     <string name="ai_qa_fps_temp_fmt">过热降频 (%1$s°C) 很可能正在限制 GPU 的时钟频率。</string>
-    <string name="ai_qa_fps_ram_fmt">可用内存不足（%2$s GB 中仅 %1$d%%% 可用）会触发后台内存交换卡顿。</string>
-    <string name="ai_qa_fps_default_fmt">将阴影和后期处理调至“极高”以下，通常能消除 %1$s 上的 1%%% low 突发掉帧。</string>
-    <string name="ai_qa_fps_out_fmt">• 掉帧排查：%1$s\n• 目标帧率上限：将帧率锁定在 %2$s fps 而非“无限制”，以减缓 GPU 热量积聚。\n• 快捷优化：使用仪表盘中的“加速清理”并保持游戏 HUD 开启，留意内存低于 %3$d%%% 的时刻。</string>
-    <string name="ai_qa_heat_out_fmt">• 实时温度读数：当前电池状态为 %1$s（充电中=%2$s）。\n• 安全范围：建议将会话温度控制在 39°C 以下；持续超过 41°C 会触发 Android 温控策略降低 CPU/GPU 频率。\n• 降温措施：切勿边快充边玩游戏，开启自动 Eco 刷新率限制器，并将屏幕亮度调低约 15%%%。</string>
+    <string name="ai_qa_fps_ram_fmt">可用内存不足（%2$s GB 中仅 %1$d%% 可用）会触发后台内存交换卡顿。</string>
+    <string name="ai_qa_fps_default_fmt">将阴影和后期处理调至“极高”以下，通常能消除 %1$s 上的 1%% low 突发掉帧。</string>
+    <string name="ai_qa_fps_out_fmt">• 掉帧排查：%1$s\n• 目标帧率上限：将帧率锁定在 %2$s fps 而非“无限制”，以减缓 GPU 热量积聚。\n• 快捷优化：使用仪表盘中的“加速清理”并保持游戏 HUD 开启，留意内存低于 %3$d%% 的时刻。</string>
+    <string name="ai_qa_heat_out_fmt">• 实时温度读数：当前电池状态为 %1$s（充电中=%2$s）。\n• 安全范围：建议将会话温度控制在 39°C 以下；持续超过 41°C 会触发 Android 温控策略降低 CPU/GPU 频率。\n• 降温措施：切勿边快充边玩游戏，开启自动 Eco 刷新率限制器，并将屏幕亮度调低约 15%%。</string>
     <string name="ai_qa_heat_not_reporting">未上报</string>
     <string name="ai_qa_ping_out_fmt">• 实时网络状态：当前往返延迟 (RTT) 为 %1$s，丢包率为 %2$s%%%3$s。\n• 降低抖动：从易受蓝牙干扰的 2.4 GHz Wi-Fi 切换至 5 GHz Wi-Fi，或在排位赛期间关闭后台云相册同步。\n• 赛前检查：在排队匹配前观察仪表盘上的 2 分钟实时延迟波形，确认没有超过 100ms 的延迟尖峰。</string>
     <string name="ai_qa_ping_recent_fmt">（近期平均 %1$dms）</string>
-    <string name="ai_qa_battery_out_fmt">• 刷新率与功耗：您的屏幕正运行在 %1$s，电量为 %2$s。将游戏内帧率下调至 60 Hz 每小时大约可节省 18–25%%% 的电量。\n• 智能限制器：在 HUD 设置中开启“自动 Eco 刷新率限制器”，让 PlayVitals 在电量偏低时自动切换为 Eco 60 Hz。\n• GPU 负载：将渲染缩放调低至 85%%% 可显著降低 GPU 功耗，同时清晰度损失极小。</string>
+    <string name="ai_qa_battery_out_fmt">• 刷新率与功耗：您的屏幕正运行在 %1$s，电量为 %2$s。将游戏内帧率下调至 60 Hz 每小时大约可节省 18–25%% 的电量。\n• 智能限制器：在 HUD 设置中开启“自动 Eco 刷新率限制器”，让 PlayVitals 在电量偏低时自动切换为 Eco 60 Hz。\n• GPU 负载：将渲染缩放调低至 85%% 可显著降低 GPU 功耗，同时清晰度损失极小。</string>
     <string name="ai_reflex_need_more_fmt">完成 3 次以上 %1$s 训练后，端侧教练即可为您分析稳定性与反应速度趋势。</string>
     <string name="ai_reflex_keep_logging">继续记录训练数据以测量每次点击之间的稳定性。</string>
     <string name="ai_reflex_steady_fmt">极其稳定的发挥（波动 ±%1$s）— 您的肌肉记忆非常扎实。</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">开启 HUD 并启动一款游戏以记录您的第一次会话。</string>
     <string name="latency_elevated">网络延迟偏高</string>
     <string name="latency_optimal">网络延迟处于最佳状态</string>
-    <string name="latency_desc_fmt">至公共 DNS 服务器的实时往返延迟（丢包率 %1$s%%%）。靠近 Wi-Fi 路由器或切换至 5GHz 频段有助于降低延迟。</string>
+    <string name="latency_desc_fmt">至公共 DNS 服务器的实时往返延迟（丢包率 %1$s%%）。靠近 Wi-Fi 路由器或切换至 5GHz 频段有助于降低延迟。</string>
     <string name="free_ram_now">当前可用内存</string>
     <string name="ram_healthy_desc">拥有充足的内存余量来应对高负载的游戏纹理。</string>
     <string name="ram_tight_desc">内存占用较高。清理后台缓存有助于减少掉帧卡顿。</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">温度 °C</string>
     <string name="no_session_trends">暂无会话趋势记录</string>
     <string name="no_session_trends_desc">开启 PlayVitals HUD 并启动游戏，即可追踪随时间变化的内存与温控表现。</string>
-    <string name="trend_ram_usage_fmt">内存 %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">内存 %1$d%%</string>
     <string name="session_title">会话</string>
     <string name="session_scores_title">会话评分</string>
     <string name="ping_stability_title">延迟稳定性</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">导出 PDF</string>
     <string name="export_json">导出 JSON</string>
     <string name="btn_done">完成</string>
-    <string name="reading_mem_comfortable_fmt">整个会话期间可用内存保持充裕（最低剩余 %1$d%%% 可用）。</string>
-    <string name="reading_mem_dipped_fmt">在激烈场景中可用内存曾下降至 %1$d%%%。</string>
+    <string name="reading_mem_comfortable_fmt">整个会话期间可用内存保持充裕（最低剩余 %1$d%% 可用）。</string>
+    <string name="reading_mem_dipped_fmt">在激烈场景中可用内存曾下降至 %1$d%%。</string>
     <string name="reading_temp_cool_fmt">电池温度保持凉爽（峰值 %1$s°C）。</string>
     <string name="reading_temp_warm_fmt">在持续高负载下电池温度达到了 %1$s°C。</string>
     <string name="reading_temp_unavailable">本次会话期间无法使用电池温度传感器。</string>

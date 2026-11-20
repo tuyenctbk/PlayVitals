@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d Core</string>
     <string name="game_mode_badge_on">MODE GAME AKTIF</string>
     <string name="game_mode_badge_std">STANDAR</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">Baterai</string>
     <string name="dash_thermals_label">Termal</string>
     <string name="thermals_cool_fmt">%1$s°C • Dingin</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">BACAAN TELEMETRI</string>
     <string name="pdf_avg_latency_fmt">• Rata-rata Latensi Jaringan: %1$d ms (Jitter: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Rata-rata Latensi Jaringan: -- (Offline)</string>
-    <string name="pdf_min_ram_fmt">• RAM Bebas Minimum: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• RAM Bebas Minimum: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Suhu Puncak Baterai: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Suhu Puncak Baterai: -- (Sensor Tdk Tersedia)</string>
     <string name="pdf_session_summary">RINGKASAN SESI</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Preset dan arahan berdasar perangkat keras asli dan log sesi Anda — gratis di perangkat secara default, dengan dukungan cloud Gemini BYOK opsional.</string>
     <string name="ai_mode_local_name">Mesin Pintar Lokal</string>
     <string name="ai_mode_local_badge">LOKAL GRATIS</string>
-    <string name="ai_mode_local_desc">100% gratis &amp; offline. Menggunakan spesifikasi asli, ruang termal, dan tren sesi Room Anda.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% gratis &amp; offline. Menggunakan spesifikasi asli, ruang termal, dan tren sesi Room Anda.</string>
     <string name="ai_mode_byok_name">Cloud Gemini BYOK</string>
     <string name="ai_mode_byok_badge">GEMINI BYOK</string>
     <string name="ai_mode_byok_desc">Menggunakan kunci API Google AI Studio Gemini pribadi Anda. Otomatis kembali ke perangkat jika terkena batas atau offline.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Respons tidak terduga (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Kesalahan jaringan saat memeriksa kunci: %1$s</string>
     <string name="ai_offline_status">Offline</string>
-    <string name="ai_local_scale_comp">Shader Sedang/Seimbang pada skala 90% agar waktu frame tetap stabil saat pertempuran.</string>
-    <string name="ai_local_scale_flagship_fmt">Resolusi asli 100%%% (%1$s) dengan tekstur Tinggi dan bayangan Lembut.</string>
-    <string name="ai_local_scale_mid_fmt">Skala render 85–90%%% (%1$s) dengan tekstur Sedang dan bayangan Rendah.</string>
-    <string name="ai_local_scale_low">Skala render 75% dengan bayangan Rendah, MSAA mati, dan vegetasi minimal.</string>
+    <string name="ai_local_scale_comp" formatted="false">Shader Sedang/Seimbang pada skala 90% agar waktu frame tetap stabil saat pertempuran.</string>
+    <string name="ai_local_scale_flagship_fmt">Resolusi asli 100%% (%1$s) dengan tekstur Tinggi dan bayangan Lembut.</string>
+    <string name="ai_local_scale_mid_fmt">Skala render 85–90%% (%1$s) dengan tekstur Sedang dan bayangan Rendah.</string>
+    <string name="ai_local_scale_low" formatted="false">Skala render 75% dengan bayangan Rendah, MSAA mati, dan vegetasi minimal.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Peringatan Termal (%1$s°C saat mengisi daya): cabut pengisi daya dan batasi FPS ke 60 Hz untuk menghentikan pelambatan GPU.</string>
     <string name="ai_local_thermal_warm_fmt">Perangkat sudah hangat (%1$s°C): turunkan satu tingkat FPS (60 Hz) dan atur bayangan ke Rendah.</string>
-    <string name="ai_local_thermal_cool_fmt">Suhu dingin (%1$s°C): aman menjalankan %2$s; aktifkan Pembatas Eco di bawah 25%%% baterai.</string>
+    <string name="ai_local_thermal_cool_fmt">Suhu dingin (%1$s°C): aman menjalankan %2$s; aktifkan Pembatas Eco di bawah 25%% baterai.</string>
     <string name="ai_local_thermal_unknown_fmt">Targetkan batas %1$s dan siapkan Pembatas Refresh Eco untuk sesi panjang.</string>
-    <string name="ai_local_ram_tight_fmt">RAM bebas ketat (%1$d%%% dari %2$s GB). Jalankan Turbo Boost &amp; tutup peramban sebelum mulai.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% dari %2$s GB RAM tersedia saat ini — ruang lega untuk streaming tekstur.</string>
-    <string name="ai_local_hist_game_fmt">Riwayat %1$s: min %2$d%%% RAM bebas, puncak %3$s, ping rata-rata %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">RAM bebas ketat (%1$d%% dari %2$s GB). Jalankan Turbo Boost &amp; tutup peramban sebelum mulai.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% dari %2$s GB RAM tersedia saat ini — ruang lega untuk streaming tekstur.</string>
+    <string name="ai_local_hist_game_fmt">Riwayat %1$s: min %2$d%% RAM bebas, puncak %3$s, ping rata-rata %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Skor rata-rata 5 sesi terakhir %1$d/100 (rata-rata RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% paket hilang</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% paket hilang</string>
     <string name="ai_local_hist_empty_fmt">Ping langsung %1$s. Aktifkan HUD Game saat peluncuran pertama untuk membangun telemetri per game.</string>
     <string name="ai_idle_status">siaga</string>
     <string name="ai_local_hw_output_fmt">• Grafis &amp; Skala: Untuk %1$s%2$s, gunakan %3$s\n• Frame Rate &amp; Termal: %4$s\n• Jalur Memori: %5$s\n• Wawasan Telemetri: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Konsisten dalam ±3 poin dari sesi terakhirmu.</string>
     <string name="ai_session_delta_baseline_fmt">Sesi dasar dicatat untuk %1$s.</string>
     <string name="ai_session_fix_temp">Turunkan bayangan/efek satu tingkat dan lepas casing tebal atau hindari mengisi daya saat bermain untuk menurunkan 2–4°C.</string>
-    <string name="ai_session_fix_mem">Aktifkan Mode Game &gt; Bersihkan Memori sebelum membuka agar RAM bebas tetap di atas 30%.</string>
+    <string name="ai_session_fix_mem" formatted="false">Aktifkan Mode Game &gt; Bersihkan Memori sebelum membuka agar RAM bebas tetap di atas 30%.</string>
     <string name="ai_session_fix_ping_fmt">Jitter tinggi (%1$dms) mengurangi stabilitas — beralih ke Wi-Fi 5 GHz atau mendekat ke router sebelum ranked.</string>
     <string name="ai_session_fix_balanced_fmt">Kinerja CPU, memori, dan jaringan seimbang — masih ada ruang untuk mencoba tekstur lebih tinggi%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">atau permainan latensi rendah %1$dms</string>
-    <string name="ai_session_output_fmt">• Faktor Pembatas: %1$s paling menurunkan skor. %2$s\n• Telemetri Sesi: Puncak %3$s, RAM bebas terendah %4$d%%%, rata-rata ping %5$s.\n• Sebelum Laga Berikutnya: %6$s</string>
+    <string name="ai_session_output_fmt">• Faktor Pembatas: %1$s paling menurunkan skor. %2$s\n• Telemetri Sesi: Puncak %3$s, RAM bebas terendah %4$d%%, rata-rata ping %5$s.\n• Sebelum Laga Berikutnya: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms jitter)</string>
     <string name="ai_qa_fps_temp_fmt">Pelambatan termal (%1$s°C) kemungkinan membatasi clock GPU.</string>
-    <string name="ai_qa_fps_ram_fmt">RAM bebas rendah (%1$d%%% bebas dari %2$s GB) memicu stutter paging latar belakang.</string>
-    <string name="ai_qa_fps_default_fmt">Menurunkan bayangan &amp; pascaproses di bawah Ultra biasanya menghilangkan drop 1%%% di %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• Cek Drop Frame: %1$s\n• Batas Target: Kunci frame rate ke %2$s fps daripada \"Tanpa Batas\" agar panas GPU naik lebih lambat.\n• Trik Cepat: Gunakan Turbo Boost di Dasbor &amp; pantau HUD jika RAM di bawah %3$d%%%.</string>
-    <string name="ai_qa_heat_out_fmt">• Pembacaan Termal Langsung: Baterai saat ini %1$s (mengisi=%2$s).\n• Rentang Aman: Jaga di bawah 39°C; suhu 41°C+ terus-menerus memicu Android menurunkan clock CPU/GPU.\n• Pendinginan: Jangan fast-charge saat bermain, nyalakan Pembatas Eco Otomatis, dan turunkan kecerahan ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">RAM bebas rendah (%1$d%% bebas dari %2$s GB) memicu stutter paging latar belakang.</string>
+    <string name="ai_qa_fps_default_fmt">Menurunkan bayangan &amp; pascaproses di bawah Ultra biasanya menghilangkan drop 1%% di %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• Cek Drop Frame: %1$s\n• Batas Target: Kunci frame rate ke %2$s fps daripada \"Tanpa Batas\" agar panas GPU naik lebih lambat.\n• Trik Cepat: Gunakan Turbo Boost di Dasbor &amp; pantau HUD jika RAM di bawah %3$d%%.</string>
+    <string name="ai_qa_heat_out_fmt">• Pembacaan Termal Langsung: Baterai saat ini %1$s (mengisi=%2$s).\n• Rentang Aman: Jaga di bawah 39°C; suhu 41°C+ terus-menerus memicu Android menurunkan clock CPU/GPU.\n• Pendinginan: Jangan fast-charge saat bermain, nyalakan Pembatas Eco Otomatis, dan turunkan kecerahan ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">tidak terbaca</string>
-    <string name="ai_qa_ping_out_fmt">• Jaringan Langsung: RTT saat ini %1$s dengan %2$s%%% paket hilang%3$s.\n• Kurangi Jitter: Beralih dari Wi-Fi 2.4 GHz (berbagi dengan Bluetooth) ke 5 GHz, atau jeda sinkronisasi foto cloud.\n• Cek Laga: Pantau grafik ping 2 menit di Dasbor dari lonjakan di atas 100ms sebelum antre.</string>
+    <string name="ai_qa_ping_out_fmt">• Jaringan Langsung: RTT saat ini %1$s dengan %2$s%% paket hilang%3$s.\n• Kurangi Jitter: Beralih dari Wi-Fi 2.4 GHz (berbagi dengan Bluetooth) ke 5 GHz, atau jeda sinkronisasi foto cloud.\n• Cek Laga: Pantau grafik ping 2 menit di Dasbor dari lonjakan di atas 100ms sebelum antre.</string>
     <string name="ai_qa_ping_recent_fmt">(rata-rata baru %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Refresh vs Daya: Layar berjalan pada %1$s dan baterai di %2$s. Menurunkan FPS ke 60 Hz menghemat ~18–25%%% baterai per jam.\n• Pembatas Pintar: Aktifkan Pembatas Refresh Eco Otomatis di Pengaturan HUD agar beralih ke 60 Hz saat baterai rendah.\n• Beban GPU: Menurunkan skala render ke 85%%% menekan konsumsi daya dengan sedikit kehilangan ketajaman.</string>
+    <string name="ai_qa_battery_out_fmt">• Refresh vs Daya: Layar berjalan pada %1$s dan baterai di %2$s. Menurunkan FPS ke 60 Hz menghemat ~18–25%% baterai per jam.\n• Pembatas Pintar: Aktifkan Pembatas Refresh Eco Otomatis di Pengaturan HUD agar beralih ke 60 Hz saat baterai rendah.\n• Beban GPU: Menurunkan skala render ke 85%% menekan konsumsi daya dengan sedikit kehilangan ketajaman.</string>
     <string name="ai_reflex_need_more_fmt">Selesaikan 3+ sesi %1$s agar pelatih lokal dapat menganalisis konsistensi dan tren reaksimu.</string>
     <string name="ai_reflex_keep_logging">Terus catat percobaan untuk mengukur konsistensi antarketukan.</string>
     <string name="ai_reflex_steady_fmt">Konsistensi sangat mantap (sebaran ±%1$s) — memori ototmu stabil.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Buka game dengan HUD aktif untuk merekam sesi pertamamu.</string>
     <string name="latency_elevated">Latensi jaringan tinggi</string>
     <string name="latency_optimal">Latensi jaringan optimal</string>
-    <string name="latency_desc_fmt">RTT langsung ke server DNS publik (%1$s%%% paket hilang). Mendekat ke router Wi-Fi atau beralih ke 5GHz menurunkan latensi.</string>
+    <string name="latency_desc_fmt">RTT langsung ke server DNS publik (%1$s%% paket hilang). Mendekat ke router Wi-Fi atau beralih ke 5GHz menurunkan latensi.</string>
     <string name="free_ram_now">RAM bebas saat ini</string>
     <string name="ram_healthy_desc">Ruang memori yang cukup tersedia untuk tekstur game berat.</string>
     <string name="ram_tight_desc">Memori terpakai cukup padat. Membersihkan cache latar belakang dapat mengurangi patah-patah.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">SUHU °C</string>
     <string name="no_session_trends">Belum Ada Tren Sesi Tercatat</string>
     <string name="no_session_trends_desc">Buka game dengan HUD PlayVitals aktif untuk melacak RAM &amp; performa termal dari waktu ke waktu.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">SESI</string>
     <string name="session_scores_title">SKOR SESI</string>
     <string name="ping_stability_title">Stabilitas ping</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">EKSPOR PDF</string>
     <string name="export_json">EKSPOR JSON</string>
     <string name="btn_done">SELESAI</string>
-    <string name="reading_mem_comfortable_fmt">Memori bebas tetap nyaman sepanjang sesi (min %1$d%%% bebas).</string>
-    <string name="reading_mem_dipped_fmt">Memori bebas turun ke %1$d%%% saat adegan berat.</string>
+    <string name="reading_mem_comfortable_fmt">Memori bebas tetap nyaman sepanjang sesi (min %1$d%% bebas).</string>
+    <string name="reading_mem_dipped_fmt">Memori bebas turun ke %1$d%% saat adegan berat.</string>
     <string name="reading_temp_cool_fmt">Suhu baterai tetap dingin (puncak %1$s°C).</string>
     <string name="reading_temp_warm_fmt">Suhu baterai mencapai %1$s°C di bawah beban terus-menerus.</string>
     <string name="reading_temp_unavailable">Sensor suhu baterai tidak tersedia selama sesi ini.</string>

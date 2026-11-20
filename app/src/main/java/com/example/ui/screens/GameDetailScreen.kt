@@ -194,8 +194,8 @@ fun GameDetailScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .clickable { viewModel.toggleGameHud(game, !game.isHudEnabled) }
                     .tvFocusHighlight(shape = RoundedCornerShape(16.dp))
+                    .clickable { viewModel.toggleGameHud(game, !game.isHudEnabled) }
             ) {
                 Row(
                     modifier = Modifier
@@ -279,7 +279,7 @@ fun GameDetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     HistoryStatCard(stringResource(R.string.played_label), displayPlayed, Modifier.weight(1f))
-                    HistoryStatCard(stringResource(R.string.sessions_label), "${gameSessions.size}", Modifier.weight(1f))
+                    HistoryStatCard(stringResource(R.string.sessions_label), "${game.sessionCount.coerceAtLeast(gameSessions.size)}", Modifier.weight(1f))
                     HistoryStatCard(
                         stringResource(R.string.min_ram_label),
                         if (game.minRamRecorded > 0) "${game.minRamRecorded}%" else unavailable,
@@ -376,11 +376,11 @@ fun GameDetailScreen(
                                         modifier = Modifier
                                             .size(20.dp)
                                             .clip(CircleShape)
+                                            .tvFocusHighlight(shape = CircleShape)
                                             .clickable {
                                                 val updated = game.tagList.filter { it != tag }
                                                 viewModel.updateGameTags(game, updated)
-                                            }
-                                            .tvFocusHighlight(shape = CircleShape),
+                                            },
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
@@ -425,6 +425,7 @@ fun GameDetailScreen(
                             ),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
+                                .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
                                 .clickable {
                                     val updated = if (isAlreadyAdded) {
                                         game.tagList.filter { it != suggestion }
@@ -433,7 +434,6 @@ fun GameDetailScreen(
                                     }
                                     viewModel.updateGameTags(game, updated)
                                 }
-                                .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
                         ) {
                             Text(
                                 text = if (isAlreadyAdded) "✓ $suggestion" else "+ $suggestion",
@@ -724,8 +724,8 @@ private fun SessionRowItem(
             .fillMaxWidth()
             .bounceClickScale()
             .clip(RoundedCornerShape(14.dp))
-            .clickable { onClick() }
             .tvFocusHighlight(shape = RoundedCornerShape(14.dp))
+            .clickable { onClick() }
     ) {
         Row(
             modifier = Modifier

@@ -292,8 +292,8 @@ fun HudSettingsScreen(
                             .clip(RoundedCornerShape(12.dp))
                             .background(if (isSelected) DarkSurfaceElevated else DarkSurface)
                             .border(if (isSelected) 1.5.dp else 1.dp, borderColor, RoundedCornerShape(12.dp))
-                            .clickable { viewModel.updateHudSettings { s -> s.copy(themeMode = mode) } }
                             .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
+                            .clickable { viewModel.updateHudSettings { s -> s.copy(themeMode = mode) } }
                             .padding(vertical = 12.dp, horizontal = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -362,8 +362,8 @@ fun HudSettingsScreen(
                             .clip(RoundedCornerShape(12.dp))
                             .background(if (isSelected) DarkSurfaceElevated else DarkSurface)
                             .border(if (isSelected) 1.5.dp else 1.dp, activeBorder, RoundedCornerShape(12.dp))
-                            .clickable { viewModel.updateHudSettings { s -> s.copy(visualStyle = styleOption) } }
                             .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
+                            .clickable { viewModel.updateHudSettings { s -> s.copy(visualStyle = styleOption) } }
                             .padding(12.dp)
                     ) {
                         Row(
@@ -470,8 +470,8 @@ fun HudSettingsScreen(
                                 if (isCurrent) hudSettings.visualStyle.primaryColor else DarkBorder,
                                 RoundedCornerShape(8.dp)
                             )
-                            .clickable { viewModel.updateHudSettings { s -> s.copy(backgroundOpacity = opacityVal) } }
-                            .tvFocusHighlight(shape = RoundedCornerShape(8.dp)),
+                            .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
+                            .clickable { viewModel.updateHudSettings { s -> s.copy(backgroundOpacity = opacityVal) } },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -927,11 +927,27 @@ fun HudSettingsScreen(
                         description = stringResource(R.string.overlay_perm_desc),
                         buttonText = stringResource(R.string.btn_grant_permission),
                         onClick = {
-                            val intent = Intent(
-                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                Uri.parse("package:${context.packageName}")
-                            )
-                            context.startActivity(intent)
+                            try {
+                                val intent = Intent(
+                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:${context.packageName}")
+                                )
+                                context.startActivity(intent)
+                            } catch (_: Exception) {
+                                try {
+                                    context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+                                } catch (_: Exception) {
+                                    try {
+                                        context.startActivity(
+                                            Intent(
+                                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                Uri.parse("package:${context.packageName}")
+                                            )
+                                        )
+                                    } catch (_: Exception) {
+                                    }
+                                }
+                            }
                         }
                     )
                     Spacer(modifier = Modifier.height(10.dp))
@@ -1080,8 +1096,8 @@ private fun HudReadingCheckbox(
             .clip(RoundedCornerShape(10.dp))
             .background(DarkSurface)
             .border(1.dp, DarkBorder, RoundedCornerShape(10.dp))
-            .clickable { onCheckedChange(!checked) }
             .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
+            .clickable { onCheckedChange(!checked) }
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

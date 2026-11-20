@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d rdzeni</string>
     <string name="game_mode_badge_on">TRYB GRY WŁ.</string>
     <string name="game_mode_badge_std">STANDARD</string>
-    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s GB (%3$d%%)</string>
     <string name="dash_battery_label">Bateria</string>
     <string name="dash_thermals_label">Termika</string>
     <string name="thermals_cool_fmt">%1$s°C • Chłodna</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">ODCZYTY TELEMETRYCZNE</string>
     <string name="pdf_avg_latency_fmt">• Średnie opóźnienie sieci: %1$d ms (Jitter: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Średnie opóźnienie sieci: -- (Offline)</string>
-    <string name="pdf_min_ram_fmt">• Minimalny wolny RAM: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• Minimalny wolny RAM: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Szczytowa temp. baterii: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Szczytowa temp. baterii: -- (Czujnik niedost.)</string>
     <string name="pdf_session_summary">PODSUMOWANIE SESJI</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Presety i porady opierają się na prawdziwym sprzęcie i logach sesji — domyślnie za darmo lokalnie, z opcjonalnym wsparciem chmury Gemini BYOK.</string>
     <string name="ai_mode_local_name">Lokalny Silnik Smart</string>
     <string name="ai_mode_local_badge">LOKALNY DARMOWY</string>
-    <string name="ai_mode_local_desc">100% za darmo i offline. Wykorzystuje sprzęt, zapas termiczny i zapisane sesje Room.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% za darmo i offline. Wykorzystuje sprzęt, zapas termiczny i zapisane sesje Room.</string>
     <string name="ai_mode_byok_name">Chmura Gemini BYOK</string>
     <string name="ai_mode_byok_badge">GEMINI BYOK</string>
     <string name="ai_mode_byok_desc">Używa własnego klucza API Google AI Studio Gemini. Automatycznie wraca do trybu lokalnego offline lub przy limicie.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Nieoczekiwana odpowiedź (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Błąd sieci podczas sprawdzania klucza: %1$s</string>
     <string name="ai_offline_status">Offline</string>
-    <string name="ai_local_scale_comp">Średnie/zbalansowane shadery w skali 90%, aby czasy klatek nie spadały w starciach.</string>
-    <string name="ai_local_scale_flagship_fmt">100%%% natywna rozdzielczość (%1$s) z Wysokimi teksturami i Miękkimi cieniami.</string>
-    <string name="ai_local_scale_mid_fmt">Skala renderowania 85–90%%% (%1$s) ze Średnimi teksturami i Niskimi cieniami.</string>
-    <string name="ai_local_scale_low">Skala renderowania 75% z Niskimi cieniami, MSAA wył. i minimalną roślinnością.</string>
+    <string name="ai_local_scale_comp" formatted="false">Średnie/zbalansowane shadery w skali 90%, aby czasy klatek nie spadały w starciach.</string>
+    <string name="ai_local_scale_flagship_fmt">100%% natywna rozdzielczość (%1$s) z Wysokimi teksturami i Miękkimi cieniami.</string>
+    <string name="ai_local_scale_mid_fmt">Skala renderowania 85–90%% (%1$s) ze Średnimi teksturami i Niskimi cieniami.</string>
+    <string name="ai_local_scale_low" formatted="false">Skala renderowania 75% z Niskimi cieniami, MSAA wył. i minimalną roślinnością.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Alert termiczny (%1$s°C przy ładowaniu): odłącz ładowarkę i ustaw limit 60 Hz, aby zatrzymać throttling GPU.</string>
     <string name="ai_local_thermal_warm_fmt">Urządzenie jest już ciepłe (%1$s°C): obniż FPS o jeden próg (60 Hz) i ustaw cienie na Niskie.</string>
-    <string name="ai_local_thermal_cool_fmt">Chłodno (%1$s°C): bezpieczne dla %2$s; włącz Auto Eco poniżej 25%%% baterii.</string>
+    <string name="ai_local_thermal_cool_fmt">Chłodno (%1$s°C): bezpieczne dla %2$s; włącz Auto Eco poniżej 25%% baterii.</string>
     <string name="ai_local_thermal_unknown_fmt">Celuj w limit %1$s klatek i trzymaj ogranicznik Eco w gotowości na długie sesje.</string>
-    <string name="ai_local_ram_tight_fmt">Mało wolnego RAM (%1$d%%% z %2$s GB). Użyj Turbo Boost i zamknij przeglądarki przed uruchomieniem.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% z %2$s GB RAM wolne teraz — duży zapas na strumieniowanie tekstur.</string>
-    <string name="ai_local_hist_game_fmt">Historia %1$s: min %2$d%%% wolnego RAM, maks %3$s, śr. ping %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">Mało wolnego RAM (%1$d%% z %2$s GB). Użyj Turbo Boost i zamknij przeglądarki przed uruchomieniem.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% z %2$s GB RAM wolne teraz — duży zapas na strumieniowanie tekstur.</string>
+    <string name="ai_local_hist_game_fmt">Historia %1$s: min %2$d%% wolnego RAM, maks %3$s, śr. ping %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Średni wynik ostatnich 5 sesji to %1$d/100 (śr. RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% utraty pakietów</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% utraty pakietów</string>
     <string name="ai_local_hist_empty_fmt">Ping na żywo: %1$s. Zostaw HUD włączony przy pierwszym uruchomieniu, aby zbierać telemetrię gry.</string>
     <string name="ai_idle_status">bezczynny</string>
     <string name="ai_local_hw_output_fmt">• Grafika i skala: Dla %1$s%2$s użyj %3$s\n• FPS i termika: %4$s\n• Pamięć: %5$s\n• Telemetria: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Stabilnie w granicach ±3 pkt od ostatniej sesji.</string>
     <string name="ai_session_delta_baseline_fmt">Zapisano sesję bazową dla %1$s.</string>
     <string name="ai_session_fix_temp">Obniż cienie/efekty o jeden poziom i zdejmij grube etui lub nie ładuj podczas gry, aby zbić 2–4°C.</string>
-    <string name="ai_session_fix_mem">Włącz Tryb gry &gt; Wyczyść pamięć przed startem, aby wolny RAM przekraczał 30%.</string>
+    <string name="ai_session_fix_mem" formatted="false">Włącz Tryb gry &gt; Wyczyść pamięć przed startem, aby wolny RAM przekraczał 30%.</string>
     <string name="ai_session_fix_ping_fmt">Wysoki jitter (%1$dms) obniżył stabilność — przełącz na Wi-Fi 5 GHz lub zbliż się do routera przed meczem rankingowym.</string>
     <string name="ai_session_fix_balanced_fmt">Taktowanie CPU, pamięć i sieć były zbalansowane — możesz przetestować wyższe tekstury%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">lub grę o niskim opóźnieniu %1$dms</string>
-    <string name="ai_session_output_fmt">• Czynnik ograniczający: %1$s obniżył ocenę najbardziej. %2$s\n• Telemetria sesji: Szczyt %3$s, min. wolny RAM %4$d%%%, śr. ping %5$s.\n• Przed kolejnym meczem: %6$s</string>
+    <string name="ai_session_output_fmt">• Czynnik ograniczający: %1$s obniżył ocenę najbardziej. %2$s\n• Telemetria sesji: Szczyt %3$s, min. wolny RAM %4$d%%, śr. ping %5$s.\n• Przed kolejnym meczem: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms jitter)</string>
     <string name="ai_qa_fps_temp_fmt">Throttling termiczny (%1$s°C) prawdopodobnie obniża zegary GPU.</string>
-    <string name="ai_qa_fps_ram_fmt">Mało wolnego RAM (%1$d%%% z %2$s GB) powoduje zacięcia pamięci w tle.</string>
-    <string name="ai_qa_fps_default_fmt">Obniżenie cieni i post-processingu poniżej Ultra zwykle usuwa spadki 1%%% w %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• Analiza FPS: %1$s\n• Limit docelowy: Zablokuj FPS na %2$s fps zamiast „Bez limitu”, by GPU wolniej się nagrzewało.\n• Szybki zysk: Użyj Turbo Boost w Pulpicie i obserwuj HUD poniżej %3$d%%% RAM.</string>
-    <string name="ai_qa_heat_out_fmt">• Odczyt termiczny na żywo: Bateria ma teraz %1$s (ładowanie=%2$s).\n• Bezpieczny zakres: Trzymaj poniżej 39°C; stałe 41°C+ ograniczają zegary CPU/GPU.\n• Chłodzenie: Nie ładuj szybko w grze, włącz Auto Eco i obniż jasność ekranu o ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">Mało wolnego RAM (%1$d%% z %2$s GB) powoduje zacięcia pamięci w tle.</string>
+    <string name="ai_qa_fps_default_fmt">Obniżenie cieni i post-processingu poniżej Ultra zwykle usuwa spadki 1%% w %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• Analiza FPS: %1$s\n• Limit docelowy: Zablokuj FPS na %2$s fps zamiast „Bez limitu”, by GPU wolniej się nagrzewało.\n• Szybki zysk: Użyj Turbo Boost w Pulpicie i obserwuj HUD poniżej %3$d%% RAM.</string>
+    <string name="ai_qa_heat_out_fmt">• Odczyt termiczny na żywo: Bateria ma teraz %1$s (ładowanie=%2$s).\n• Bezpieczny zakres: Trzymaj poniżej 39°C; stałe 41°C+ ograniczają zegary CPU/GPU.\n• Chłodzenie: Nie ładuj szybko w grze, włącz Auto Eco i obniż jasność ekranu o ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">brak odczytu</string>
-    <string name="ai_qa_ping_out_fmt">• Sieć na żywo: Bieżące RTT %1$s przy %2$s%%% utraty%3$s.\n• Mniejszy jitter: Zmień Wi-Fi 2,4 GHz (dzielone z Bluetooth) na 5 GHz lub wstrzymaj kopię zdjęć w chmurze.\n• Kontrola: Obserwuj 2-min wykres pingu pod kątem skoków ponad 100ms.</string>
+    <string name="ai_qa_ping_out_fmt">• Sieć na żywo: Bieżące RTT %1$s przy %2$s%% utraty%3$s.\n• Mniejszy jitter: Zmień Wi-Fi 2,4 GHz (dzielone z Bluetooth) na 5 GHz lub wstrzymaj kopię zdjęć w chmurze.\n• Kontrola: Obserwuj 2-min wykres pingu pod kątem skoków ponad 100ms.</string>
     <string name="ai_qa_ping_recent_fmt">(ostatnia śr. %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Odświeżanie a bateria: Ekran działa w %1$s, bateria ma %2$s. Limit 60 Hz oszczędza ok. 18–25%%% na godzinę.\n• Inteligentny limit: Włącz Auto Eco w ustawieniach HUD dla 60 Hz przy niskiej baterii.\n• Obciążenie GPU: Skala 85%%% wyraźnie zmniejsza pobór mocy przy minimalnej utracie ostrości.</string>
+    <string name="ai_qa_battery_out_fmt">• Odświeżanie a bateria: Ekran działa w %1$s, bateria ma %2$s. Limit 60 Hz oszczędza ok. 18–25%% na godzinę.\n• Inteligentny limit: Włącz Auto Eco w ustawieniach HUD dla 60 Hz przy niskiej baterii.\n• Obciążenie GPU: Skala 85%% wyraźnie zmniejsza pobór mocy przy minimalnej utracie ostrości.</string>
     <string name="ai_reflex_need_more_fmt">Ukończ 3+ próby %1$s, aby lokalny trener przeanalizował powtarzalność i trend.</string>
     <string name="ai_reflex_keep_logging">Zapisuj kolejne próby, aby zmierzyć regularność między dotknięciami.</string>
     <string name="ai_reflex_steady_fmt">Żelazna powtarzalność (±%1$s rozrzutu) — pamięć mięśniowa jest stabilna.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Uruchom grę z włączonym HUD, aby zapisać pierwszą sesję.</string>
     <string name="latency_elevated">Opóźnienie sieci jest podwyższone</string>
     <string name="latency_optimal">Opóźnienie sieci jest optymalne</string>
-    <string name="latency_desc_fmt">RTT na żywo do publicznych serwerów DNS (%1$s%%% utraty pakietów). Bliżej routera lub Wi-Fi 5 GHz obniża ping.</string>
+    <string name="latency_desc_fmt">RTT na żywo do publicznych serwerów DNS (%1$s%% utraty pakietów). Bliżej routera lub Wi-Fi 5 GHz obniża ping.</string>
     <string name="free_ram_now">Wolny RAM teraz</string>
     <string name="ram_healthy_desc">Duży zapas pamięci dla wymagających tekstur gry.</string>
     <string name="ram_tight_desc">Pamięć jest mocno obciążona. Czyszczenie pamięci podręcznej w tle może zmniejszyć przycięcia.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">TEMP °C</string>
     <string name="no_session_trends">Brak zapisanych trendów sesji</string>
     <string name="no_session_trends_desc">Uruchom grę z włączonym HUD PlayVitals, aby śledzić RAM i temperaturę w czasie.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">SESJA</string>
     <string name="session_scores_title">WYNIKI SESJI</string>
     <string name="ping_stability_title">Stabilność pingu</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">EKSPORTUJ PDF</string>
     <string name="export_json">EKSPORTUJ JSON</string>
     <string name="btn_done">GOTOWE</string>
-    <string name="reading_mem_comfortable_fmt">Wolna pamięć pozostała komfortowa przez całą sesję (min %1$d%%% wolnej).</string>
-    <string name="reading_mem_dipped_fmt">Wolna pamięć spadła do %1$d%%% w intensywnych scenach.</string>
+    <string name="reading_mem_comfortable_fmt">Wolna pamięć pozostała komfortowa przez całą sesję (min %1$d%% wolnej).</string>
+    <string name="reading_mem_dipped_fmt">Wolna pamięć spadła do %1$d%% w intensywnych scenach.</string>
     <string name="reading_temp_cool_fmt">Temperatura baterii była niska (szczyt %1$s°C).</string>
     <string name="reading_temp_warm_fmt">Temperatura baterii osiągnęła %1$s°C pod ciągłym obciążeniem.</string>
     <string name="reading_temp_unavailable">Czujnik temperatury baterii był niedostępny podczas tej sesji.</string>

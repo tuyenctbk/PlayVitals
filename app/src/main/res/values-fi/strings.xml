@@ -52,7 +52,7 @@
     <string name="cores_count_fmt">%1$d ydintä</string>
     <string name="game_mode_badge_on">PELITILA PÄÄLLÄ</string>
     <string name="game_mode_badge_std">NORMAALI</string>
-    <string name="storage_usage_fmt">%1$s/%2$s Gt (%3$d%%%)</string>
+    <string name="storage_usage_fmt">%1$s/%2$s Gt (%3$d%%)</string>
     <string name="dash_battery_label">Akku</string>
     <string name="dash_thermals_label">Lämpötila</string>
     <string name="thermals_cool_fmt">%1$s°C • Viileä</string>
@@ -154,7 +154,7 @@
     <string name="pdf_telemetry_readings">TELEMETRIAMITTAUKSET</string>
     <string name="pdf_avg_latency_fmt">• Keskimääräinen verkkoviive: %1$d ms (Värinä: %2$d ms)</string>
     <string name="pdf_latency_unavailable">• Keskimääräinen verkkoviive: -- (Offline)</string>
-    <string name="pdf_min_ram_fmt">• Vähimmäis-RAM vapaana: %1$d%%%</string>
+    <string name="pdf_min_ram_fmt">• Vähimmäis-RAM vapaana: %1$d%%</string>
     <string name="pdf_peak_temp_fmt">• Akun huippulämpötila: %1$s°C</string>
     <string name="pdf_peak_temp_unavailable">• Akun huippulämpötila: -- (Anturi ei käytössä)</string>
     <string name="pdf_session_summary">SESSION YHTEENVETO</string>
@@ -234,7 +234,7 @@
     <string name="gfx_transparent_notice">Esiasetukset ja neuvot perustuvat todelliseen laitteistoosi ja sessiolokeihin — ilmainen paikallisesti oletuksena, valinnaisella BYOK Gemini -pilvituella.</string>
     <string name="ai_mode_local_name">Laitteen älymoottori</string>
     <string name="ai_mode_local_badge">PAIKALLINEN ILMAINEN</string>
-    <string name="ai_mode_local_desc">100% ilmainen &amp; offline. Käyttää oikeaa laitteistoa, lämpövaraa ja tallennettuja Room-sessioita.</string>
+    <string name="ai_mode_local_desc" formatted="false">100% ilmainen &amp; offline. Käyttää oikeaa laitteistoa, lämpövaraa ja tallennettuja Room-sessioita.</string>
     <string name="ai_mode_byok_name">BYOK Gemini Cloud</string>
     <string name="ai_mode_byok_badge">GEMINI BYOK</string>
     <string name="ai_mode_byok_desc">Käyttää omaa Google AI Studio Gemini API -avaintasi. Palaa automaattisesti paikalliseen tilaan offline-tilassa tai rajan täyttyessä.</string>
@@ -275,19 +275,19 @@
     <string name="byok_test_unexpected_fmt">Odottamaton vastaus (HTTP %1$d).</string>
     <string name="byok_test_network_error_fmt">Verkkovirhe avainta tarkistettaessa: %1$s</string>
     <string name="ai_offline_status">Offline</string>
-    <string name="ai_local_scale_comp">Keskitason/tasapainoiset shaderit 90% skaalalla vakaan ruutuajan säilyttämiseksi taisteluissa.</string>
-    <string name="ai_local_scale_flagship_fmt">100%%% natiiviresoluutio (%1$s) Korkeilla tekstuureilla ja Pehmeillä varjoilla.</string>
-    <string name="ai_local_scale_mid_fmt">85–90%%% piirtoskaala (%1$s) Keskitason tekstuureilla ja Matalilla varjoilla.</string>
-    <string name="ai_local_scale_low">75% piirtoskaala Matalilla varjoilla, MSAA pois ja minimaalinen kasvillisuus.</string>
+    <string name="ai_local_scale_comp" formatted="false">Keskitason/tasapainoiset shaderit 90% skaalalla vakaan ruutuajan säilyttämiseksi taisteluissa.</string>
+    <string name="ai_local_scale_flagship_fmt">100%% natiiviresoluutio (%1$s) Korkeilla tekstuureilla ja Pehmeillä varjoilla.</string>
+    <string name="ai_local_scale_mid_fmt">85–90%% piirtoskaala (%1$s) Keskitason tekstuureilla ja Matalilla varjoilla.</string>
+    <string name="ai_local_scale_low" formatted="false">75% piirtoskaala Matalilla varjoilla, MSAA pois ja minimaalinen kasvillisuus.</string>
     <string name="ai_local_thermal_alert_charging_fmt">Lämpöhälytys (%1$s°C ladattaessa): irrota laturi ja rajoita FPS 60 Hz:iin estääksesi GPU-hidastumisen.</string>
     <string name="ai_local_thermal_warm_fmt">Laite on jo lämmin (%1$s°C): pudota FPS-tasoa pykälällä (60 Hz) ja aseta varjot Matalalle.</string>
-    <string name="ai_local_thermal_cool_fmt">Viileä (%1$s°C): turvallista käyttää %2$s; ota Auto Eco -raja käyttöön alle 25%%% akulla.</string>
+    <string name="ai_local_thermal_cool_fmt">Viileä (%1$s°C): turvallista käyttää %2$s; ota Auto Eco -raja käyttöön alle 25%% akulla.</string>
     <string name="ai_local_thermal_unknown_fmt">Tavoittele %1$s ruuturajaa ja pidä Eco-rajoitin valmiina pitkiin sessioihin.</string>
-    <string name="ai_local_ram_tight_fmt">Vapaa RAM on tiukilla (%1$d%%% / %2$s Gt). Käytä Turbo Boostia ja sulje selaimet ennen käynnistystä.</string>
-    <string name="ai_local_ram_ample_fmt">%1$d%%% / %2$s Gt RAM vapaana nyt — runsaasti tilaa tekstuurien suoratoistolle.</string>
-    <string name="ai_local_hist_game_fmt">%1$s historia: min %2$d%%% vapaa RAM, huippu %3$s, keskiping %4$s.</string>
+    <string name="ai_local_ram_tight_fmt">Vapaa RAM on tiukilla (%1$d%% / %2$s Gt). Käytä Turbo Boostia ja sulje selaimet ennen käynnistystä.</string>
+    <string name="ai_local_ram_ample_fmt">%1$d%% / %2$s Gt RAM vapaana nyt — runsaasti tilaa tekstuurien suoratoistolle.</string>
+    <string name="ai_local_hist_game_fmt">%1$s historia: min %2$d%% vapaa RAM, huippu %3$s, keskiping %4$s.</string>
     <string name="ai_local_hist_recent_fmt">Viimeisen 5 session keskiarvo: %1$d/100 (keski-RTT %2$s%3$s).</string>
-    <string name="ai_local_hist_loss_fmt">, %1$s%%% pakettihävikki</string>
+    <string name="ai_local_hist_loss_fmt">, %1$s%% pakettihävikki</string>
     <string name="ai_local_hist_empty_fmt">Live-ping on %1$s. Pidä Peli-HUD päällä ensimmäisellä kerralla pelikohtaisen telemetrian keräämiseksi.</string>
     <string name="ai_idle_status">lepotila</string>
     <string name="ai_local_hw_output_fmt">• Grafiikka &amp; skaala: Kohteelle %1$s%2$s käytä %3$s\n• FPS &amp; lämpö: %4$s\n• Muisti: %5$s\n• Telemetria: %6$s</string>
@@ -300,21 +300,21 @@
     <string name="ai_session_delta_steady">Tasainen ±3 pisteen sisällä edellisestä kerrasta.</string>
     <string name="ai_session_delta_baseline_fmt">Perussessio tallennettu kohteelle %1$s.</string>
     <string name="ai_session_fix_temp">Laske varjoja/tehosteita pykälällä ja poista paksut kuoret tai vältä latausta pelatessa pudottaaksesi 2–4°C.</string>
-    <string name="ai_session_fix_mem">Ota käyttöön Pelitila &gt; Tyhjennä muisti ennen peliä, jotta vapaa RAM pysyy yli 30%.</string>
+    <string name="ai_session_fix_mem" formatted="false">Ota käyttöön Pelitila &gt; Tyhjennä muisti ennen peliä, jotta vapaa RAM pysyy yli 30%.</string>
     <string name="ai_session_fix_ping_fmt">Korkea värinä (%1$dms) heikensi vakautta — vaihda 5 GHz Wi-Fiin tai siirry lähemmäs reititintä.</string>
     <string name="ai_session_fix_balanced_fmt">CPU, muisti ja verkko toimivat tasapainossa — varaa riittää tarkemmille tekstuureille%1$s.</string>
     <string name="ai_session_fix_latency_clause_fmt">tai %1$dms matalan viiveen pelaamiseen</string>
-    <string name="ai_session_output_fmt">• Rajoittava tekijä: %1$s laski tulosta eniten. %2$s\n• Telemetria: Huippu %3$s, alin vapaa RAM %4$d%%%, keskiping %5$s.\n• Ennen seuraavaa ottelua: %6$s</string>
+    <string name="ai_session_output_fmt">• Rajoittava tekijä: %1$s laski tulosta eniten. %2$s\n• Telemetria: Huippu %3$s, alin vapaa RAM %4$d%%, keskiping %5$s.\n• Ennen seuraavaa ottelua: %6$s</string>
     <string name="ai_session_ping_val_fmt">%1$dms (±%2$dms värinä)</string>
     <string name="ai_qa_fps_temp_fmt">Lämpökuristus (%1$s°C) rajoittaa todennäköisesti GPU:n kellotaajuuksia.</string>
-    <string name="ai_qa_fps_ram_fmt">Vähäinen vapaa muisti (%1$d%%% / %2$s Gt) aiheuttaa taustamuistin pätkimistä.</string>
-    <string name="ai_qa_fps_default_fmt">Varjojen ja jälkikäsittelyn laskeminen Ultraa alemmas poistaa yleensä 1%%%-pudotukset pelissä %1$s.</string>
-    <string name="ai_qa_fps_out_fmt">• FPS-tarkistus: %1$s\n• Tavoiteraja: Lukitse ruudunpäivitys arvoon %2$s fps \"Rajoittamaton\"-asetuksen sijaan, jotta GPU lämpenee hitaammin.\n• Pikavoitto: Käytä Turbo Boostia Kojelaudassa ja pidä Peli-HUD päällä alle %3$d%%% RAM-tasolla.</string>
-    <string name="ai_qa_heat_out_fmt">• Live-lämpötila: Akku on nyt %1$s (lataus=%2$s).\n• Turvallinen alue: Pysy alle 39°C; jatkuva 41°C+ pakottaa Androidin laskemaan CPU/GPU-kelloja.\n• Viilennys: Älä pikalataa pelatessa, kytke Auto Eco -raja PÄÄLLE ja laske kirkkautta ~15%%%.</string>
+    <string name="ai_qa_fps_ram_fmt">Vähäinen vapaa muisti (%1$d%% / %2$s Gt) aiheuttaa taustamuistin pätkimistä.</string>
+    <string name="ai_qa_fps_default_fmt">Varjojen ja jälkikäsittelyn laskeminen Ultraa alemmas poistaa yleensä 1%%-pudotukset pelissä %1$s.</string>
+    <string name="ai_qa_fps_out_fmt">• FPS-tarkistus: %1$s\n• Tavoiteraja: Lukitse ruudunpäivitys arvoon %2$s fps \"Rajoittamaton\"-asetuksen sijaan, jotta GPU lämpenee hitaammin.\n• Pikavoitto: Käytä Turbo Boostia Kojelaudassa ja pidä Peli-HUD päällä alle %3$d%% RAM-tasolla.</string>
+    <string name="ai_qa_heat_out_fmt">• Live-lämpötila: Akku on nyt %1$s (lataus=%2$s).\n• Turvallinen alue: Pysy alle 39°C; jatkuva 41°C+ pakottaa Androidin laskemaan CPU/GPU-kelloja.\n• Viilennys: Älä pikalataa pelatessa, kytke Auto Eco -raja PÄÄLLE ja laske kirkkautta ~15%%.</string>
     <string name="ai_qa_heat_not_reporting">ei lukemaa</string>
-    <string name="ai_qa_ping_out_fmt">• Live-verkko: Nykyinen RTT on %1$s (%2$s%%% hävikki%3$s).\n• Vähemmän värinää: Vaihda 2,4 GHz Wi-Fistä (jaettu Bluetoothin kanssa) 5 GHz -verkkoon tai keskeytä pilvikuvien synkronointi.\n• Tarkistus: Katso Kojelaudan 2 min ping-käyrästä yli 100ms piikit ennen jonotusta.</string>
+    <string name="ai_qa_ping_out_fmt">• Live-verkko: Nykyinen RTT on %1$s (%2$s%% hävikki%3$s).\n• Vähemmän värinää: Vaihda 2,4 GHz Wi-Fistä (jaettu Bluetoothin kanssa) 5 GHz -verkkoon tai keskeytä pilvikuvien synkronointi.\n• Tarkistus: Katso Kojelaudan 2 min ping-käyrästä yli 100ms piikit ennen jonotusta.</string>
     <string name="ai_qa_ping_recent_fmt">(viimeaik. ka %1$dms)</string>
-    <string name="ai_qa_battery_out_fmt">• Taajuus vs virta: Näyttö toimii %1$s ja akku %2$s. Pudotus 60 Hz:iin säästää ~18–25%%% akkua tunnissa.\n• Älyrajoitin: Ota Auto Eco -raja käyttöön HUD-asetuksista, jotta 60 Hz aktivoituu akun vähetessä.\n• GPU-kuorma: 85%%% piirtoskaala laskee virrankulutusta selvästi lähes ilman terävyyshäviötä.</string>
+    <string name="ai_qa_battery_out_fmt">• Taajuus vs virta: Näyttö toimii %1$s ja akku %2$s. Pudotus 60 Hz:iin säästää ~18–25%% akkua tunnissa.\n• Älyrajoitin: Ota Auto Eco -raja käyttöön HUD-asetuksista, jotta 60 Hz aktivoituu akun vähetessä.\n• GPU-kuorma: 85%% piirtoskaala laskee virrankulutusta selvästi lähes ilman terävyyshäviötä.</string>
     <string name="ai_reflex_need_more_fmt">Suorita 3+ %1$s-kierrosta, jotta paikallinen valmentaja voi analysoida tasaisuutesi ja trendisi.</string>
     <string name="ai_reflex_keep_logging">Jatka yritysten kirjaamista mitataksesi toistojen tasaisuutta.</string>
     <string name="ai_reflex_steady_fmt">Kivenkova tasaisuus (±%1$s hajonta) — lihasmuistisi on vakaa.</string>
@@ -350,7 +350,7 @@
     <string name="most_played_empty">Käynnistä peli HUD päällä tallentaaksesi ensimmäisen sessiosi.</string>
     <string name="latency_elevated">Verkkoviive on kohonnut</string>
     <string name="latency_optimal">Verkkoviive on optimaalinen</string>
-    <string name="latency_desc_fmt">Live-RTT julkisiin DNS-palvelimiin (%1$s%%% pakettihävikki). Lähemmäs reititintä tai 5 GHz laskee viivettä.</string>
+    <string name="latency_desc_fmt">Live-RTT julkisiin DNS-palvelimiin (%1$s%% pakettihävikki). Lähemmäs reititintä tai 5 GHz laskee viivettä.</string>
     <string name="free_ram_now">Vapaa RAM juuri nyt</string>
     <string name="ram_healthy_desc">Runsaasti muistivaraa vaativille pelitekstuureille.</string>
     <string name="ram_tight_desc">Muisti on kovassa käytössä. Taustavälimuistien tyhjennys voi vähentää nykimistä.</string>
@@ -481,7 +481,7 @@
     <string name="trend_legend_temp">LÄMPÖ °C</string>
     <string name="no_session_trends">Ei vielä tallennettuja sessiotrendejä</string>
     <string name="no_session_trends_desc">Käynnistä peli PlayVitals HUD päällä seurataksesi RAM:ia ja lämpötilaa ajan myötä.</string>
-    <string name="trend_ram_usage_fmt">RAM %1$d%%%</string>
+    <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
     <string name="session_title">SESSIO</string>
     <string name="session_scores_title">SESSION PISTEET</string>
     <string name="ping_stability_title">Ping-vakaus</string>
@@ -504,8 +504,8 @@
     <string name="export_pdf">VIE PDF</string>
     <string name="export_json">VIE JSON</string>
     <string name="btn_done">VALMIS</string>
-    <string name="reading_mem_comfortable_fmt">Vapaa muisti pysyi hyvällä tasolla koko session (min %1$d%%% vapaana).</string>
-    <string name="reading_mem_dipped_fmt">Vapaa muisti laski tasolle %1$d%%% raskaissa kohtauksissa.</string>
+    <string name="reading_mem_comfortable_fmt">Vapaa muisti pysyi hyvällä tasolla koko session (min %1$d%% vapaana).</string>
+    <string name="reading_mem_dipped_fmt">Vapaa muisti laski tasolle %1$d%% raskaissa kohtauksissa.</string>
     <string name="reading_temp_cool_fmt">Akun lämpötila pysyi viileänä (huippu %1$s°C).</string>
     <string name="reading_temp_warm_fmt">Akun lämpötila nousi tasolle %1$s°C jatkuvassa kuormituksessa.</string>
     <string name="reading_temp_unavailable">Akun lämpötila-anturi ei ollut käytettävissä tässä sessiossa.</string>

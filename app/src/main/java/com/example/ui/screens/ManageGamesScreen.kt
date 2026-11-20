@@ -267,8 +267,8 @@ fun ManageGamesScreen(
                     border = BorderStroke(1.dp, if (isSelected) AdaptivePositive else DarkBorder),
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .clickable { activeFilter = filter }
                         .tvFocusHighlight(shape = RoundedCornerShape(20.dp))
+                        .clickable { activeFilter = filter }
                 ) {
                     Text(
                         text = "${stringResource(filter.labelRes)} ($count)",
@@ -340,8 +340,8 @@ fun ManageGamesScreen(
                             .fillMaxWidth()
                             .animateItem()
                             .clip(RoundedCornerShape(14.dp))
-                            .clickable { viewModel.openGameDetail(game) }
                             .tvFocusHighlight(shape = RoundedCornerShape(14.dp))
+                            .clickable { viewModel.openGameDetail(game) }
                     ) {
                         Row(
                             modifier = Modifier
