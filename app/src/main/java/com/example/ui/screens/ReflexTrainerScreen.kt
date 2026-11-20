@@ -164,7 +164,7 @@ fun ReflexTrainerScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.back_cd),
                             tint = TextPrimary
                         )
                     }
@@ -205,7 +205,7 @@ fun ReflexTrainerScreen(
                         )
                         Spacer(modifier = Modifier.width(5.dp))
                         Text(
-                            text = "$totalSaved LOGS",
+                            text = stringResource(R.string.reflex_logs_fmt, totalSaved),
                             color = TextPrimary,
                             fontFamily = TelemetryMonoFontFamily,
                             fontSize = 10.sp,
@@ -253,7 +253,7 @@ fun ReflexTrainerScreen(
                 )
                 if (!isWide) {
                     DrillTabButton(
-                        title = "PROGRESS",
+                        title = stringResource(R.string.tab_progress),
                         isSelected = activeTab == ReflexScreenTab.PROGRESS,
                         onClick = {
                             viewModel.resetReflexDrills()
@@ -396,7 +396,10 @@ fun ReflexTrainerScreen(
     }
 
     if (showClearConfirmDialog) {
-        val label = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) "Reaction Speed" else "12-Target Blitz"
+        val label = stringResource(
+            if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) R.string.drill_reaction_label
+            else R.string.drill_blitz_label
+        )
         AlertDialog(
             onDismissRequest = { showClearConfirmDialog = false },
             containerColor = HighDensityCard,
@@ -404,13 +407,13 @@ fun ReflexTrainerScreen(
             textContentColor = TextSecondary,
             title = {
                 Text(
-                    text = "Clear $label History?",
+                    text = stringResource(R.string.clear_history_title_fmt, label),
                     fontFamily = DisplayFontFamily,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
-                Text("This permanently deletes all saved $label attempts from local Room storage.")
+                Text(stringResource(R.string.clear_history_msg_fmt, label))
             },
             confirmButton = {
                 TextButton(
@@ -420,12 +423,12 @@ fun ReflexTrainerScreen(
                     },
                     modifier = Modifier.testTag("confirm_clear_reflex_history")
                 ) {
-                    Text("CLEAR", color = CriticalRed, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.btn_clear), color = CriticalRed, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearConfirmDialog = false }) {
-                    Text("CANCEL", color = TextSecondary)
+                    Text(stringResource(R.string.btn_cancel), color = TextSecondary)
                 }
             }
         )
@@ -672,7 +675,7 @@ private fun ReactionSpeedDrillContent(
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     Text(
-                                        text = "NEW PERSONAL BEST!",
+                                        text = stringResource(R.string.new_personal_best),
                                         color = WarningOrange,
                                         fontFamily = DisplayFontFamily,
                                         fontSize = 11.sp,
@@ -684,18 +687,20 @@ private fun ReactionSpeedDrillContent(
                         }
 
                         Text(
-                            text = "${resultMs ?: 0} ms",
+                            text = stringResource(R.string.unit_ms_fmt, (resultMs ?: 0L).toInt()),
                             color = AdaptivePositive,
                             fontFamily = TelemetryMonoFontFamily,
                             fontSize = 48.sp,
                             fontWeight = FontWeight.Black
                         )
-                        val rank = when {
-                            (resultMs ?: 0) < 200 -> "GODLIKE • PRO ESPORTS"
-                            (resultMs ?: 0) < 250 -> "MASTER SPEED"
-                            (resultMs ?: 0) < 320 -> "SOLID GAMER"
-                            else -> "WARMING UP"
-                        }
+                        val rank = stringResource(
+                            when {
+                                (resultMs ?: 0) < 200 -> R.string.rank_godlike_long
+                                (resultMs ?: 0) < 250 -> R.string.rank_master_long
+                                (resultMs ?: 0) < 320 -> R.string.rank_solid_long
+                                else -> R.string.rank_warm_long
+                            }
+                        )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = rank,
@@ -709,9 +714,9 @@ private fun ReactionSpeedDrillContent(
                         if (avgScore != null && resultMs != null) {
                             val delta = resultMs - avgScore
                             val deltaText = when {
-                                delta < 0 -> "${abs(delta)} ms faster than your average"
-                                delta > 0 -> "+$delta ms vs your average"
-                                else -> "Right on your average"
+                                delta < 0 -> stringResource(R.string.delta_faster_fmt, abs(delta).toInt())
+                                delta > 0 -> stringResource(R.string.delta_slower_fmt, delta.toInt())
+                                else -> stringResource(R.string.delta_exact_avg)
                             }
                             Spacer(modifier = Modifier.height(10.dp))
                             Box(
@@ -748,9 +753,10 @@ private fun ReactionSpeedDrillContent(
         Spacer(modifier = Modifier.height(12.dp))
 
         // Compact Room-backed stats footer strip
+        val unavailable = stringResource(R.string.val_unavailable)
         ReflexCompactStatsStrip(
-            bestValue = if (bestScore != null) "$bestScore ms" else "--",
-            avgValue = if (avgScore != null) "$avgScore ms" else "--",
+            bestValue = bestScore?.let { stringResource(R.string.unit_ms_fmt, it.toInt()) } ?: unavailable,
+            avgValue = avgScore?.let { stringResource(R.string.unit_ms_fmt, it.toInt()) } ?: unavailable,
             runsValue = "$attemptCount",
             onClick = onOpenProgress
         )
@@ -788,7 +794,7 @@ private fun TargetBlitzDrillContent(
                 letterSpacing = 0.6.sp
             )
             Text(
-                text = String.format(Locale.US, "%.2f s", elapsedMs / 1000f),
+                text = stringResource(R.string.unit_seconds_fmt, String.format(Locale.getDefault(), "%.2f", elapsedMs / 1000f)),
                 color = AdaptivePositive,
                 fontFamily = TelemetryMonoFontFamily,
                 fontSize = 15.sp,
@@ -871,11 +877,13 @@ private fun TargetBlitzDrillContent(
                     }
                 }
             } else if (finalScore != null && !isActive) {
-                val blitzRank = when {
-                    finalScore < 4500 -> "LEGENDARY AIM"
-                    finalScore < 7000 -> "PRO ACCURACY"
-                    else -> "SOLID DRILL"
-                }
+                val blitzRank = stringResource(
+                    when {
+                        finalScore < 4500 -> R.string.rank_legendary_aim
+                        finalScore < 7000 -> R.string.rank_pro_accuracy
+                        else -> R.string.rank_solid_drill
+                    }
+                )
                 Column(
                     modifier = Modifier.fillMaxSize().padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -889,7 +897,7 @@ private fun TargetBlitzDrillContent(
                             modifier = Modifier.padding(bottom = 10.dp)
                         ) {
                             Text(
-                                text = "NEW PERSONAL BEST!",
+                                text = stringResource(R.string.new_personal_best),
                                 color = WarningOrange,
                                 fontFamily = DisplayFontFamily,
                                 fontSize = 11.sp,
@@ -908,7 +916,7 @@ private fun TargetBlitzDrillContent(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = String.format(Locale.US, "%.3f s", finalScore / 1000f),
+                        text = stringResource(R.string.unit_seconds_fmt, String.format(Locale.getDefault(), "%.3f", finalScore / 1000f)),
                         color = TextPrimary,
                         fontFamily = TelemetryMonoFontFamily,
                         fontSize = 36.sp,
@@ -1010,9 +1018,14 @@ private fun TargetBlitzDrillContent(
 
         Spacer(modifier = Modifier.height(12.dp))
 
+        val unavailable = stringResource(R.string.val_unavailable)
         ReflexCompactStatsStrip(
-            bestValue = if (bestBlitzScore != null) String.format(Locale.US, "%.2fs", bestBlitzScore / 1000f) else "--",
-            avgValue = if (avgBlitzScore != null) String.format(Locale.US, "%.2fs", avgBlitzScore / 1000f) else "--",
+            bestValue = bestBlitzScore?.let {
+                stringResource(R.string.unit_seconds_compact_fmt, String.format(Locale.getDefault(), "%.2f", it / 1000f))
+            } ?: unavailable,
+            avgValue = avgBlitzScore?.let {
+                stringResource(R.string.unit_seconds_compact_fmt, String.format(Locale.getDefault(), "%.2f", it / 1000f))
+            } ?: unavailable,
             runsValue = "$attemptCount",
             onClick = onOpenProgress
         )
@@ -1026,6 +1039,7 @@ private fun ReflexCompactStatsStrip(
     runsValue: String,
     onClick: () -> Unit
 ) {
+    val unavailable = stringResource(R.string.val_unavailable)
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = HighDensityCard,
@@ -1045,9 +1059,9 @@ private fun ReflexCompactStatsStrip(
             verticalAlignment = Alignment.CenterVertically
         ) {
             CompactStatCell(
-                label = "BEST",
+                label = stringResource(R.string.stat_best),
                 value = bestValue,
-                valueColor = if (bestValue != "--") AdaptivePositive else TextSecondary,
+                valueColor = if (bestValue != unavailable) AdaptivePositive else TextSecondary,
                 icon = Icons.Default.Star,
                 iconTint = WarningOrange
             )
@@ -1058,7 +1072,7 @@ private fun ReflexCompactStatsStrip(
                     .background(HighDensityBorder)
             )
             CompactStatCell(
-                label = "AVERAGE",
+                label = stringResource(R.string.stat_average),
                 value = avgValue,
                 valueColor = AdaptiveAccent
             )
@@ -1069,7 +1083,7 @@ private fun ReflexCompactStatsStrip(
                     .background(HighDensityBorder)
             )
             CompactStatCell(
-                label = "SAVED",
+                label = stringResource(R.string.stat_saved),
                 value = runsValue,
                 valueColor = TextPrimary
             )
@@ -1129,8 +1143,11 @@ private fun ReflexProgressContent(
     onStartFirstTest: () -> Unit
 ) {
     val isSeconds = selectedFilter == ReflexDrillType.TARGET_BLITZ
+    val secondsFmt = stringResource(R.string.unit_seconds_compact_fmt)
+    val msFmt = stringResource(R.string.unit_ms_fmt)
     val formatMs: (Long) -> String = { ms ->
-        if (isSeconds) String.format(Locale.US, "%.2fs", ms / 1000f) else "$ms ms"
+        if (isSeconds) String.format(secondsFmt, String.format(Locale.getDefault(), "%.2f", ms / 1000f))
+        else String.format(msFmt, ms.toInt())
     }
 
     // Compute progress trend comparing latest 5 attempts vs earlier attempts
@@ -1162,12 +1179,12 @@ private fun ReflexProgressContent(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgressFilterPill(
-                        label = "Reaction",
+                        label = stringResource(R.string.filter_reaction_short),
                         selected = selectedFilter == ReflexDrillType.REACTION_SPEED,
                         onClick = { onFilterChanged(ReflexDrillType.REACTION_SPEED) }
                     )
                     ProgressFilterPill(
-                        label = "12-Target Blitz",
+                        label = stringResource(R.string.drill_blitz_label),
                         selected = selectedFilter == ReflexDrillType.TARGET_BLITZ,
                         onClick = { onFilterChanged(ReflexDrillType.TARGET_BLITZ) }
                     )
@@ -1181,13 +1198,13 @@ private fun ReflexProgressContent(
                     ) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,
-                            contentDescription = "Clear history",
+                            contentDescription = stringResource(R.string.clear_history_cd),
                             tint = CriticalRed,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Clear",
+                            text = stringResource(R.string.btn_clear_short),
                             color = CriticalRed,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -1199,24 +1216,25 @@ private fun ReflexProgressContent(
 
         // KPI Summary Row
         item(key = "progress_kpi_cards") {
+            val unavailable = stringResource(R.string.val_unavailable)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ProgressKpiCard(
-                    label = "PERSONAL BEST",
-                    value = bestScore?.let(formatMs) ?: "--",
+                    label = stringResource(R.string.personal_best),
+                    value = bestScore?.let(formatMs) ?: unavailable,
                     accent = AdaptivePositive,
                     modifier = Modifier.weight(1f)
                 )
                 ProgressKpiCard(
-                    label = "AVERAGE",
-                    value = avgScore?.let(formatMs) ?: "--",
+                    label = stringResource(R.string.stat_average),
+                    value = avgScore?.let(formatMs) ?: unavailable,
                     accent = AdaptiveAccent,
                     modifier = Modifier.weight(1f)
                 )
                 ProgressKpiCard(
-                    label = "ATTEMPTS",
+                    label = stringResource(R.string.stat_attempts),
                     value = "$attemptCount",
                     accent = AdaptiveCyan,
                     modifier = Modifier.weight(0.85f)
@@ -1244,7 +1262,7 @@ private fun ReflexProgressContent(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "ON-DEVICE REFLEX COACH",
+                            text = stringResource(R.string.on_device_reflex_coach),
                             color = AdaptiveCyan,
                             fontFamily = DisplayFontFamily,
                             fontSize = 10.sp,
@@ -1269,9 +1287,9 @@ private fun ReflexProgressContent(
                 val isFaster = improvementDeltaMs <= 0
                 val trendColor = if (isFaster) AdaptivePositive else WarningAmber
                 val deltaDisplay = if (isSeconds) {
-                    String.format(Locale.US, "%.2fs", abs(improvementDeltaMs) / 1000f)
+                    stringResource(R.string.unit_seconds_compact_fmt, String.format(Locale.getDefault(), "%.2f", abs(improvementDeltaMs) / 1000f))
                 } else {
-                    "${abs(improvementDeltaMs)} ms"
+                    stringResource(R.string.unit_ms_fmt, abs(improvementDeltaMs))
                 }
 
                 Surface(
@@ -1292,11 +1310,10 @@ private fun ReflexProgressContent(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (isFaster) {
-                                "Trending $deltaDisplay faster over your recent attempts."
-                            } else {
-                                "Recent runs are $deltaDisplay slower than your earlier baseline."
-                            },
+                            text = stringResource(
+                                if (isFaster) R.string.trending_faster_fmt else R.string.trending_slower_fmt,
+                                deltaDisplay
+                            ),
                             color = trendColor,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold
@@ -1328,7 +1345,7 @@ private fun ReflexProgressContent(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "RECENT ATTEMPTS (STORED IN ROOM)",
+                    text = stringResource(R.string.recent_attempts_room),
                     color = TextSecondary,
                     fontFamily = DisplayFontFamily,
                     fontSize = 11.sp,
@@ -1358,14 +1375,14 @@ private fun ReflexProgressContent(
                             modifier = Modifier.size(30.dp)
                         )
                         Text(
-                            text = "No reflex attempts recorded yet",
+                            text = stringResource(R.string.no_reflex_attempts),
                             color = TextPrimary,
                             fontFamily = DisplayFontFamily,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Run a quick tap-to-test drill to measure your reaction time and track your improvement over time.",
+                            text = stringResource(R.string.no_reflex_attempts_desc),
                             color = TextSecondary,
                             fontSize = 12.sp,
                             textAlign = TextAlign.Center,
@@ -1384,7 +1401,7 @@ private fun ReflexProgressContent(
                                 .testTag("start_first_reflex_test_button")
                         ) {
                             Text(
-                                text = "RUN FIRST TEST",
+                                text = stringResource(R.string.btn_run_first_test),
                                 fontFamily = DisplayFontFamily,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -1399,12 +1416,22 @@ private fun ReflexProgressContent(
                 val formattedDate = remember(score.timestamp) {
                     SimpleDateFormat("MMM d • h:mm:ss a", Locale.getDefault()).format(Date(score.timestamp))
                 }
-                val badgeColor = when (score.rankBadge.lowercase(Locale.US)) {
-                    "godlike", "legendary" -> WarningOrange
-                    "pro" -> AdaptivePositive
-                    "solid" -> AdaptiveAccent
+                val badgeKey = score.rankBadge.uppercase(Locale.ROOT)
+                val badgeColor = when (badgeKey) {
+                    "GODLIKE", "LEGENDARY" -> WarningOrange
+                    "PRO", "MASTER" -> AdaptivePositive
+                    "SOLID" -> AdaptiveAccent
                     else -> TextSecondary
                 }
+                val badgeText = stringResource(
+                    when (badgeKey) {
+                        "GODLIKE" -> R.string.rank_badge_godlike
+                        "LEGENDARY" -> R.string.rank_badge_legendary
+                        "PRO", "MASTER" -> R.string.rank_badge_pro
+                        "SOLID" -> R.string.rank_badge_solid
+                        else -> R.string.rank_badge_casual
+                    }
+                )
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
@@ -1440,7 +1467,7 @@ private fun ReflexProgressContent(
                                 if (isBest) {
                                     Icon(
                                         imageVector = Icons.Default.EmojiEvents,
-                                        contentDescription = "Personal Best",
+                                        contentDescription = stringResource(R.string.personal_best),
                                         tint = WarningOrange,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -1472,7 +1499,7 @@ private fun ReflexProgressContent(
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
                                         Text(
-                                            text = score.rankBadge.uppercase(Locale.US),
+                                            text = badgeText,
                                             color = badgeColor,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Bold
@@ -1494,7 +1521,7 @@ private fun ReflexProgressContent(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DeleteOutline,
-                                contentDescription = "Delete attempt",
+                                contentDescription = stringResource(R.string.delete_attempt_cd),
                                 tint = TextTertiary,
                                 modifier = Modifier.size(18.dp)
                             )

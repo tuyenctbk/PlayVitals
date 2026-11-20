@@ -37,6 +37,7 @@ fun NeonCircularGauge(
     size: Dp = 110.dp,
     strokeWidth: Dp = 8.dp,
     valueSuffix: String = "%",
+    valueTextOverride: String? = null,
     primaryColor: Color = StatusGreen,
     trackColor: Color = HighDensityCardElevated
 ) {
@@ -117,7 +118,7 @@ fun NeonCircularGauge(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "$animatedNumber$valueSuffix",
+                text = valueTextOverride ?: "$animatedNumber$valueSuffix",
                 color = TextPrimary,
                 fontFamily = TelemetryMonoFontFamily,
                 fontSize = if (size > 100.dp) 23.sp else 16.sp,

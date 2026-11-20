@@ -89,15 +89,23 @@ fun SessionReportScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    val unavailable = stringResource(R.string.val_unavailable)
+                    val hasPingScore = session.pingScore > 0
                     ScoreCard(
                         score = session.pingScore,
                         title = stringResource(R.string.ping_stability_title),
-                        description = if (session.pingScore >= 70) {
-                            stringResource(R.string.ping_stable_desc)
-                        } else {
-                            stringResource(R.string.ping_unstable_desc)
+                        description = when {
+                            !hasPingScore -> stringResource(R.string.ping_unavailable_desc)
+                            session.pingScore >= 70 -> stringResource(R.string.ping_stable_desc)
+                            else -> stringResource(R.string.ping_unstable_desc)
                         },
-                        color = if (session.pingScore >= 70) AdaptivePositive else if (session.pingScore >= 40) WarningAmber else CriticalRed,
+                        color = when {
+                            !hasPingScore -> TextSecondary
+                            session.pingScore >= 70 -> AdaptivePositive
+                            session.pingScore >= 40 -> WarningAmber
+                            else -> CriticalRed
+                        },
+                        valueTextOverride = if (hasPingScore) null else unavailable,
                         modifier = Modifier.weight(1f)
                     )
                     ScoreCard(
@@ -117,15 +125,22 @@ fun SessionReportScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    val unavailable = stringResource(R.string.val_unavailable)
+                    val hasTempScore = session.tempScore > 0
                     ScoreCard(
                         score = session.tempScore,
                         title = stringResource(R.string.battery_temp_title),
-                        description = if (session.tempScore >= 70) {
-                            stringResource(R.string.battery_temp_cool_desc)
-                        } else {
-                            stringResource(R.string.battery_temp_warm_desc)
+                        description = when {
+                            !hasTempScore -> stringResource(R.string.temp_sensor_unavailable_desc)
+                            session.tempScore >= 70 -> stringResource(R.string.battery_temp_cool_desc)
+                            else -> stringResource(R.string.battery_temp_warm_desc)
                         },
-                        color = if (session.tempScore >= 70) AdaptivePositive else WarningAmber,
+                        color = when {
+                            !hasTempScore -> TextSecondary
+                            session.tempScore >= 70 -> AdaptivePositive
+                            else -> WarningAmber
+                        },
+                        valueTextOverride = if (hasTempScore) null else unavailable,
                         modifier = Modifier.weight(1f)
                     )
                     ScoreCard(
@@ -207,21 +222,31 @@ fun SessionReportScreen(
                     modifier = Modifier.padding(16.dp)
                 ) {
                     ReadingBulletItem(
-                        text = if (session.minFreeRamPercent >= 40) {
-                            "Free memory stayed comfortable the whole session (min ${session.minFreeRamPercent}% free)."
-                        } else {
-                            "Free memory dipped to ${session.minFreeRamPercent}% during intense scenes."
+                        text = stringResource(
+                            if (session.minFreeRamPercent >= 40) R.string.reading_mem_comfortable_fmt
+                            else R.string.reading_mem_dipped_fmt,
+                            session.minFreeRamPercent
+                        )
+                    )
+                    ReadingBulletItem(
+                        text = when {
+                            session.peakBatteryTempC <= 0f -> stringResource(R.string.reading_temp_unavailable)
+                            session.peakBatteryTempC <= 35f -> stringResource(
+                                R.string.reading_temp_cool_fmt,
+                                String.format(Locale.getDefault(), "%.1f", session.peakBatteryTempC)
+                            )
+                            else -> stringResource(
+                                R.string.reading_temp_warm_fmt,
+                                String.format(Locale.getDefault(), "%.1f", session.peakBatteryTempC)
+                            )
                         }
                     )
                     ReadingBulletItem(
-                        text = if (session.peakBatteryTempC <= 35f) {
-                            "Battery temperature stayed cool (peak ${String.format(Locale.US, "%.1f°C", session.peakBatteryTempC)})."
+                        text = if (session.avgLatencyMs > 0) {
+                            stringResource(R.string.reading_ping_fmt, session.avgLatencyMs, session.pingJitterMs)
                         } else {
-                            "Battery temperature reached ${String.format(Locale.US, "%.1f°C", session.peakBatteryTempC)} under sustained load."
+                            stringResource(R.string.reading_ping_offline)
                         }
-                    )
-                    ReadingBulletItem(
-                        text = "Average network latency was ${session.avgLatencyMs} ms with ${session.pingJitterMs} ms jitter."
                     )
                 }
             }
@@ -254,7 +279,7 @@ fun SessionReportScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
                                 Text(
-                                    text = "AI SESSION COACH",
+                                    text = stringResource(R.string.ai_session_coach_title),
                                     color = AdaptiveCyan,
                                     fontFamily = DisplayFontFamily,
                                     fontSize = 11.sp,
@@ -262,11 +287,13 @@ fun SessionReportScreen(
                                     letterSpacing = 0.8.sp
                                 )
                                 Text(
-                                    text = if (aiConfig.mode == AiEngineMode.BYOK_GEMINI && aiConfig.hasUsableKey) {
-                                        "BYOK Gemini Cloud"
-                                    } else {
-                                        "On-Device Smart Coach (Free)"
-                                    },
+                                    text = stringResource(
+                                        if (aiConfig.mode == AiEngineMode.BYOK_GEMINI && aiConfig.hasUsableKey) {
+                                            R.string.ai_mode_byok_name
+                                        } else {
+                                            R.string.ai_mode_local_name
+                                        }
+                                    ),
                                     color = TextSecondary,
                                     fontSize = 10.sp
                                 )
@@ -284,7 +311,7 @@ fun SessionReportScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Key,
-                                    contentDescription = "AI Engine Settings",
+                                    contentDescription = stringResource(R.string.ai_engine_settings_cd),
                                     tint = AdaptiveCyan,
                                     modifier = Modifier
                                         .padding(7.dp)
@@ -314,7 +341,10 @@ fun SessionReportScreen(
                                     )
                                 } else {
                                     Text(
-                                        text = if (sessionAiResult == null) "COACH BRIEF" else "REFRESH",
+                                        text = stringResource(
+                                            if (sessionAiResult == null) R.string.btn_coach_brief
+                                            else R.string.btn_refresh
+                                        ),
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -394,7 +424,7 @@ fun SessionReportScreen(
                     onClick = {
                         ExportReportHelper.exportAndSharePdf(context, session)
                         scope.launch {
-                            exportFeedback = "Prepared PDF session report for sharing."
+                            exportFeedback = context.getString(R.string.export_pdf_ready)
                             delay(3500)
                             exportFeedback = null
                         }
@@ -429,7 +459,7 @@ fun SessionReportScreen(
                     onClick = {
                         ExportReportHelper.exportAndShareJson(context, session)
                         scope.launch {
-                            exportFeedback = "Prepared JSON telemetry file for sharing."
+                            exportFeedback = context.getString(R.string.export_json_ready)
                             delay(3500)
                             exportFeedback = null
                         }
@@ -514,7 +544,7 @@ fun SessionReportScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back_cd),
                         tint = TextPrimary
                     )
                 }
@@ -565,7 +595,7 @@ fun SessionReportScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "PLAYED ${mins}M  •  $sessionDate",
+                            text = stringResource(R.string.session_played_header_fmt, mins.toInt(), sessionDate),
                             color = AdaptivePositive,
                             fontFamily = TelemetryMonoFontFamily,
                             fontSize = 11.sp,
@@ -619,6 +649,7 @@ private fun ScoreCard(
     title: String,
     description: String,
     color: Color,
+    valueTextOverride: String? = null,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -638,6 +669,7 @@ private fun ScoreCard(
                 maxValue = 100,
                 label = "",
                 valueSuffix = "",
+                valueTextOverride = valueTextOverride,
                 size = 74.dp,
                 strokeWidth = 6.dp,
                 primaryColor = color

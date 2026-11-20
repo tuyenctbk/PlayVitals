@@ -57,9 +57,9 @@ fun GameInsightsScreen(
 
     val totalPlaytimeMinutes = (allGames.sumOf { it.totalPlaytimeMillis } / 60000L).coerceAtLeast(0)
     val formattedTotalPlaytime = if (totalPlaytimeMinutes >= 60) {
-        "${totalPlaytimeMinutes / 60}h ${totalPlaytimeMinutes % 60}m"
+        stringResource(R.string.unit_hours_minutes_fmt, (totalPlaytimeMinutes / 60).toInt(), (totalPlaytimeMinutes % 60).toInt())
     } else {
-        "${totalPlaytimeMinutes}m"
+        stringResource(R.string.unit_minutes_fmt, totalPlaytimeMinutes.toInt())
     }
     val totalSessionsCount = (allGames.sumOf { it.sessionCount }).coerceAtLeast(allSessions.size)
     val mostPlayedGame = remember(allGames) {
@@ -74,20 +74,24 @@ fun GameInsightsScreen(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             InsightCard(
                 icon = Icons.Default.Schedule,
-                title = "Total tracked playtime",
+                title = stringResource(R.string.total_tracked_playtime),
                 value = formattedTotalPlaytime,
-                description = "Across $totalSessionsCount recorded gaming sessions.",
+                description = stringResource(R.string.across_sessions_fmt, totalSessionsCount),
                 valueColor = AdaptivePositive
             )
 
             InsightCard(
                 icon = Icons.Default.EmojiEvents,
-                title = "Most played",
-                value = if (mostPlayedGame != null) "${(mostPlayedGame.totalPlaytimeMillis / 60000L).coerceAtLeast(1)}m" else "0m",
-                description = if (mostPlayedGame != null) {
-                    "${mostPlayedGame.displayName} leads your library. Tap to view full telemetry."
+                title = stringResource(R.string.most_played),
+                value = if (mostPlayedGame != null) {
+                    stringResource(R.string.unit_minutes_fmt, (mostPlayedGame.totalPlaytimeMillis / 60000L).coerceAtLeast(1).toInt())
                 } else {
-                    "Launch a game with HUD enabled to record your first session."
+                    stringResource(R.string.unit_minutes_fmt, 0)
+                },
+                description = if (mostPlayedGame != null) {
+                    stringResource(R.string.most_played_desc_fmt, mostPlayedGame.displayName)
+                } else {
+                    stringResource(R.string.most_played_empty)
                 },
                 valueColor = AdaptiveAccent,
                 onClick = mostPlayedGame?.let { game -> { viewModel.openGameDetail(game) } }
@@ -96,9 +100,18 @@ fun GameInsightsScreen(
             val isLatencyHigh = liveStats.networkLatencyMs > 100
             InsightCard(
                 icon = Icons.Default.NetworkCheck,
-                title = if (isLatencyHigh) "Network latency is elevated" else "Network latency is optimal",
-                value = if (liveStats.networkLatencyMs > 0) "${liveStats.networkLatencyMs} ms" else "--",
-                description = "Live RTT to public DNS servers (${liveStats.packetLossPercent}% packet loss). Moving closer to your Wi-Fi router or switching to 5GHz helps lower latency.",
+                title = stringResource(
+                    if (isLatencyHigh) R.string.latency_elevated else R.string.latency_optimal
+                ),
+                value = if (liveStats.networkLatencyMs > 0) {
+                    stringResource(R.string.unit_ms_fmt, liveStats.networkLatencyMs)
+                } else {
+                    stringResource(R.string.val_unavailable)
+                },
+                description = stringResource(
+                    R.string.latency_desc_fmt,
+                    String.format(Locale.getDefault(), "%.0f", liveStats.packetLossPercent)
+                ),
                 valueColor = if (isLatencyHigh) WarningAmber else AdaptivePositive
             )
         }
@@ -109,13 +122,11 @@ fun GameInsightsScreen(
             val isRamHealthy = liveStats.freeRamPercent > 25
             InsightCard(
                 icon = Icons.Default.Memory,
-                title = "Free RAM right now",
+                title = stringResource(R.string.free_ram_now),
                 value = "${liveStats.freeRamPercent}%",
-                description = if (isRamHealthy) {
-                    "Plenty of headroom available for demanding game textures."
-                } else {
-                    "Memory is heavily committed. Clearing background caches may reduce stutters."
-                },
+                description = stringResource(
+                    if (isRamHealthy) R.string.ram_healthy_desc else R.string.ram_tight_desc
+                ),
                 valueColor = if (isRamHealthy) AdaptivePositive else WarningAmber,
                 actionButton = {
                     Column {
@@ -154,7 +165,7 @@ fun GameInsightsScreen(
                                     strokeWidth = 2.dp
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(text = "Optimizing...", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(text = stringResource(R.string.optimizing_status), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             } else {
                                 Icon(
                                     imageVector = Icons.Default.Bolt,
@@ -192,26 +203,30 @@ fun GameInsightsScreen(
             val isTempHigh = liveStats.batteryTempC > 38f
             InsightCard(
                 icon = Icons.Default.Thermostat,
-                title = "Battery temperature",
-                value = if (hasTempReading) String.format(Locale.US, "%.1f°C", liveStats.batteryTempC) else "--",
-                description = when {
-                    !hasTempReading -> "Battery thermal sensor readout is unavailable on this device."
-                    isTempHigh -> "Device is warm. Avoid fast charging while gaming to prevent thermal throttling."
-                    else -> "Thermal state is cool and steady for sustained frame rates."
+                title = stringResource(R.string.battery_temp),
+                value = if (hasTempReading) {
+                    String.format(Locale.getDefault(), "%.1f°C", liveStats.batteryTempC)
+                } else {
+                    stringResource(R.string.val_unavailable)
                 },
+                description = stringResource(
+                    when {
+                        !hasTempReading -> R.string.temp_unavailable_desc
+                        isTempHigh -> R.string.temp_warm_desc
+                        else -> R.string.temp_cool_desc
+                    }
+                ),
                 valueColor = if (isTempHigh) WarningAmber else AdaptivePositive
             )
 
             val isStorageLow = freeStoragePercent <= 15
             InsightCard(
                 icon = Icons.Default.Storage,
-                title = "Free storage",
+                title = stringResource(R.string.free_storage_title),
                 value = "$freeStoragePercent%",
-                description = if (isStorageLow) {
-                    "Storage is running low. Freeing space helps shader caches and updates."
-                } else {
-                    "Healthy storage headroom for game assets and shader caches."
-                },
+                description = stringResource(
+                    if (isStorageLow) R.string.storage_low_desc else R.string.storage_healthy_desc
+                ),
                 valueColor = if (isStorageLow) WarningAmber else AdaptivePositive
             )
         }
@@ -244,7 +259,7 @@ fun GameInsightsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back_cd),
                         tint = TextPrimary
                     )
                 }
@@ -262,7 +277,7 @@ fun GameInsightsScreen(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "Live device diagnostics combined with your recorded gameplay history. Actionable controls appear where PlayVitals can directly assist.",
+                text = stringResource(R.string.insights_subtitle),
                 color = TextSecondary,
                 fontSize = 12.sp,
                 lineHeight = 18.sp
@@ -362,7 +377,7 @@ private fun InsightCard(
                         Spacer(modifier = Modifier.width(4.dp))
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "View details",
+                            contentDescription = stringResource(R.string.view_details_cd),
                             tint = TextSecondary,
                             modifier = Modifier.size(18.dp)
                         )

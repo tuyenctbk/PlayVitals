@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -179,7 +180,7 @@ fun SplashScreen(
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.ic_playvitals_icon),
-                    contentDescription = "PlayVitals Logo",
+                    contentDescription = stringResource(R.string.splash_logo_cd),
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(6.dp)
@@ -197,7 +198,7 @@ fun SplashScreen(
                     .alpha(wordmarkAlpha.value)
             ) {
                 Text(
-                    text = "PLAYVITALS",
+                    text = stringResource(R.string.brand_playvitals),
                     color = Color(0xFFF1F5F9),
                     fontFamily = DisplayFontFamily,
                     fontSize = 28.sp,
@@ -206,7 +207,7 @@ fun SplashScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "GAMING TELEMETRY & HUD",
+                    text = stringResource(R.string.splash_subtitle),
                     color = NeonCyan,
                     fontFamily = TelemetryMonoFontFamily,
                     fontSize = 11.sp,
@@ -317,8 +318,16 @@ fun SplashScreen(
             Spacer(modifier = Modifier.height(18.dp))
 
             // Hardware Boot Pill
-            val refreshLabel = if (liveStats.screenRefreshRateHz > 0) "${liveStats.screenRefreshRateHz}Hz" else "60Hz"
-            val coresLabel = if (liveStats.cpuCores > 0) "${liveStats.cpuCores} CORES" else "READY"
+            val refreshLabel = if (liveStats.screenRefreshRateHz > 0) {
+                stringResource(R.string.unit_hz_compact_fmt, liveStats.screenRefreshRateHz)
+            } else {
+                stringResource(R.string.val_unavailable)
+            }
+            val coresLabel = if (liveStats.cpuCores > 0) {
+                stringResource(R.string.splash_cores_fmt, liveStats.cpuCores)
+            } else {
+                stringResource(R.string.splash_ready)
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -336,7 +345,12 @@ fun SplashScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "$coresLabel  •  $refreshLabel  •  ONLINE",
+                    text = stringResource(
+                        R.string.splash_boot_pill_fmt,
+                        coresLabel,
+                        refreshLabel,
+                        stringResource(R.string.splash_online)
+                    ),
                     color = Color(0xFF94A3B8),
                     fontFamily = TelemetryMonoFontFamily,
                     fontSize = 10.sp,

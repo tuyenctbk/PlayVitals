@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -36,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.system.AiEngineConfig
+import com.example.R
 import com.example.system.AiEngineMode
 import com.example.system.ByokModelTier
 import com.example.ui.theme.*
@@ -94,7 +95,7 @@ fun AiEngineConfigDialog(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "AI ENGINE & BYOK",
+                                text = stringResource(R.string.ai_dialog_title),
                                 color = TextPrimary,
                                 fontFamily = DisplayFontFamily,
                                 fontSize = 14.sp,
@@ -102,7 +103,7 @@ fun AiEngineConfigDialog(
                                 letterSpacing = 0.8.sp
                             )
                             Text(
-                                text = "Choose free on-device smart analysis or your own Gemini key",
+                                text = stringResource(R.string.ai_dialog_subtitle),
                                 color = TextSecondary,
                                 fontSize = 11.sp
                             )
@@ -115,7 +116,7 @@ fun AiEngineConfigDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.close_cd),
                             tint = TextSecondary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -128,7 +129,7 @@ fun AiEngineConfigDialog(
                     isSelected = config.mode == AiEngineMode.LOCAL_SMART,
                     icon = Icons.Default.Memory,
                     accentColor = AdaptivePositive,
-                    badge = "FREE • OFFLINE",
+                    badge = stringResource(R.string.badge_free_offline),
                     onClick = { viewModel.setAiEngineMode(AiEngineMode.LOCAL_SMART) },
                     modifier = Modifier.testTag("ai_mode_local_option")
                 )
@@ -138,7 +139,9 @@ fun AiEngineConfigDialog(
                     isSelected = config.mode == AiEngineMode.BYOK_GEMINI,
                     icon = Icons.Default.Cloud,
                     accentColor = AdaptiveCyan,
-                    badge = if (config.hasUsableKey) "KEY SAVED" else "OWN KEY",
+                    badge = stringResource(
+                        if (config.hasUsableKey) R.string.badge_key_saved else R.string.badge_own_key
+                    ),
                     onClick = { viewModel.setAiEngineMode(AiEngineMode.BYOK_GEMINI) },
                     modifier = Modifier.testTag("ai_mode_byok_option")
                 )
@@ -152,7 +155,7 @@ fun AiEngineConfigDialog(
                         HorizontalDivider(color = DarkBorder, thickness = 1.dp)
 
                         Text(
-                            text = "MODEL TIER",
+                            text = stringResource(R.string.model_tier_label),
                             color = TextSecondary,
                             fontFamily = DisplayFontFamily,
                             fontSize = 10.sp,
@@ -180,7 +183,7 @@ fun AiEngineConfigDialog(
                                 ) {
                                     Column(modifier = Modifier.padding(10.dp)) {
                                         Text(
-                                            text = if (tier == ByokModelTier.FLASH_LITE) "Flash-Lite" else "2.5 Flash",
+                                            text = stringResource(tier.shortNameRes),
                                             color = if (selected) AdaptiveCyan else TextPrimary,
                                             fontFamily = DisplayFontFamily,
                                             fontSize = 11.sp,
@@ -188,7 +191,7 @@ fun AiEngineConfigDialog(
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
-                                            text = if (tier == ByokModelTier.FLASH_LITE) "Low quota use" else "Richer answers",
+                                            text = stringResource(tier.quotaNoteRes),
                                             color = TextSecondary,
                                             fontSize = 10.sp
                                         )
@@ -203,8 +206,8 @@ fun AiEngineConfigDialog(
                                 keyInput = it
                                 viewModel.clearByokTestResult()
                             },
-                            label = { Text("Google AI Studio API Key", fontSize = 12.sp) },
-                            placeholder = { Text("AIza...", fontSize = 12.sp, color = TextTertiary) },
+                            label = { Text(stringResource(R.string.google_ai_key_label), fontSize = 12.sp) },
+                            placeholder = { Text(stringResource(R.string.google_ai_key_placeholder), fontSize = 12.sp, color = TextTertiary) },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Default.Key,
@@ -217,7 +220,9 @@ fun AiEngineConfigDialog(
                                 IconButton(onClick = { showKey = !showKey }) {
                                     Icon(
                                         imageVector = if (showKey) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                        contentDescription = if (showKey) "Hide key" else "Show key",
+                                        contentDescription = stringResource(
+                                            if (showKey) R.string.hide_key_cd else R.string.show_key_cd
+                                        ),
                                         tint = TextSecondary,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -259,7 +264,7 @@ fun AiEngineConfigDialog(
                                     )
                                 } else {
                                     Text(
-                                        text = "TEST KEY",
+                                        text = stringResource(R.string.btn_test_key),
                                         color = AdaptiveCyan,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
@@ -284,7 +289,7 @@ fun AiEngineConfigDialog(
                                     .testTag("byok_save_key_button")
                             ) {
                                 Text(
-                                    text = "SAVE KEY",
+                                    text = stringResource(R.string.btn_save_key),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -300,7 +305,7 @@ fun AiEngineConfigDialog(
                                 modifier = Modifier.align(Alignment.End)
                             ) {
                                 Text(
-                                    text = "Clear Saved Key",
+                                    text = stringResource(R.string.btn_clear_saved_key),
                                     color = CriticalRed,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
@@ -329,7 +334,7 @@ fun AiEngineConfigDialog(
                         }
 
                         Text(
-                            text = "Privacy & Cost: Your key stays encrypted-at-rest on your device and talks directly to Google Gemini. Use Google AI Studio's free tier or attach your own billing; if your quota hits 429 or you're offline, PlayVitals falls back to the On-Device Smart Engine automatically.",
+                            text = stringResource(R.string.byok_privacy_cost_note),
                             color = TextTertiary,
                             fontSize = 10.sp,
                             lineHeight = 15.sp
@@ -349,7 +354,7 @@ fun AiEngineConfigDialog(
                         .height(44.dp)
                 ) {
                     Text(
-                        text = "DONE",
+                        text = stringResource(R.string.btn_done),
                         fontFamily = DisplayFontFamily,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
@@ -405,7 +410,7 @@ private fun AiModeOptionCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = mode.displayName,
+                        text = stringResource(mode.displayNameRes),
                         color = TextPrimary,
                         fontFamily = DisplayFontFamily,
                         fontSize = 12.sp,
@@ -430,7 +435,7 @@ private fun AiModeOptionCard(
                             Spacer(modifier = Modifier.width(5.dp))
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
-                                contentDescription = "Selected",
+                                contentDescription = stringResource(R.string.selected_cd),
                                 tint = accentColor,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -439,7 +444,7 @@ private fun AiModeOptionCard(
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = mode.description,
+                    text = stringResource(mode.descriptionRes),
                     color = TextSecondary,
                     fontSize = 11.sp,
                     lineHeight = 15.sp

@@ -13,6 +13,7 @@ import android.os.Environment
 import android.os.StatFs
 import android.view.Display
 import android.view.WindowManager
+import com.example.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.InetSocketAddress
@@ -23,17 +24,17 @@ data class LiveDeviceStats(
     val freeRamBytes: Long = 0L,
     val totalRamBytes: Long = 0L,
     val freeRamPercent: Int = 0,
-    val batteryLevel: Int = 100,
+    val batteryLevel: Int = 0,
     val batteryTempC: Float = 0f,
     val isCharging: Boolean = false,
     val networkLatencyMs: Int = 0,
     val pingHistory: List<Int> = emptyList(),
     val packetLossPercent: Float = 0f,
-    val screenRefreshRateHz: Int = 60,
+    val screenRefreshRateHz: Int = 0,
     val storageUsedBytes: Long = 0L,
     val storageTotalBytes: Long = 0L,
     val storageUsedPercent: Int = 0,
-    val cpuCores: Int = 8,
+    val cpuCores: Int = 0,
     val screenResolution: String = "",
     val gpuRenderer: String = ""
 )
@@ -45,7 +46,7 @@ class DeviceMonitor(private val context: Context) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val displayManager = context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
 
-    private var cachedBatteryLevel = 100
+    private var cachedBatteryLevel = 0
     private var cachedBatteryTemp = 0.0f
     private var cachedIsCharging = false
 
@@ -110,9 +111,9 @@ class DeviceMonitor(private val context: Context) {
                     @Suppress("DEPRECATION")
                     windowManager.defaultDisplay
                 }
-            display?.mode?.refreshRate?.roundToInt()?.coerceAtLeast(30) ?: 60
+            display?.mode?.refreshRate?.roundToInt()?.takeIf { it > 0 } ?: 0
         } catch (_: Exception) {
-            60
+            0
         }
     }
 
@@ -230,7 +231,7 @@ class DeviceMonitor(private val context: Context) {
             OptimizationResult(
                 isManagedByAndroid = true,
                 freedMemoryMb = 0,
-                message = "Memory is managed dynamically by Android 14+."
+                message = context.getString(R.string.opt_android_14_managed)
             )
         } else {
             val (beforeFree, _) = getMemoryInfo()
@@ -251,9 +252,9 @@ class DeviceMonitor(private val context: Context) {
                 isManagedByAndroid = false,
                 freedMemoryMb = freedMb,
                 message = if (freedMb > 0) {
-                    "$freedMb MB RAM released from background processes."
+                    context.getString(R.string.opt_freed_mb_fmt, freedMb)
                 } else {
-                    "Background process memory cache trimmed."
+                    context.getString(R.string.opt_cache_trimmed)
                 }
             )
         }

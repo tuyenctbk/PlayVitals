@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,6 +80,7 @@ import com.example.ui.theme.NeonGreen
 import com.example.ui.theme.TelemetryMonoFontFamily
 import com.example.ui.theme.WarningAmber
 import kotlinx.coroutines.*
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -95,19 +97,19 @@ class HudOverlayService : Service() {
 
     // Active session tracking state
     private var activeGamePackage: String = ""
-    private val _activeGameTitle = mutableStateOf("Active Game")
+    private val _activeGameTitle = mutableStateOf("")
     private var sessionStartTime: Long = 0L
 
     private val _freeRamPercent = mutableStateOf(0)
-    private val _freeRamGb = mutableStateOf("-- GB")
+    private val _freeRamGb = mutableStateOf("--")
     private val _latencyMs = mutableStateOf(0)
-    private val _refreshRateHz = mutableStateOf(60)
+    private val _refreshRateHz = mutableStateOf(0)
     private val _batteryTempC = mutableStateOf(0f)
     private val _elapsedSeconds = mutableStateOf(0L)
     private val _minRamPercent = mutableStateOf(100)
     private val _peakTempC = mutableStateOf(0f)
     private val _isMinimized = mutableStateOf(false)
-    private val _batteryLevel = mutableStateOf(100)
+    private val _batteryLevel = mutableStateOf(0)
     private val _isEcoLimiterActive = mutableStateOf(false)
     private val _currentHudSettings = mutableStateOf(HudSettings())
 
@@ -128,8 +130,9 @@ class HudOverlayService : Service() {
             return START_NOT_STICKY
         }
 
-        activeGamePackage = intent?.getStringExtra(EXTRA_GAME_PACKAGE) ?: "com.game"
-        _activeGameTitle.value = intent?.getStringExtra(EXTRA_GAME_TITLE) ?: "Active Game"
+        activeGamePackage = intent?.getStringExtra(EXTRA_GAME_PACKAGE) ?: ""
+        _activeGameTitle.value = intent?.getStringExtra(EXTRA_GAME_TITLE) ?: getString(R.string.active_game_default)
+        _freeRamGb.value = getString(R.string.val_unavailable)
         sessionStartTime = System.currentTimeMillis()
         _minRamPercent.value = 100
         _peakTempC.value = 0f
@@ -196,10 +199,10 @@ class HudOverlayService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Game HUD Overlay",
+                getString(R.string.hud_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Shows live gaming performance HUD overlay"
+                description = getString(R.string.hud_channel_desc)
             }
             val manager = getSystemService(NotificationManager::class.java)
             manager?.createNotificationChannel(channel)
@@ -224,11 +227,11 @@ class HudOverlayService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("PlayVitals HUD • ${_activeGameTitle.value}")
-            .setContentText("Monitoring live RAM, Ping, Refresh Rate & Thermals")
+            .setContentTitle(getString(R.string.hud_notif_title_fmt, _activeGameTitle.value))
+            .setContentText(getString(R.string.hud_notif_text))
             .setSmallIcon(R.drawable.ic_hud_notification)
             .setContentIntent(mainPendingIntent)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop HUD", stopPendingIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, getString(R.string.hud_stop_action), stopPendingIntent)
             .setOngoing(true)
             .build()
     }
@@ -334,7 +337,11 @@ class HudOverlayService : Service() {
                     val settings = _currentHudSettings.value
                     _freeRamPercent.value = stats.freeRamPercent
                     val freeGb = stats.freeRamBytes / (1024.0 * 1024.0 * 1024.0)
-                    _freeRamGb.value = String.format("%.1f GB", freeGb)
+                    _freeRamGb.value = if (stats.totalRamBytes > 0) {
+                        getString(R.string.unit_gb_fmt, String.format(Locale.getDefault(), "%.1f", freeGb))
+                    } else {
+                        getString(R.string.val_unavailable)
+                    }
                     _latencyMs.value = stats.networkLatencyMs
                     if (stats.networkLatencyMs > 0) {
                         sessionPingSamples.add(stats.networkLatencyMs)
@@ -387,22 +394,29 @@ class HudOverlayService : Service() {
             }
 
             val minRam = if (hasRecordedRamSample) _minRamPercent.value else _freeRamPercent.value
-            val peakTemp = when {
-                _peakTempC.value > 0f -> _peakTempC.value
-                _batteryTempC.value > 0f -> _batteryTempC.value
-                else -> 28f
-            }
+            val peakTemp = maxOf(_peakTempC.value, _batteryTempC.value)
 
-            val pingScore = if (avgLatency <= 0) 50 else (100 - (avgLatency - 20) * 0.45 - jitter * 0.5).roundToInt().coerceIn(10, 100)
+            val pingScore = if (avgLatency <= 0) 0 else (100 - (avgLatency - 20) * 0.45 - jitter * 0.5).roundToInt().coerceIn(10, 100)
             val memoryScore = (minRam * 1.8).roundToInt().coerceIn(15, 100)
-            val tempScore = (100 - (peakTemp - 25) * 4).roundToInt().coerceIn(10, 100)
-            val overallScore = ((pingScore + memoryScore + tempScore) / 3.0).roundToInt()
+            val tempScore = if (peakTemp <= 0f) 0 else (100 - (peakTemp - 25) * 4).roundToInt().coerceIn(10, 100)
+            val overallScore = buildList {
+                add(memoryScore)
+                if (pingScore > 0) add(pingScore)
+                if (tempScore > 0) add(tempScore)
+            }.average().roundToInt()
 
             val summary = buildString {
-                if (memoryScore >= 70) append("Free memory stayed comfortable the whole session. ")
-                else append("Memory experienced moderate usage. ")
-                if (tempScore >= 70) append("Battery temperature stayed cool and stable.")
-                else append("Battery warmed up under graphics load.")
+                when {
+                    memoryScore >= 70 -> append(getString(R.string.session_mem_comfortable))
+                    memoryScore >= 45 -> append(getString(R.string.session_mem_moderate))
+                    else -> append(getString(R.string.session_mem_tight))
+                }
+                append(" ")
+                when {
+                    peakTemp <= 0f -> append(getString(R.string.session_temp_na))
+                    tempScore >= 70 -> append(getString(R.string.session_temp_cool))
+                    else -> append(getString(R.string.session_temp_warm))
+                }
             }
 
             val session = GameSession(
@@ -493,7 +507,7 @@ fun HudOverlayContent(
     latencyMs: Int,
     refreshRateHz: Int,
     batteryTempC: Float,
-    batteryLevel: Int = 100,
+    batteryLevel: Int = 0,
     elapsedSeconds: Long,
     minRamPercent: Int,
     peakTempC: Float,
@@ -513,6 +527,7 @@ fun HudOverlayContent(
     val isLowRam = freeRamPercent in 1 until hudSettings.warnLowRamThreshold
     val isHighTemp = batteryTempC > hudSettings.warnHighTempThreshold
     val ramRingColor = if (isLowRam) WarningAmber else accentColor
+    val unavailableText = stringResource(R.string.val_unavailable)
 
     val animatedRamProgress by animateFloatAsState(
         targetValue = (freeRamPercent / 100f).coerceIn(0f, 1f),
@@ -533,7 +548,7 @@ fun HudOverlayContent(
 
     val minutes = elapsedSeconds / 60
     val seconds = elapsedSeconds % 60
-    val timeFormatted = String.format("%02d:%02d:%02d", elapsedSeconds / 3600, minutes % 60, seconds)
+    val timeFormatted = String.format(Locale.getDefault(), "%02d:%02d:%02d", elapsedSeconds / 3600, minutes % 60, seconds)
 
     var isVisible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -576,7 +591,7 @@ fun HudOverlayContent(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "PLAYVITALS HUD",
+                            text = stringResource(R.string.hud_title_header),
                             color = Color.White,
                             fontFamily = DisplayFontFamily,
                             fontSize = 11.sp,
@@ -591,7 +606,9 @@ fun HudOverlayContent(
                         ) {
                             Icon(
                                 imageVector = if (isMinimized) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
-                                contentDescription = if (isMinimized) "Expand HUD" else "Minimize HUD",
+                                contentDescription = stringResource(
+                                    if (isMinimized) R.string.hud_expand_cd else R.string.hud_minimize_cd
+                                ),
                                 tint = Color.White,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -602,7 +619,7 @@ fun HudOverlayContent(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Close HUD",
+                                contentDescription = stringResource(R.string.hud_close_cd),
                                 tint = CriticalRed,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -645,7 +662,7 @@ fun HudOverlayContent(
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "FREE RAM",
+                                        text = stringResource(R.string.hud_free_ram_cap),
                                         color = Color(0xFF94A3B8),
                                         fontSize = 7.sp,
                                         fontWeight = FontWeight.SemiBold
@@ -662,15 +679,15 @@ fun HudOverlayContent(
                             ) {
                                 if (hudSettings.showFreeRam) {
                                     HudMetricRow(
-                                        label = "Free RAM",
+                                        label = stringResource(R.string.free_ram),
                                         value = freeRamGb,
                                         valueColor = if (isLowRam) WarningAmber else Color.White
                                     )
                                 }
                                 if (hudSettings.showNetworkLatency) {
                                     HudMetricRow(
-                                        label = "Ping",
-                                        value = if (latencyMs > 0) "$latencyMs ms" else "--",
+                                        label = stringResource(R.string.hud_ping_label),
+                                        value = if (latencyMs > 0) stringResource(R.string.unit_ms_fmt, latencyMs) else unavailableText,
                                         valueColor = when {
                                             latencyMs <= 0 -> Color(0xFF94A3B8)
                                             latencyMs > 120 -> CriticalRed
@@ -681,23 +698,25 @@ fun HudOverlayContent(
                                 }
                                 if (hudSettings.showScreenRefreshRate) {
                                     HudMetricRow(
-                                        label = if (isEcoLimiterActive) "Refresh (ECO)" else "Refresh rate",
-                                        value = "$refreshRateHz Hz",
+                                        label = stringResource(
+                                            if (isEcoLimiterActive) R.string.hud_refresh_eco else R.string.hud_refresh_label
+                                        ),
+                                        value = if (refreshRateHz > 0) stringResource(R.string.unit_hz_fmt, refreshRateHz) else unavailableText,
                                         valueColor = if (isEcoLimiterActive) NeonGreen else Color.White
                                     )
                                 }
                                 if (hudSettings.showBatteryTemp) {
                                     HudMetricRow(
-                                        label = "Battery temp",
-                                        value = if (batteryTempC > 0f) String.format("%.1f°C", batteryTempC) else "--",
+                                        label = stringResource(R.string.battery_temp),
+                                        value = if (batteryTempC > 0f) String.format(Locale.getDefault(), "%.1f°C", batteryTempC) else unavailableText,
                                         valueColor = if (isHighTemp) WarningAmber else Color.White
                                     )
                                 }
                                 if (hudSettings.showBatteryLevel) {
                                     HudMetricRow(
-                                        label = "Battery",
-                                        value = "$batteryLevel%",
-                                        valueColor = if (batteryLevel <= 20) WarningAmber else Color.White
+                                        label = stringResource(R.string.hud_battery_label),
+                                        value = if (batteryLevel > 0) "$batteryLevel%" else unavailableText,
+                                        valueColor = if (batteryLevel in 1..20) WarningAmber else Color.White
                                     )
                                 }
                             }
@@ -714,7 +733,7 @@ fun HudOverlayContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = gameTitle,
+                                text = gameTitle.ifBlank { stringResource(R.string.active_game_default) },
                                 color = Color.White,
                                 fontFamily = DisplayFontFamily,
                                 fontSize = 11.sp,
@@ -730,7 +749,9 @@ fun HudOverlayContent(
                                     .padding(horizontal = 5.dp, vertical = 1.dp)
                             ) {
                                 Text(
-                                    text = if (isEcoLimiterActive) "ECO" else "LIVE",
+                                    text = stringResource(
+                                        if (isEcoLimiterActive) R.string.hud_badge_eco else R.string.hud_badge_live
+                                    ),
                                     color = accentColor,
                                     fontFamily = TelemetryMonoFontFamily,
                                     fontSize = 8.sp,
@@ -746,7 +767,7 @@ fun HudOverlayContent(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column {
-                                Text(text = "Playing time", color = Color(0xFF94A3B8), fontSize = 8.sp)
+                                Text(text = stringResource(R.string.hud_playing_time), color = Color(0xFF94A3B8), fontSize = 8.sp)
                                 Text(
                                     text = timeFormatted,
                                     color = Color.White,
@@ -756,7 +777,7 @@ fun HudOverlayContent(
                                 )
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(text = "Min RAM", color = Color(0xFF94A3B8), fontSize = 8.sp)
+                                Text(text = stringResource(R.string.hud_min_ram), color = Color(0xFF94A3B8), fontSize = 8.sp)
                                 Text(
                                     text = "$minRamPercent%",
                                     color = Color.White,
@@ -766,9 +787,9 @@ fun HudOverlayContent(
                                 )
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text(text = "Peak temp", color = Color(0xFF94A3B8), fontSize = 8.sp)
+                                Text(text = stringResource(R.string.hud_peak_temp), color = Color(0xFF94A3B8), fontSize = 8.sp)
                                 Text(
-                                    text = if (peakTempC > 0f) String.format("%.1f°C", peakTempC) else "--",
+                                    text = if (peakTempC > 0f) String.format(Locale.getDefault(), "%.1f°C", peakTempC) else unavailableText,
                                     color = if (peakTempC > hudSettings.warnHighTempThreshold) WarningAmber else Color.White,
                                     fontFamily = TelemetryMonoFontFamily,
                                     fontSize = 10.sp,
@@ -795,7 +816,7 @@ fun HudOverlayContent(
                             contentPadding = PaddingValues(0.dp)
                         ) {
                             Text(
-                                text = "FINISH SESSION",
+                                text = stringResource(R.string.hud_finish_session),
                                 fontFamily = DisplayFontFamily,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,

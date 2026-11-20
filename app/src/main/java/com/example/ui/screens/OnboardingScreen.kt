@@ -133,7 +133,7 @@ fun OnboardingScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "PLAYVITALS",
+                text = stringResource(R.string.brand_playvitals),
                 color = TextPrimary,
                 fontFamily = DisplayFontFamily,
                 fontSize = 14.sp,

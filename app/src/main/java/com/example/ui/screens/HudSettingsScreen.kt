@@ -61,6 +61,7 @@ import com.example.system.AiEngineMode
 import com.example.ui.components.AiEngineConfigDialog
 import com.example.ui.theme.*
 import com.example.viewmodel.PlayVitalsViewModel
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -138,7 +139,7 @@ fun HudSettingsScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "A draggable floating panel appears over your game with live telemetry readings.",
+                        text = stringResource(R.string.hud_master_desc),
                         color = TextSecondary,
                         fontSize = 11.sp,
                         lineHeight = 16.sp
@@ -187,7 +188,7 @@ fun HudSettingsScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Switches HUD refresh target to Eco 60 Hz when battery drops below your threshold.",
+                            text = stringResource(R.string.eco_limiter_desc),
                             color = TextSecondary,
                             fontSize = 11.sp,
                             lineHeight = 16.sp
@@ -224,7 +225,7 @@ fun HudSettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "Low Battery Trigger",
+                                text = stringResource(R.string.low_battery_trigger),
                                 color = TextSecondary,
                                 fontSize = 11.sp
                             )
@@ -266,7 +267,7 @@ fun HudSettingsScreen(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Automatically match system appearance or lock Dark / Light mode.",
+                text = stringResource(R.string.app_theme_desc),
                 color = TextSecondary,
                 fontSize = 11.sp
             )
@@ -298,11 +299,7 @@ fun HudSettingsScreen(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = when (mode) {
-                                    ThemeMode.SYSTEM -> "System"
-                                    ThemeMode.DARK -> "Dark"
-                                    ThemeMode.LIGHT -> "Light"
-                                },
+                                text = stringResource(mode.shortNameRes),
                                 color = if (isSelected) TextPrimary else TextSecondary,
                                 fontFamily = DisplayFontFamily,
                                 fontSize = 12.sp,
@@ -310,11 +307,7 @@ fun HudSettingsScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = when (mode) {
-                                    ThemeMode.SYSTEM -> "Auto"
-                                    ThemeMode.DARK -> "Obsidian"
-                                    ThemeMode.LIGHT -> "Crisp"
-                                },
+                                text = stringResource(mode.subNameRes),
                                 color = if (isSelected) AdaptivePositive else TextTertiary,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold
@@ -347,7 +340,7 @@ fun HudSettingsScreen(
             }
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Select the floating overlay palette — persists automatically across game launches.",
+                text = stringResource(R.string.hud_visual_style_desc),
                 color = TextSecondary,
                 fontSize = 11.sp
             )
@@ -402,7 +395,7 @@ fun HudSettingsScreen(
 
                                 Column {
                                     Text(
-                                        text = styleOption.displayName,
+                                        text = stringResource(styleOption.displayNameRes),
                                         color = if (isSelected) TextPrimary else TextSecondary,
                                         fontFamily = DisplayFontFamily,
                                         fontSize = 12.sp,
@@ -410,7 +403,7 @@ fun HudSettingsScreen(
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = styleOption.description,
+                                        text = stringResource(styleOption.descriptionRes),
                                         color = TextSecondary,
                                         fontSize = 10.sp,
                                         lineHeight = 14.sp
@@ -422,7 +415,7 @@ fun HudSettingsScreen(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Icon(
                                     imageVector = Icons.Default.Check,
-                                    contentDescription = "Selected",
+                                    contentDescription = stringResource(R.string.selected_cd),
                                     tint = styleOption.primaryColor,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -511,7 +504,7 @@ fun HudSettingsScreen(
     val sectionReadingsShown = @Composable {
         Column {
             Text(
-                text = "READINGS SHOWN IN HUD",
+                text = stringResource(R.string.readings_shown_hud),
                 color = TextSecondary,
                 fontFamily = DisplayFontFamily,
                 fontSize = 10.sp,
@@ -522,27 +515,27 @@ fun HudSettingsScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 HudReadingCheckbox(
-                    title = "Free RAM",
+                    title = stringResource(R.string.free_ram),
                     checked = hudSettings.showFreeRam,
                     onCheckedChange = { viewModel.updateHudSettings { s -> s.copy(showFreeRam = it) } }
                 )
                 HudReadingCheckbox(
-                    title = "Battery temperature",
+                    title = stringResource(R.string.battery_temp),
                     checked = hudSettings.showBatteryTemp,
                     onCheckedChange = { viewModel.updateHudSettings { s -> s.copy(showBatteryTemp = it) } }
                 )
                 HudReadingCheckbox(
-                    title = "Battery level",
+                    title = stringResource(R.string.battery_level_label),
                     checked = hudSettings.showBatteryLevel,
                     onCheckedChange = { viewModel.updateHudSettings { s -> s.copy(showBatteryLevel = it) } }
                 )
                 HudReadingCheckbox(
-                    title = "Network latency",
+                    title = stringResource(R.string.network_latency_label),
                     checked = hudSettings.showNetworkLatency,
                     onCheckedChange = { viewModel.updateHudSettings { s -> s.copy(showNetworkLatency = it) } }
                 )
                 HudReadingCheckbox(
-                    title = "Screen refresh rate",
+                    title = stringResource(R.string.screen_refresh_rate_label),
                     checked = hudSettings.showScreenRefreshRate,
                     onCheckedChange = { viewModel.updateHudSettings { s -> s.copy(showScreenRefreshRate = it) } }
                 )
@@ -554,7 +547,7 @@ fun HudSettingsScreen(
     val sectionAlertThresholds = @Composable {
         Column {
             Text(
-                text = "ALERT THRESHOLDS",
+                text = stringResource(R.string.alert_thresholds_title),
                 color = AdaptivePositive,
                 fontFamily = DisplayFontFamily,
                 fontSize = 10.sp,
@@ -563,7 +556,7 @@ fun HudSettingsScreen(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "HUD metrics highlight amber when live readings cross these limits.",
+                text = stringResource(R.string.alert_thresholds_desc),
                 color = TextSecondary,
                 fontSize = 11.sp
             )
@@ -584,7 +577,7 @@ fun HudSettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Low Free RAM alert",
+                            text = stringResource(R.string.low_free_ram_alert),
                             color = TextPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
@@ -616,13 +609,13 @@ fun HudSettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "High Battery Temp alert",
+                            text = stringResource(R.string.high_battery_temp_alert),
                             color = TextPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "> ${String.format("%.0f°C", hudSettings.warnHighTempThreshold)}",
+                            text = "> ${String.format(Locale.getDefault(), "%.0f°C", hudSettings.warnHighTempThreshold)}",
                             color = CriticalRed,
                             fontFamily = TelemetryMonoFontFamily,
                             fontSize = 12.sp,
@@ -680,7 +673,7 @@ fun HudSettingsScreen(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(
-                            text = "AI COACH & BYOK KEY",
+                            text = stringResource(R.string.ai_coach_byok_title),
                             color = AdaptiveCyan,
                             fontFamily = DisplayFontFamily,
                             fontSize = 11.sp,
@@ -690,9 +683,9 @@ fun HudSettingsScreen(
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = if (aiConfig.mode == AiEngineMode.BYOK_GEMINI && aiConfig.hasUsableKey) {
-                                "${aiConfig.modelTier.displayName} • Key Saved"
+                                stringResource(R.string.ai_byok_saved_fmt, stringResource(aiConfig.modelTier.displayNameRes))
                             } else {
-                                "On-Device Smart Engine • Free & Offline"
+                                stringResource(R.string.ai_local_free_offline)
                             },
                             color = TextSecondary,
                             fontSize = 10.5.sp
@@ -719,7 +712,12 @@ fun HudSettingsScreen(
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
-                    Text("SETUP", fontFamily = DisplayFontFamily, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = stringResource(R.string.btn_setup),
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }
@@ -743,7 +741,7 @@ fun HudSettingsScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
                         Text(
-                            text = "TELEMETRY DATA BACKUP",
+                            text = stringResource(R.string.telemetry_backup_title),
                             color = AdaptiveCyan,
                             fontFamily = DisplayFontFamily,
                             fontSize = 11.sp,
@@ -752,7 +750,7 @@ fun HudSettingsScreen(
                         )
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
-                            text = "Export all recorded sessions, game tags, and HUD settings as a portable JSON file.",
+                            text = stringResource(R.string.telemetry_backup_desc),
                             color = TextSecondary,
                             fontSize = 10.sp,
                             lineHeight = 14.sp
@@ -781,7 +779,12 @@ fun HudSettingsScreen(
                             modifier = Modifier.size(15.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("EXPORT", fontFamily = DisplayFontFamily, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(R.string.btn_export),
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
 
@@ -819,10 +822,17 @@ fun HudSettingsScreen(
                     .border(1.dp, DarkBorder, RoundedCornerShape(14.dp))
                     .padding(16.dp)
             ) {
-                val previewTitle = selectedGame?.displayName ?: "Live Telemetry Preview"
-                val freeRamGbFormatted = String.format("%.1f GB", liveStats.freeRamBytes / (1024.0 * 1024.0 * 1024.0))
+                val previewTitle = selectedGame?.displayName ?: stringResource(R.string.preview_title_default)
+                val freeRamGbFormatted = if (liveStats.freeRamBytes > 0L) {
+                    stringResource(
+                        R.string.unit_gb_fmt,
+                        String.format(Locale.getDefault(), "%.1f", liveStats.freeRamBytes / (1024.0 * 1024.0 * 1024.0))
+                    )
+                } else {
+                    stringResource(R.string.val_unavailable)
+                }
                 val ecoActive = hudSettings.isAutoRefreshRateLimiterEnabled &&
-                    liveStats.batteryLevel <= hudSettings.lowBatteryRefreshRateThreshold
+                    liveStats.batteryLevel in 1..hudSettings.lowBatteryRefreshRateThreshold
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     HudOverlayContent(
@@ -842,7 +852,7 @@ fun HudSettingsScreen(
                         onToggleMinimize = { previewMinimized = !previewMinimized },
                         onFinish = {
                             scope.launch {
-                                previewNotice = "Preview mode: during gameplay, Finish saves & opens Session Report."
+                                previewNotice = context.getString(R.string.preview_finish_notice)
                                 delay(2800)
                                 previewNotice = null
                             }
@@ -890,7 +900,7 @@ fun HudSettingsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back_cd),
                         tint = TextPrimary
                     )
                 }
@@ -913,8 +923,8 @@ fun HudSettingsScreen(
                     PermissionActionBanner(
                         icon = Icons.Default.Warning,
                         accent = WarningAmber,
-                        title = "Display Over Other Apps Permission",
-                        description = "Required so the floating PlayVitals HUD can render live metrics over your games.",
+                        title = stringResource(R.string.overlay_perm_title),
+                        description = stringResource(R.string.overlay_perm_desc),
                         buttonText = stringResource(R.string.btn_grant_permission),
                         onClick = {
                             val intent = Intent(
@@ -934,9 +944,9 @@ fun HudSettingsScreen(
                     PermissionActionBanner(
                         icon = Icons.Default.NotificationsActive,
                         accent = NeonCyan,
-                        title = "HUD Notification Access",
-                        description = "Allow notifications so you can quickly stop or finish a HUD session from the status bar.",
-                        buttonText = "ALLOW",
+                        title = stringResource(R.string.notif_perm_title),
+                        description = stringResource(R.string.notif_perm_desc),
+                        buttonText = stringResource(R.string.btn_allow),
                         onClick = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)

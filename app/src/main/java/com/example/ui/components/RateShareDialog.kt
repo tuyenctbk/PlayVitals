@@ -69,7 +69,7 @@ fun RateShareDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Star,
-                            contentDescription = "Rating",
+                            contentDescription = stringResource(R.string.rating_cd),
                             tint = WarningAmber,
                             modifier = Modifier.size(22.dp)
                         )
@@ -83,7 +83,7 @@ fun RateShareDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.close_cd),
                             tint = TextSecondary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -139,7 +139,7 @@ fun RateShareDialog(
                         ) {
                             Icon(
                                 imageVector = if (isSelected) Icons.Default.Star else Icons.Outlined.Star,
-                                contentDescription = "Rate $i stars",
+                                contentDescription = stringResource(R.string.rate_stars_cd_fmt, i),
                                 tint = if (isSelected) WarningAmber else TextSecondary.copy(alpha = 0.45f),
                                 modifier = Modifier
                                     .size(32.dp)

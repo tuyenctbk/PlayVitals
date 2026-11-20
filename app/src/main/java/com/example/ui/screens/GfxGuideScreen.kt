@@ -68,12 +68,12 @@ fun GfxGuideScreen(
     var showAiConfigDialog by remember { mutableStateOf(false) }
     var customQuestion by remember { mutableStateOf("") }
 
-    val quickPrompts = remember {
+    val quickPromptIds = remember {
         listOf(
-            "Why is FPS dropping?",
-            "Lower ping jitter",
-            "Safe battery temp?",
-            "Best settings for battery life"
+            R.string.quick_prompt_fps,
+            R.string.quick_prompt_ping,
+            R.string.quick_prompt_temp,
+            R.string.quick_prompt_battery
         )
     }
 
@@ -93,7 +93,7 @@ fun GfxGuideScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "RECOMMENDED IN-GAME PRESETS",
+                        text = stringResource(R.string.recommended_presets),
                         color = AdaptivePositive,
                         fontFamily = DisplayFontFamily,
                         fontSize = 11.sp,
@@ -110,7 +110,8 @@ fun GfxGuideScreen(
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        text = gfx.hardwareTier.uppercase(Locale.US),
+                        text = gfx.hardwareTier.ifBlank { stringResource(R.string.val_unavailable) }
+                            .uppercase(Locale.getDefault()),
                         color = AdaptiveAccent,
                         fontFamily = TelemetryMonoFontFamily,
                         fontSize = 10.sp,
@@ -125,17 +126,18 @@ fun GfxGuideScreen(
                 border = BorderStroke(1.dp, DarkBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
+                val unavailable = stringResource(R.string.val_unavailable)
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.padding(16.dp)
                 ) {
-                    GfxRow("Graphics Quality", gfx.graphicsLevel)
+                    GfxRow(stringResource(R.string.gfx_quality_label), gfx.graphicsLevel.ifBlank { unavailable })
                     HorizontalDivider(color = DarkBorder.copy(alpha = 0.4f))
-                    GfxRow("Target Frame Rate", gfx.frameRate)
+                    GfxRow(stringResource(R.string.gfx_target_fps_label), gfx.frameRate.ifBlank { unavailable })
                     HorizontalDivider(color = DarkBorder.copy(alpha = 0.4f))
-                    GfxRow("Resolution Scale", gfx.resolutionScale)
+                    GfxRow(stringResource(R.string.gfx_res_scale_label), gfx.resolutionScale.ifBlank { unavailable })
                     HorizontalDivider(color = DarkBorder.copy(alpha = 0.4f))
-                    GfxRow("Shadows", gfx.shadows)
+                    GfxRow(stringResource(R.string.gfx_shadows_label), gfx.shadows.ifBlank { unavailable })
                 }
             }
         }
@@ -152,7 +154,7 @@ fun GfxGuideScreen(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "DETECTED DEVICE HARDWARE",
+                    text = stringResource(R.string.detected_hardware_title),
                     color = AdaptivePositive,
                     fontFamily = DisplayFontFamily,
                     fontSize = 11.sp,
@@ -167,15 +169,31 @@ fun GfxGuideScreen(
                 border = BorderStroke(1.dp, DarkBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
+                val unavailable = stringResource(R.string.val_unavailable)
                 Column(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.padding(16.dp)
                 ) {
-                    SpecRow("Total RAM", if (totalRamGb > 0) String.format(Locale.US, "%.1f GB", totalRamGb) else "--")
-                    SpecRow("CPU Cores", "${liveStats.cpuCores}")
-                    SpecRow("Peak Refresh Rate", "${liveStats.screenRefreshRateHz} Hz")
-                    SpecRow("Display Resolution", liveStats.screenResolution)
-                    SpecRow("GPU / SoC", liveStats.gpuRenderer)
+                    SpecRow(
+                        stringResource(R.string.spec_total_ram),
+                        if (totalRamGb > 0) stringResource(R.string.unit_gb_fmt, String.format(Locale.getDefault(), "%.1f", totalRamGb)) else unavailable
+                    )
+                    SpecRow(
+                        stringResource(R.string.spec_cpu_cores),
+                        if (liveStats.cpuCores > 0) "${liveStats.cpuCores}" else unavailable
+                    )
+                    SpecRow(
+                        stringResource(R.string.spec_peak_refresh),
+                        if (liveStats.screenRefreshRateHz > 0) stringResource(R.string.unit_hz_fmt, liveStats.screenRefreshRateHz) else unavailable
+                    )
+                    SpecRow(
+                        stringResource(R.string.spec_display_res),
+                        liveStats.screenResolution.ifBlank { unavailable }
+                    )
+                    SpecRow(
+                        stringResource(R.string.spec_gpu_soc),
+                        liveStats.gpuRenderer.ifBlank { unavailable }
+                    )
                 }
             }
         }
@@ -232,7 +250,7 @@ fun GfxGuideScreen(
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    text = "AI PERFORMANCE COACH",
+                                    text = stringResource(R.string.ai_coach_title),
                                     color = AdaptiveCyan,
                                     fontFamily = DisplayFontFamily,
                                     fontSize = 12.sp,
@@ -242,9 +260,9 @@ fun GfxGuideScreen(
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = if (aiConfig.mode == AiEngineMode.BYOK_GEMINI && aiConfig.hasUsableKey) {
-                                        "Active: ${aiConfig.modelTier.displayName} (BYOK)"
+                                        stringResource(R.string.ai_active_byok_fmt, stringResource(aiConfig.modelTier.displayNameRes))
                                     } else {
-                                        "Active: On-Device Smart Engine (Free)"
+                                        stringResource(R.string.ai_active_local)
                                     },
                                     color = TextSecondary,
                                     fontSize = 11.sp
@@ -267,13 +285,16 @@ fun GfxGuideScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Key,
-                                    contentDescription = "Configure AI Engine",
+                                    contentDescription = stringResource(R.string.configure_ai_cd),
                                     tint = AdaptiveCyan,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text(
-                                    text = if (aiConfig.mode == AiEngineMode.BYOK_GEMINI) "BYOK" else "ENGINE",
+                                    text = stringResource(
+                                        if (aiConfig.mode == AiEngineMode.BYOK_GEMINI) R.string.btn_byok
+                                        else R.string.btn_engine
+                                    ),
                                     color = AdaptiveCyan,
                                     fontFamily = DisplayFontFamily,
                                     fontSize = 10.sp,
@@ -287,7 +308,7 @@ fun GfxGuideScreen(
                     if (launcherGames.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                text = "TUNE FOR GAME",
+                                text = stringResource(R.string.tune_for_game),
                                 color = TextTertiary,
                                 fontSize = 9.5.sp,
                                 fontWeight = FontWeight.Bold,
@@ -299,7 +320,7 @@ fun GfxGuideScreen(
                             ) {
                                 item(key = "all_games_scope") {
                                     ScopeChip(
-                                        label = "System Wide",
+                                        label = stringResource(R.string.scope_system_wide),
                                         selected = selectedGame == null,
                                         onClick = { viewModel.selectGfxTargetGame(null) }
                                     )
@@ -339,7 +360,7 @@ fun GfxGuideScreen(
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("ANALYZING TELEMETRY...", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.analyzing_telemetry), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         } else {
                             Icon(
                                 imageVector = Icons.Default.AutoAwesome,
@@ -348,8 +369,9 @@ fun GfxGuideScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = selectedGame?.let { "ANALYZE FOR ${it.displayName.uppercase(Locale.US)}" }
-                                    ?: stringResource(R.string.btn_ai_analyze),
+                                text = selectedGame?.let {
+                                    stringResource(R.string.analyze_for_game_fmt, it.displayName.uppercase(Locale.getDefault()))
+                                } ?: stringResource(R.string.btn_ai_analyze),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
@@ -364,7 +386,8 @@ fun GfxGuideScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        quickPrompts.forEach { prompt ->
+                        quickPromptIds.forEach { promptId ->
+                            val prompt = stringResource(promptId)
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
                                 color = DarkSurface,
@@ -397,7 +420,7 @@ fun GfxGuideScreen(
                             onValueChange = { if (it.length <= 140) customQuestion = it },
                             placeholder = {
                                 Text(
-                                    "Ask about FPS, heat, RAM, or settings...",
+                                    stringResource(R.string.ask_coach_placeholder),
                                     fontSize = 11.sp,
                                     color = TextTertiary
                                 )
@@ -436,7 +459,7 @@ fun GfxGuideScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Send,
-                                contentDescription = "Ask Coach",
+                                contentDescription = stringResource(R.string.ask_coach_cd),
                                 tint = if (customQuestion.isNotBlank()) AdaptiveCyan else TextTertiary,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -475,7 +498,7 @@ fun GfxGuideScreen(
                                     }
                                     if (result.isFallback && result.fallbackReason != null) {
                                         Text(
-                                            text = "Auto-Fallback Active",
+                                            text = stringResource(R.string.auto_fallback_active),
                                             color = WarningAmber,
                                             fontSize = 9.5.sp,
                                             fontWeight = FontWeight.Bold
@@ -580,7 +603,7 @@ fun GfxGuideScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back_cd),
                         tint = TextPrimary
                     )
                 }
@@ -618,7 +641,7 @@ fun GfxGuideScreen(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "Presets and coaching are grounded in your real hardware specs and session logs — free on-device by default, with optional BYOK Gemini cloud support.",
+                        text = stringResource(R.string.gfx_transparent_notice),
                         color = TextSecondary,
                         fontSize = 12.sp,
                         lineHeight = 17.sp

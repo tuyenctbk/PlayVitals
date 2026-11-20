@@ -1,45 +1,47 @@
 package com.example.data.model
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
+import com.example.R
 
 enum class HudVisualStyle(
-    val displayName: String,
-    val description: String,
+    @param:StringRes val displayNameRes: Int,
+    @param:StringRes val descriptionRes: Int,
     val primaryColorHex: Long,
     val backgroundColorHex: Long,
     val borderColorHex: Long
 ) {
     CYBERPUNK_NEON(
-        displayName = "Cyberpunk Neon",
-        description = "Vibrant glowing green accents on a dark cybernetic canvas",
+        displayNameRes = R.string.hud_style_cyberpunk_name,
+        descriptionRes = R.string.hud_style_cyberpunk_desc,
         primaryColorHex = 0xFF00E676,
         backgroundColorHex = 0xFF0D1117,
         borderColorHex = 0xFF00E676
     ),
     MINIMAL_DARK(
-        displayName = "Minimal Dark",
-        description = "Clean, low-profile matte dark styling with subtle borders",
+        displayNameRes = R.string.hud_style_minimal_name,
+        descriptionRes = R.string.hud_style_minimal_desc,
         primaryColorHex = 0xFFE6E1E5,
         backgroundColorHex = 0xFF141218,
         borderColorHex = 0xFF49454F
     ),
     VELVET_PURPLE(
-        displayName = "Velvet Purple",
-        description = "High contrast lavender & deep violet theme for maximum visibility",
+        displayNameRes = R.string.hud_style_velvet_name,
+        descriptionRes = R.string.hud_style_velvet_desc,
         primaryColorHex = 0xFFD0BCFF,
         backgroundColorHex = 0xFF1A0B2E,
         borderColorHex = 0xFFD0BCFF
     ),
     GLASS_CYAN(
-        displayName = "Glass Cyan",
-        description = "Futuristic translucent HUD with luminous cyan accents",
+        displayNameRes = R.string.hud_style_cyan_name,
+        descriptionRes = R.string.hud_style_cyan_desc,
         primaryColorHex = 0xFF00E5FF,
         backgroundColorHex = 0xFF0A192F,
         borderColorHex = 0xFF00E5FF
     ),
     AMBER_OVERDRIVE(
-        displayName = "Amber Overdrive",
-        description = "Warm amber & industrial dark orange palette for intense gaming",
+        displayNameRes = R.string.hud_style_amber_name,
+        descriptionRes = R.string.hud_style_amber_desc,
         primaryColorHex = 0xFFFFAB00,
         backgroundColorHex = 0xFF231809,
         borderColorHex = 0xFFFFAB00

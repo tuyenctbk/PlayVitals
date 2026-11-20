@@ -1,950 +1,1083 @@
 # -*- coding: utf-8 -*-
 import csv
-import io
-
-# Localized store listing data for all 30 supported languages
-# Guidelines: App Name <= 30 chars, Short Description <= 80 chars, Full Description <= 4000 chars.
-# Highly professional, policy-compliant (no spam, no fake reviews, clean descriptions).
-
-data = {
-    "en": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organize games, monitor FPS, RAM, and latency with a real-time floating HUD.",
-        "fullDescription": """Game Space Launcher is the ultimate, ads-free companion app designed to optimize and elevate your mobile gaming experience. Gather all your installed games in one organized drawer, track live device telemetry, and train your response speed.
-
-KEY FEATURES:
-
-1. COMPREHENSIVE GAME LIBRARY & ORGANIZER
-Auto-detects and aggregates all installed gaming apps into a single, beautifully organized shelf. Say goodbye to app clutter and launch your games directly.
-
-2. LIVE TELEMETRY HUD (FLOATING OVERLAY)
-Monitor essential performance metrics in real-time over any game:
-• Frames Per Second (FPS)
-• Network Latency (Ping)
-• Memory Usage (Free RAM)
-• Battery Temperature
-Customize the overlay opacity, visual style, and eco-refresh rates to fit your taste.
-
-3. ONE-TAP GAME BOOSTER
-Optimizes your device memory by cleaning up background services before you start your game. Experience smooth, stutter-free gaming sessions with maximum available RAM.
-
-4. GEMINI AI HARDWARE ADVISOR
-Analyze your system specifications (GPU/CPU) via Gemini AI technology to get smart recommendations and custom graphics guide tuning tips.
-
-5. INTERACTIVE REFLEX TRAINER
-Improve your split-second reaction times and hand-eye coordination with the built-in precision mini-game, and track your reflex progress.
-
-6. SECURE, PRIVATE & ADS-FREE
-An offline-first design ensures your personal gaming telemetry remains on your device. Zero annoying ads, 100% free. Securely sync insights to the cloud via Google Sign-In and Firebase only if you choose to.
-
-Permissions Explained:
-• Display Over Other Apps (Overlay): To show the real-time HUD floating panels.
-• Package Visibility: To detect and launch installed games directly from your drawer.
-• Notifications: For background service control and temperature warning alerts."""
-    },
-    "es": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organiza juegos y monitorea FPS, RAM y latencia con un HUD flotante en vivo.",
-        "fullDescription": """Game Space Launcher es el compañero de juegos definitivo y sin anuncios, diseñado para optimizar y elevar tu experiencia de juego móvil. Agrupa todos tus juegos instalados en un cajón organizado, sigue la telemetría del dispositivo en vivo y entrena tu velocidad de reacción.
-
-CARACTERÍSTICAS PRINCIPALES:
-
-1. BIBLIOTECA DE JUEGOS Y ORGANIZADOR COMPLETO
-Detecta automáticamente y reúne todas tus aplicaciones de juego instaladas en un solo estante bellamente organizado. Olvídate del desorden de aplicaciones y lanza tus juegos directamente.
-
-2. HUD DE TELEMETRÍA EN VIVO (SUPERPOSICIÓN FLOTANTE)
-Monitorea métricas esenciales de rendimiento en tiempo real sobre cualquier juego:
-• Fotogramas por segundo (FPS)
-• Latencia de red (Ping)
-• Uso de memoria (RAM libre)
-• Temperatura de la batería
-Personaliza la opacidad de la superposición, el estilo visual y las tasas de actualización eco según tu preferencia.
-
-3. OPTIMIZADOR DE JUEGO EN UN TOQUE
-Optimiza la memoria de tu dispositivo limpiando los servicios en segundo plano antes de iniciar tu juego. Disfruta de sesiones de juego fluidas y sin tirones con el máximo de RAM disponible.
-
-4. ASESOR DE HARDWARE GEMINI AI
-Analiza las especificaciones de tu sistema (GPU/CPU) a través de la tecnología Gemini AI para obtener recomendaciones inteligentes y consejos de ajuste de gráficos personalizados.
-
-5. ENTRENADOR DE REFLEJOS INTERACTIVO
-Mejora tus tiempos de reacción rápidos y tu coordinación mano-ojo con el minijuego de precisión integrado, y sigue el progreso de tus reflejos.
-
-6. SEGURO, PRIVADO Y SIN ANUNCIOS
-Un diseño centrado en la privacidad fuera de línea garantiza que tu telemetría de juego permanezca en tu dispositivo. Sin anuncios molestos, 100% gratuito. Sincroniza tus datos de forma segura en la nube a través de Google Sign-In y Firebase solo si lo deseas."""
-    },
-    "vi": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Quản lý game và theo dõi FPS, RAM, độ trễ thời gian thực với HUD nổi.",
-        "fullDescription": """Game Space Launcher là ứng dụng đồng hành chơi game tối ưu, không quảng cáo, được thiết kế để tối ưu hóa và nâng cao trải nghiệm chơi game trên thiết bị di động của bạn. Tập hợp tất cả các trò chơi đã cài đặt vào một thư viện gọn gàng, theo dõi chỉ số thiết bị trực tiếp và rèn luyện tốc độ phản xạ của bạn.
-
-CÁC TÍNH NĂNG CHÍNH:
-
-1. THƯ VIỆN & QUẢN LÝ TRÒ CHƠI TOÀN DIỆN
-Tự động phát hiện và tổng hợp tất cả các ứng dụng trò chơi đã cài đặt vào một kệ game duy nhất được sắp xếp đẹp mắt. Dễ dàng tìm kiếm và khởi chạy trò chơi của bạn ngay lập tức.
-
-2. HUD THEO DÕI TRỰC TIẾP (BẢNG NỔI)
-Theo dõi các chỉ số hiệu suất thiết yếu theo thời gian thực phía trên bất kỳ trò chơi nào:
-• Số khung hình trên giây (FPS)
-• Độ trễ mạng (Ping)
-• Sử dụng bộ nhớ (RAM trống)
-• Nhiệt độ pin
-Tùy chỉnh độ mờ của bảng nổi, phong cách trực quan và giới hạn tần số quét tiết kiệm pin theo sở thích của bạn.
-
-3. TĂNG TỐC GAME 1 CHẠM
-Tối ưu hóa bộ nhớ thiết bị của bạn bằng cách dọn dẹp các dịch vụ chạy nền trước khi bạn bắt đầu trò chơi. Trải nghiệm các phiên chơi game mượt mà, không bị giật lag với lượng RAM trống tối đa.
-
-4. TRỢ LÝ PHẦN CỨNG GEMINI AI
-Phân tích thông số kỹ thuật hệ thống (GPU/CPU) của bạn thông qua công nghệ Gemini AI để nhận các đề xuất thông minh và mẹo tinh chỉnh đồ họa tùy chỉnh cho từng thiết bị.
-
-5. LUYỆN PHẢN XẠ TƯƠNG TÁC
-Cải thiện thời gian phản ứng nhanh và khả năng phối hợp tay mắt của bạn với trò chơi nhỏ luyện phản xạ chính xác được tích hợp sẵn, đồng thời theo dõi tiến trình phản xạ của bạn.
-
-6. AN TOÀN, RIÊNG TƯ & KHÔNG QUẢNG CÁO
-Thiết kế ưu tiên ngoại tuyến đảm bảo dữ liệu chơi game cá nhân của bạn vẫn an toàn trên thiết bị của bạn. Không có quảng cáo phiền nhiễu, hoàn toàn miễn phí. Đồng bộ hóa dữ liệu an toàn lên đám mây qua Google Sign-In và Firebase chỉ khi bạn chọn."""
-    },
-    "fr": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organisez vos jeux et suivez FPS, RAM et latence avec un HUD flottant.",
-        "fullDescription": """Game Space Launcher est l'application compagnon ultime et sans publicité conçue pour optimiser et enrichir votre expérience de jeu mobile. Rassemblez tous vos jeux installés dans un tiroir organisé, suivez la télémétrie de l'appareil en temps réel et entraînez votre vitesse de réaction.
-
-PRINCIPALES CARACTÉRISTIQUES :
-
-1. BIBLIOTHÈQUE DE JEUX ET ORGANISATEUR COMPLET
-Détecte et regroupe automatiquement tous les jeux installés sur une étagère unique et magnifiquement organisée. Lancez vos jeux préférés directement, sans encombrement.
-
-2. HUD DE TÉLÉMÉTRIE EN DIRECT (SURCOUCHE FLOTTANTE)
-Surveillez les indicateurs de performance essentiels en temps réel sur n'importe quel jeu :
-• Images par seconde (FPS)
-• Latence réseau (Ping)
-• Utilisation de la mémoire (RAM libre)
-• Température de la batterie
-Personnalisez l'opacité, le style visuel et les taux de rafraîchissement éco du HUD selon vos goûts.
-
-3. BOOSTER DE JEU EN UN CLIC
-Optimisez la mémoire de votre appareil en nettoyant les processus en arrière-plan avant de lancer votre jeu. Profitez de sessions de jeu fluides, sans saccades, avec le maximum de RAM disponible.
-
-4. CONSEILLER MATÉRIEL GEMINI AI
-Analysez les spécifications de votre système (GPU/CPU) via la technologie Gemini AI pour obtenir des recommandations intelligentes et des conseils d'optimisation graphique personnalisés.
-
-5. ENTRAÎNEUR DE RÉFLEXES INTERACTIF
-Améliorez vos temps de réaction instantanés et votre coordination œil-main grâce au mini-jeu de précision intégré, et suivez l'évolution de vos scores de réflexes.
-
-6. SÉCURISÉ, PRIVÉ ET SANS PUBLICITÉ
-La conception hors ligne garantit que votre télémétrie de jeu reste sur votre appareil. Aucune publicité intrusive, 100% gratuit. Synchronisez vos données en toute sécurité sur le cloud via Google Sign-In et Firebase uniquement si vous le souhaitez."""
-    },
-    "de": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Spiele organisieren und FPS, RAM & Ping mit einem schwebenden HUD überwachen.",
-        "fullDescription": """Game Space Launcher ist die ultimative, werbefreie Begleit-App, um Ihr mobiles Gaming-Erlebnis zu optimieren und zu verbessern. Sammeln Sie alle installierten Spiele in einer übersichtlichen Bibliothek, verfolgen Sie die Geräte-Telemetrie live und trainieren Sie Ihre Reaktionsgeschwindigkeit.
-
-HAUPTMERKMALE:
-
-1. SPIELEBIBLIOTHEK & ORGANISATOR
-Erkennt installierte Spiele automatisch und fasst sie in einer schön organisierten Ansicht zusammen. Verabschieden Sie sich von App-Chaos und starten Sie Spiele direkt.
-
-2. LIVE-TELEMETRIE-HUD (SCHWEBENDES OVERLAY)
-Überwachen Sie wichtige Leistungsdaten in Echtzeit über jedem Spiel:
-• Bilder pro Sekunde (FPS)
-• Netzwerklatenz (Ping)
-• Speichernutzung (Freier RAM)
-• Akkutemperatur
-Passen Sie die Deckkraft des Overlays, den visuellen Stil und die Eco-Aktualisierungsraten an Ihre Wünsche an.
-
-3. 1-TAP GAME BOOSTER
-Optimiert Ihren Gerätespeicher, indem Hintergrunddienste vor dem Start des Spiels bereinigt werden. Erleben Sie flüssige, ruckelfreie Gaming-Sessions mit maximal verfügbarem RAM.
-
-4. GEMINI AI HARDWARE-RATHGEBER
-Analysieren Sie Ihre Systemspezifikationen (GPU/CPU) mithilfe der Gemini AI-Technologie, um intelligente Empfehlungen und benutzerdefinierte Tipps zur Grafikanpassung zu erhalten.
-
-5. INTERAKTIVER REFLEXTRAINER
-Verbessern Sie Ihre Reaktionszeiten im Bruchteil einer Sekunde und Ihre Hand-Auge-Koordination mit dem integrierten Präzisions-Minispiel und verfolgen Sie Ihre Reflex-Fortschritte.
-
-6. SICHER, PRIVAT & WERBEFREI
-Das Offline-First-Design stellt sicher, dass Ihre Gaming-Daten auf Ihrem Gerät bleiben. Keine lästige Werbung, 100% kostenlos. Nutzen Sie die Cloud-Synchronisierung über Google Sign-In und Firebase nur, wenn Sie sich aktiv dafür entscheiden."""
-    },
-    "pt": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organize jogos e monitore FPS, RAM e ping com um HUD flutuante em tempo real.",
-        "fullDescription": """Game Space Launcher é o companheiro de jogos definitivo e livre de anúncios, projetado para otimizar e elevar sua experiência de jogo móvel. Reúna todos os seus jogos instalados em uma gaveta organizada, acompanhe a telemetria do dispositivo em tempo real e treine sua velocidade de reação.
-
-RECURSOS PRINCIPAIS:
-
-1. ORGANIZADOR E BIBLIOTECA DE JOGOS COMPLETA
-Detecta automaticamente e agrega todos os jogos instalados em uma única estante lindamente organizada. Diga adeus à desorganização e inicie seus jogos diretamente.
-
-2. HUD DE TELEMETRIA EM TEMPO REAL (PAINEL FLUTUANTE)
-Monitore métricas essenciais de desempenho em tempo real acima de qualquer jogo:
-• Quadros por segundo (FPS)
-• Latência de rede (Ping)
-• Uso de memória (RAM livre)
-• Temperatura da bateria
-Personalize a opacidade do painel flutuante, o estilo visual e as taxas de atualização ecológicas para atender ao seu gosto.
-
-3. OTIMIZADOR DE JOGO COM UM TOQUE
-Otimize a memória do seu dispositivo limpando os serviços em segundo plano antes de iniciar o jogo. Desfrute de sessões de jogo fluidas e sem travamentos com o máximo de RAM disponível.
-
-4. CONSULTOR DE HARDWARE GEMINI AI
-Analise as especificações do seu sistema (GPU/CPU) por meio da tecnologia Gemini AI para obter recomendações inteligentes e dicas de ajuste de gráficos personalizadas.
-
-5. TREINADOR DE REFLEXOS INTERATIVO
-Melhore seus tempos de reação rápidos e sua coordenação motora com o minijogo de precisão integrado, e acompanhe o progresso de seus reflexos.
-
-6. SEGURO, PRIVADO E SEM ANÚNCIOS
-O design focado na privacidade offline garante que seus dados de jogo permaneçam no dispositivo. Sem anúncios irritantes, 100% gratuito. Sincronize seus dados com segurança na nuvem via Google Sign-In e Firebase apenas se desejar."""
-    },
-    "ru": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Управляйте играми, следите за FPS, ОЗУ и пингом с помощью плавающего HUD.",
-        "fullDescription": """Game Space Launcher — это идеальное приложение-компаньон для геймеров, полностью без рекламы, разработанное для оптимизации и улучшения вашего мобильного игрового процесса. Соберите все установленные игры в одну организованную библиотеку, отслеживайте телеметрию устройства в реальном времени и тренируйте скорость реакции.
-
-КЛЮЧЕВЫЕ ВОЗМОЖНОСТИ:
-
-1. ПОЛНАЯ БИБЛИОТЕКА И УПРАВЛЕНИЕ ИГРАМИ
-Автоматически находит и объединяет все установленные игры на одной красивой полке. Забудьте о беспорядке на рабочем столе и запускайте игры мгновенно.
-
-2. ЖИВОЙ HUD ТЕЛЕМЕТРИИ (ПЛАВАЮЩИЙ ОВЕРЛЕЙ)
-Контролируйте ключевые показатели производительности прямо во время игры:
-• Кадры в секунду (FPS)
-• Задержка сети (Пинг)
-• Использование памяти (Свободная ОЗУ)
-• Температура батареи
-Настраивайте прозрачность панелей, визуальный стиль и энергосберегающую частоту обновления.
-
-3. ИГРОВОЙ БУСТЕР В ОДИН КЛИК
-Оптимизируйте память вашего устройства, очищая фоновые процессы перед запуском игры. Наслаждайтесь плавным игровым процессом без фризов с максимальным объемом доступной ОЗУ.
-
-4. СОВЕТНИК ПО ЖЕЛЕЗУ GEMINI AI
-Проанализируйте характеристики вашего процессора и графического чипа с помощью искусственного интеллекта Gemini AI, чтобы получить умные рекомендации по оптимизации графики.
-
-5. ИНТЕРАКТИВНЫЙ ТРЕНАЖЕР РЕФЛЕКСОВ
-Улучшайте скорость реакции и координацию рук и глаз в нашей встроенной мини-игре на точность и следите за динамикой результатов.
-
-6. БЕЗОПАСНО, ПРИВАТНО И БЕЗ РЕКЛАМЫ
-Автономная архитектура гарантирует, что ваши данные телеметрии остаются только на вашем устройстве. Никакой назойливой рекламы, 100% бесплатно. Безопасная синхронизация с облаком через Google Вход и Firebase доступна только по вашему желанию."""
-    },
-    "ja": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "ゲームを整理し、浮動HUDでFPS、メモリ、応答速度をリアルタイム監視。",
-        "fullDescription": """Game Space Launcherは、モバイルゲーム体験を最適化して向上させるために設計された、広告なしの究極のゲームコンパニオンアプリです。インストールされているすべてのゲームを1つの整理された引き出しに集め、リアルタイムのデバイスのテレメトリを追跡し、反応速度をトレーニングします。
-
-主な特徴：
-
-1. 包括的なゲームライブラリ＆オーガナイザー
-インストールされているすべてのゲームアプリを自動検出して、美しく整理された単一の棚に集約します。アプリの散らかりに別れを告げ、ゲームを直接起動します。
-
-2. リアルタイム・テレメトリHUD（フローティング・オーバーレイ）
-あらゆるゲーム画面上で、重要なパフォーマンス指標をリアルタイムで監視します：
-• フレームレート（FPS）
-• ネットワーク遅延（Ping）
-• メモリ使用量（空きRAM）
-• バッテリー温度
-オーバーレイの不透明度、ビジュアルスタイル、エコリフレッシュレートを好みに合わせてカスタマイズできます。
-
-3. ワンタップ・ゲームブースター
-ゲームを開始する前にバックグラウンドサービスをクリーンアップして、デバイスのメモリを最適化します。最大限に利用可能なRAMを使用して、スムーズでカクつきのないゲームセッションを体験してください。
-
-4. GEMINI AI ハードウェア・アドバイザー
-Gemini AIテクノロジーを介してシステム仕様（GPU/CPU）を分析し、スマートな推奨事項やカスタムのグラフィックス調整のヒントを取得します。
-
-5. インタラクティブな反射神経トレーナー
-内蔵の精密ミニゲームで、瞬時の反応時間と目と手の協調性を高め、反射神経の進捗を追跡します。
-
-6. 安全、プライベート、そして広告なし
-オフライン優先の設計により、個人のゲーム履歴やテレメトリはデバイス上に保持されます。迷惑な広告は一切なく、100%無料です。希望する場合のみ、GoogleログインとFirebaseを介してデータをクラウドに安全に同期できます。"""
-    },
-    "zh-rCN": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "整理游戏，并通过实时悬浮 HUD 监测 FPS、运行内存和网络延迟。",
-        "fullDescription": """Game Space Launcher 是一款专为优化和提升您的移动游戏体验而设计的无广告游戏伴侣应用。将您安装的所有游戏聚集在一个井井有条的抽屉中，跟踪实时设备遥测数据，并训练您的反应速度。
-
-主要功能：
-
-1. 全面的游戏库和整理器
-自动检测并汇总所有已安装的游戏应用到一个设计美观、条理清晰的货架上。告别凌乱的桌面，直接启动您的游戏。
-
-2. 实时性能遥测 HUD（悬浮窗）
-在任何游戏画面上实时监控基本性能指标：
-• 每秒帧数 (FPS)
-• 网络延迟 (Ping)
-• 内存使用情况（空闲 RAM）
-• 电池温度
-根据个人喜好自定义悬浮窗透明度、视觉样式和省电刷新率。
-
-3. 一键游戏加速器
-通过在启动游戏前清理后台运行的服务来优化您的设备内存。利用最大可用内存，享受流畅、无卡顿的游戏体验。
-
-4. GEMINI AI 硬件顾问
-通过 Gemini AI 技术分析您的系统规格（GPU/CPU），获取智能推荐和定制的图形优化指南。
-
-5. 互动式反射神经训练器
-通过内置的精准度迷你游戏，提升您的瞬间反应时间和手眼协调能力，并跟踪您的反应评分进度。
-
-6. 安全、隐私且无广告
-离线优先的设计确保您的个人游戏数据安全保留在设备上。零烦人广告，100% 免费。仅在您主动选择时，才通过 Google 登录和 Firebase 安全地将数据同步到云端。"""
-    },
-    "zh-rTW": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "整理遊戲，並透過即時懸浮 HUD 監測 FPS、記憶體和網路延遲。",
-        "fullDescription": """Game Space Launcher 是一款專為優化和提升您的行動遊戲體驗而設計的無廣告遊戲伴侶應用。將您安裝的所有遊戲聚集在一個井井有條的抽屜中，跟蹤即時設備遙測數據，並訓練您的反應速度。
-
-主要功能：
-
-1. 全面的遊戲庫和整理器
-自動檢測並彙整所有已安裝的游戏應用到一個設計美觀、條理清晰的貨架上。告別凌亂的桌面，直接啟動您的遊戲。
-
-2. 即時性能遙測 HUD（懸浮窗）
-在任何遊戲畫面上升即時監控基本性能指標：
-• 每秒幀數 (FPS)
-• 網路延遲 (Ping)
-• 記憶體使用情況（空閒 RAM）
-• 電池溫度
-根據個人喜好自訂懸浮窗透明度、視覺樣式和省電更新率。
-
-3. 一鍵遊戲加速器
-透過在啟動遊戲前清理背景運行的服務來優化您的設備記憶體。利用最大可用記憶體，享受流暢、無卡頓的游戏體驗。
-
-4. GEMINI AI 硬件顧問
-透過 Gemini AI 技術分析您的系統規格（GPU/CPU），獲取智慧推薦和定制的圖形優化指南。
-
-5. 互動式反射神經訓練器
-透過內建的精準度迷你遊戲，提升您的瞬間反應時間和手眼協調能力，並跟蹤您的反應評分進度。
-
-6. 安全、隱私且無廣告
-離線優先的设计確保您的個人遊戲數據安全保留在設備上。零煩人廣告，100% 免費。僅在您主動選擇時，才透過 Google 登入和 Firebase 安全地將數據同步到雲端。"""
-    },
-    "ko": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "플로팅 HUD로 게임을 정리하고 실시간 FPS, RAM, 핑을 모니터링하세요.",
-        "fullDescription": """Game Space Launcher는 모바일 게임 경험을 최적화하고 향상시키기 위해 개발된 광고 없는 최고의 게임 컴패니언 앱입니다. 설치된 모든 게임을 정리된 라이브러리에 모으고, 실시간 기기 원격 측정을 추적하며, 반응 속도를 트레이닝하세요.
-
-주요 특징:
-
-1. 포괄적인 게임 라이브러리 및 정리 도구
-설치된 모든 게임 앱을 자동으로 감지하고 아름답게 정렬된 하나의 서랍에 모아줍니다. 앱 혼란에서 벗어나 게임을 바로 실행해 보세요.
-
-2. 실시간 텔레메트리 HUD (플로팅 오버레이)
-게임 플레이 중에도 화면 위에 오버레이되어 필수 성능 지표를 실시간으로 보여줍니다:
-• 초당 프레임 수 (FPS)
-• 네트워크 지연 시간 (Ping)
-• 메모리 사용량 (여유 RAM)
-• 배터리 온도
-오버레이 불투명도, 비주얼 스타일, 에코 리프레시 레이트를 취향에 맞게 사용자 정의해 보세요.
-
-3. 원터치 게임 부스터
-게임을 시작하기 전에 백그라운드 서비스를 정리하여 기기 메모리를 최적화합니다. 최대 여유 RAM으로 프레임 드랍 없는 부드러운 게임 플레이를 경험해 보세요.
-
-4. GEMINI AI 하드웨어 어드바이저
-Gemini AI 기술을 통해 시스템 사양(GPU/CPU)을 분석하여 스마트한 추천 사양 및 맞춤형 그래픽 가이드 조정 팁을 제공받으세요.
-
-5. 인터랙티브 반응속도 트레이너
-내장된 정밀 미니게임을 통해 찰나의 반응 시간과 손과 눈의 협응력을 높이고, 트레이닝 기록을 지속적으로 추적해 보세요.
-
-6. 안전, 프라이빗 및 광고 없음
-오프라인 우선 설계로 개인 게임 원격 측정 데이터가 안전하게 기기에 보존됩니다. 성가신 광고가 없으며 100% 무료입니다. 원하는 경우에만 Google 로그인 및 Firebase를 통해 데이터를 클라우드에 안전하게 동기화할 수 있습니다."""
-    },
-    "it": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organizza giochi e monitora FPS, RAM e ping con un HUD flottante in tempo reale.",
-        "fullDescription": """Game Space Launcher è l'applicazione compagna di gioco definitiva e senza pubblicità, progettata per ottimizzare ed elevare la tua esperienza di gioco mobile. Raccogli tutti i tuoi giochi installati in un cassetto organizzato, monitora la telemetria del dispositivo in tempo reale e allena la tua velocità di reazione.
-
-CARATTERISTICHE PRINCIPALI:
-
-1. LIBRERIA DI GIOCHI E ORGANIZZATORE COMPLETO
-Rileva automaticamente e aggrega tutte le app di gioco installate in un unico scaffale splendidamente organizzato. Di' addio al disordine delle app e avvia i tuoi giochi direttamente.
-
-2. HUD TELEMETRIA IN TEMPO REAL (SUPERPOSIZIONE FLOTTANTE)
-Monitora le metriche di prestazione essenziali in tempo reale sopra qualsiasi gioco:
-• Fotogrammi al secondo (FPS)
-• Latenza di rete (Ping)
-• Utilizzo della memoria (RAM libera)
-• Temperatura della batteria
-Personalizza l'opacità della superposizione, lo stile visuale e le frequenze di aggiornamento eco in base alle tue preferenze.
-
-3. GAME BOOSTER IN UN TOCCO
-Ottimizza la memoria del tuo dispositivo pulendo i servizi in background prima di avviare il gioco. Goditi sessioni di gioco fluide e senza rallentamenti con il massimo della RAM disponibile.
-
-4. CONSULENTE DI HARDWARE GEMINI AI
-Analizza le specifiche del tuo sistema (GPU/CPU) tramite la tecnologia Gemini AI per ottenere consigli intelligenti e suggerimenti di sintonizzazione della guida grafica personalizzati.
-
-5. ALLENATORE DI RIFLESSI INTERATTIVO
-Migliora i tuoi tempi di reazione rapidi e la coordinazione mano-occhio con il minigioco di precisione integrato, e monitora i tuoi progressi.
-
-6. SICURO, PRIVATO E SENZA PUBBLICITÀ
-Il design incentrato sulla privacy offline assicura che i tuoi dati di gioco rimangano sul dispositivo. Nessuna pubblicità fastidiosa, 100% gratuito. Sincronizza i tuoi dati in modo sicuro sul cloud tramite Google Sign-In e Firebase solo se lo desideri."""
-    },
-    "ar": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "نظّم ألعابك وراقب معدل الإطارات والرامات والبنغ مع شاشة HUD عائمة.",
-        "fullDescription": """برنامج Game Space Launcher هو الرفيق المثالي للألعاب الخالي تمامًا من الإعلانات، والمصمم خصيصًا لتحسين تجربة ألعاب الهاتف المحمول الخاصة بك ورفع مستواها. اجمع كل ألعابك المثبتة في واجهة واحدة منظمة، وراقب القياسات الحيوية للجهاز مباشرة، ودرب سرعة استجابتك.
-
-الميزات الرئيسية:
-
-1. مكتبة ومنظم ألعاب شامل
-يكتشف تلقائيًا ويجمع جميع تطبيقات الألعاب المثبتة في رف واحد منظم بشكل جميل. قل وداعًا لفوضى التطبيقات وشغل ألعابك مباشرة.
-
-2. شاشة HUD لمراقبة الأداء في الوقت الفعلي (لوحة عائمة)
-راقب مقاييس الأداء الأساسية مباشرة فوق أي لعبة تلعبها:
-• عدد الإطارات في الثانية (FPS)
-• زمن انتقال الشبكة (البنغ / Ping)
-• استخدام الذاكرة (الرام الحرة)
-• درجة حرارة البطارية
-قم بتخصيص شفافية اللوحة، النمط المرئي، ومعدلات التحديث الاقتصادية لتناسب ذوقك.
-
-3. معزز ألعاب بلمسة واحدة
-يقوم بتحسين ذاكرة جهازك عن طريق تنظيف الخدمات التي تعمل في الخلفية قبل بدء اللعبة. اختبر جلسات لعب سلسة وخالية من التقطيع مع أقصى ذاكرة وصول عشوائي متاحة.
-
-4. مستشار أجهزة الذكاء الاصطناعي GEMINI AI
-قم بتحليل مواصفات نظامك (معالج الرسوميات/المعالج) عبر تقنية Gemini AI للحصول على توصيات ذكية ونصائح مخصصة لضبط إعدادات الرسوميات.
-
-5. مدرب ردود الفعل التفاعلي
-قم بتحسين أوقات رد الفعل في جزء من الثانية والتنسيق بين اليد والعين من خلال اللعبة الصغيرة المدمجة لتدريب ردود الفعل بدقة، وتابع تقدم نتائجك.
-
-6. آمن، خاص، وخالٍ من الإعلانات
-يضمن التصميم الذي يعتمد على الأوفلاين أولاً بقاء بيانات ألعابك الحيوية والخاصة بك على جهازك فقط. لا توجد إعلانات مزعجة، مجاني 100%. قم بمزامنة بياناتك بأمان مع السحابة عبر تسجيل الدخول بجوجل وفايربيس فقط إذا اخترت ذلك."""
-    },
-    "hi": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "फ्लोटिंग HUD के साथ गेम्स को व्यवस्थित करें, FPS, RAM और पिंग को ट्रैक करें।",
-        "fullDescription": """Game Space Launcher अंतिम, विज्ञापन-मुक्त गेमिंग साथी ऐप है जिसे आपके मोबाइल गेमिंग अनुभव को अनुकूलित करने और बेहतर बनाने के लिए डिज़ाइन किया गया है। अपने सभी इंस्टॉल किए गए गेम्स को एक व्यवस्थित स्थान पर लाएं, डिवाइस की स्थिति को लाइव ट्रैक करें, और अपनी प्रतिक्रिया गति का अभ्यास करें।
-
-मुख्य विशेषताएं:
-
-1. व्यापक गेम लाइब्रेरी और ऑर्गनाइज़र
-सभी इंस्टॉल किए गए गेमिंग ऐप्स को स्वचालित रूप से पहचानता है और उन्हें एक सुंदर व्यवस्थित शेल्फ पर लाता है। ऐप्स की अव्यवस्था को अलविदा कहें और सीधे गेम लॉन्च करें।
-
-2. लाइव टेलीमेट्री HUD (फ्लोटिंग ओवरले)
-किसी भी गेम के चलते रीयल-टाइम में आवश्यक प्रदर्शन मेट्रिक्स की निगरानी करें:
-• फ्रेम्स प्रति सेकंड (FPS)
-• नेटवर्क विलंबता (Ping)
-• मेमोरी उपयोग (फ्री RAM)
-• बैटरी का तापमान
-अपनी पसंद के अनुसार ओवरले की पारदर्शिता, विज़ुअल स्टाइल और इको-रिफ्रेश दरों को कस्टमाइज़ करें।
-
-3. वन-टैप गेम बूस्टर
-आपके गेम शुरू करने से पहले बैकग्राउंड में चल रही सर्विसेज को साफ़ करके आपकी डिवाइस मेमोरी को अनुकूलित करता है। अधिकतम उपलब्ध रैम के साथ बिना किसी रुकावट के सुचारू गेमिंग का अनुभव करें।
-
-4. GEMINI AI हार्डवेयर सलाहकार
-स्मार्ट अनुशंसाएं और कस्टम ग्राफिक्स गाइड ट्यूनिंग टिप्स प्राप्त करने के लिए Gemini AI तकनीक के माध्यम से अपने सिस्टम विनिर्देशों (GPU/CPU) का विश्लेषण करें।
-
-5. इंटरैक्टिव रिफ्लेक्स ट्रेनर
-इन-बिल्ट सटीक मिनी-गेम के साथ अपनी प्रतिक्रिया समय और हाथ-आंख के समन्वय में सुधार करें, और अपनी रिफ्लेक्स प्रगति को ट्रैक करें।
-
-6. सुरक्षित, निजी और विज्ञापन-मुक्त
-ऑफ़लाइन-प्रथम डिज़ाइन यह सुनिश्चित करता है कि आपकी गेमिंग जानकारी आपकी डिवाइस पर सुरक्षित रहे। कोई कष्टप्रद विज्ञापन नहीं, 100% मुफ़्त। यदि आप चाहें तो ही Google साइन-इन और Firebase के माध्यम से क्लाउड पर डेटा सुरक्षित रूप से सिंक करें।"""
-    },
-    "in": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Atur game dan pantau FPS, RAM, serta ping dengan floating HUD waktu nyata.",
-        "fullDescription": """Game Space Launcher adalah aplikasi pendamping game terbaik dan bebas iklan yang dirancang untuk mengoptimalkan dan meningkatkan pengalaman bermain game seluler Anda. Kumpulkan semua game terinstal dalam satu wadah yang teratur, lacak telemetri perangkat secara langsung, dan latih kecepatan reaksi Anda.
-
-FITUR UTAMA:
-
-1. PERPUSTAKAAN & PENGATUR GAME YANG LENGKAP
-Mendeteksi secara otomatis dan menyatukan semua aplikasi game yang terinstal ke dalam satu rak yang teratur dengan indah. Ucapkan selamat tinggal pada aplikasi yang berantakan dan luncurkan game Anda secara langsung.
-
-2. LIVE TELEMETRY HUD (OVERLAY MELAYANG)
-Pantau metrik performa penting secara waktu nyata di atas game apa pun:
-• Frame Per Second (FPS)
-• Latensi Jaringan (Ping)
-• Penggunaan Memori (RAM Bebas)
-• Suhu Baterai
-Sesuaikan keburaman overlay, gaya visual, dan batas kecepatan refresh ramah lingkungan sesuai selera Anda.
-
-3. PENINGKAT GAME SATU KALI KETUK
-Mengoptimalkan memori perangkat Anda dengan membersihkan layanan latar belakang sebelum Anda memulai game. Rasakan sesi game yang lancar dan bebas hambatan dengan RAM maksimum yang tersedia.
-
-4. PENASIHAT PERANGKAT KERAS GEMINI AI
-Analisis spesifikasi sistem (GPU/CPU) Anda melalui teknologi Gemini AI untuk mendapatkan rekomendasi cerdas dan tips penyetelan panduan grafis khusus.
-
-5. PELATIH REFLEKS INTERAKTIF
-Tingkatkan waktu reaksi cepat dan koordinasi tangan-mata Anda dengan mini-game presisi bawaan, dan lacak kemajuan refleks Anda.
-
-6. AMAN, PRIBADI & BEBAS IKLAN
-Desain yang memprioritaskan luring memastikan telemetri game pribadi Anda tetap berada di perangkat Anda. Tanpa iklan yang mengganggu, 100% gratis. Sinkronkan data dengan aman ke cloud melalui Google Sign-In dan Firebase hanya jika Anda memilih untuk melakukannya."""
-    },
-    "th": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "จัดการเกมและตรวจสอบ FPS, RAM, และปิงแบบเรียลไทม์ด้วย HUD แบบลอยตัว",
-        "fullDescription": """Game Space Launcher เป็นแอปคู่หูการเล่นเกมที่ดีที่สุดและไม่มีโฆษณา ซึ่งได้รับการออกแบบมาเพื่อปรับแต่งและยกระดับประสบการณ์การเล่นเกมบนมือถือของคุณ รวบรวมเกมที่ติดตั้งทั้งหมดไว้ในตู้จัดระเบียบ ติดตามค่าสถิติต่างๆ ของอุปกรณ์แบบสดๆ และฝึกฝนความเร็วในการตอบสนองของคุณ
-
-คุณสมบัติหลัก:
-
-1. คลังและการจัดระเบียบเกมที่ครอบคลุม
-ตรวจจับและรวบรวมแอปเกมที่ติดตั้งทั้งหมดเข้าไว้ในชั้นวางที่จัดระเบียบอย่างสวยงามโดยอัตโนมัติ บอกลาความยุ่งเหยิงของแอปและเริ่มเกมของคุณได้โดยตรง
-
-2. HUD แสดงผลสดแบบลอยตัว (FLOATING OVERLAY)
-ตรวจสอบเมทริกซ์ประสิทธิภาพที่สำคัญแบบเรียลไทม์บนหน้าจอเกมใดๆ:
-• อัตราเฟรมต่อวินาที (FPS)
-• ความหน่วงของเครือข่าย (ปิง / Ping)
-• การใช้หน่วยความจำ (RAM ที่ว่าง)
-• อุณหภูมิแบตเตอรี่
-ปรับแต่งความโปร่งแสง รูปแบบภาพ และอัตราการรีเฟรชประหยัดพลังงานตามสไตล์ของคุณ
-
-3. ตัวเร่งเกมด้วยการแตะเพียงครั้งเดียว
-ปรับแต่งหน่วยความจำของอุปกรณ์โดยการล้างบริการพื้นหลังก่อนเริ่มเกม สัมผัสประสบการณ์การเล่นเกมที่ราบรื่นและไม่มีสะดุดด้วย RAM ที่ว่างมากที่สุด
-
-4. ที่ปรึกษาฮาร์ดแวร์ GEMINI AI
-วิเคราะห์ข้อมูลจำเพาะระบบของคุณ (GPU/CPU) ผ่านเทคโนโลยี Gemini AI เพื่อรับคำแนะนำอัจฉริยะและเคล็ดลับการปรับแต่งคู่มือสถิติกราฟิกที่กำหนดเอง
-
-5. เครื่องฝึกปฏิกิริยาตอบสนองแบบโต้ตอบ
-ปรับปรุงเวลาตอบสนองในเสี้ยววินาทีและการประสานงานระหว่างมือและตาด้วยมินิเกมฝึกความแม่นยำในตัว และติดตามความก้าวหน้าของปฏิกิริยาตอบสนองของคุณ
-
-6. ปลอดภัย เป็นส่วนตัว และไม่มีโฆษณา
-การออกแบบแบบออฟไลน์เป็นหลักช่วยให้มั่นใจได้ว่าข้อมูลการเล่นเกมส่วนบุคคลของคุณจะอยู่บนอุปกรณ์ของคุณ ไม่มีโฆษณาที่น่ารำคาญ ฟรี 100% ซิงค์ข้อมูลเข้ากับคลาวด์ผ่าน Google Sign-In และ Firebase ได้อย่างปลอดภัยเฉพาะเมื่อคุณเลือกเท่านั้น"""
-    },
-    "tr": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Oyunları düzenleyin; yüzen HUD ile gerçek zamanlı FPS, RAM ve pingi izleyin.",
-        "fullDescription": """Game Space Launcher, mobil oyun deneyiminizi optimize etmek ve geliştirmek için tasarlanmış, tamamen reklamsız ve mükemmel bir oyun arkadaşı uygulamasıdır. Yüklü tüm oyunlarınızı düzenli bir çekmecede toplayın, canlı cihaz telemetrisini takip edin ve refleks hızınızı eğitin.
-
-ANA ÖZELLİKLER:
-
-1. KAPSAMLI OYUN KÜTÜPHANESİ VE DÜZENLEYİCİ
-Yüklü tüm oyun uygulamalarını otomatik olarak algılar ve güzelce organize edilmiş tek bir rafta toplar. Uygulama karmaşasına son verin ve oyunlarınızı doğrudan başlatın.
-
-2. CANLI TELEMETRİ HUD (YÜZEN PANEL OVERLAY)
-Herhangi bir oyunun üzerinde gerçek zamanlı olarak temel performans ölçümlerini izleyin:
-• Saniyedeki Kare Sayısı (FPS)
-• Ağ Gecikmesi (Ping)
-• Bellek Kullanımı (Boş RAM)
-• Pil Sıcaklığı
-Yüzen panelin opaklığını, görsel stilini ve eko-yenileme hızlarını isteğinize göre özelleştirin.
-
-3. TEK DOKUNUŞLA OYUN HIZLANDIRICI
-Oyununuza başlamadan önce arka plan hizmetlerini temizleyerek cihaz belleğinizi optimize eder. Maksimum kullanılabilir RAM ile akıcı ve takılmasız oyun oturumları yaşayın.
-
-4. GEMINI AI DONANIM DANIŞMANI
-Gemini AI teknolojisi aracılığıyla sistem özelliklerinizi (GPU/CPU) analiz ederek akıllı öneriler ve özel grafik kılavuzu ayarlama ipuçları alın.
-
-5. ETKİLEŞİMLİ REFLEKS EĞİTİCİSİ
-Dahili hassasiyet mini oyunu ile anlık tepki sürelerinizi ve el-göz koordinasyonunuzu geliştirin, refleks gelişim puanlarınızı takip edin.
-
-6. GÜVENLİ, ÖZEL VE REKLAMSIZ
-Çevrimdışı öncelikli tasarım, kişisel oyun verilerinizin yalnızca cihazınızda kalmasını sağlar. Can sıkıcı reklamlar yok, %100 ücretsiz. Verilerinizi yalnızca istediğiniz takdirde Google ile Giriş ve Firebase üzerinden güvenle bulutla senkronize edin."""
-    },
-    "nl": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organiseer games en volg realtime FPS, RAM en ping met een zwevende HUD.",
-        "fullDescription": """Game Space Launcher is de ultieme, reclamevrije gaming-metgezel-app die is ontworpen om uw mobiele game-ervaring te optimaliseren en te verbeteren. Verzamel al uw geïnstalleerde games in één georganiseerde bibliotheek, volg live apparaat-telemetrie en train uw reactiesnelheid.
-
-BELANGRIJKSTE KENMERKEN:
-
-1. UITGEBREIDE GAMELIBRARY & ORGANIZER
-Detecteert automatisch geïnstalleerde games en voegt ze samen in één overzichtelijke weergave. Zeg vaarwel tegen app-chaos en start uw games rechtstreeks.
-
-2. LIVE TELEMETRIE HUD (ZWEVENDE OVERLAY)
-Bewaak essentiële prestatiestatistieken in realtime over elk spel:
-• Frames Per Seconde (FPS)
-• Netwerklatentie (Ping)
-• Geheugengebruik (Vrije RAM)
-• Batterijtemperatuur
-Pas de transparantie van de overlay, de visuele stijl en eco-verversingsfrequenties naar eigen wens aan.
-
-3. GAME BOOSTER IN ÉÉN TIK
-Optimaliseert uw apparaatgeheugen door achtergrondservices op te schonen voordat u uw game start. Ervaar soepele, haperingsvrije gamesessies met maximaal beschikbare RAM.
-
-4. GEMINI AI HARDWARE-ADVISEUR
-Analyseer uw systeemspecificaties (GPU/CPU) via Gemini AI-technologie om slimme aanbevelingen en aangepaste tips voor grafische afstemming te krijgen.
-
-5. INTERACTIEVE REFLEXTRAINER
-Verbeter uw reactietijden in een fractie van een seconde en uw hand-oogcoördinatie met de ingebouwde precisie-minigame en volg uw reflexvoortgang.
-
-6. VEILIG, PRIVÉ & RECLAMEVRIJ
-Het offline-first ontwerp zorgt ervoor dat uw gaming-gegevens op uw apparaat blijven. Geen vervelende advertenties, 100% gratis. Synchroniseer uw gegevens alleen via Google Sign-In en Firebase met de cloud als u dat zelf wilt."""
-    },
-    "pl": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organizuj gry i monitoruj FPS, RAM oraz ping dzięki pływającemu HUD.",
-        "fullDescription": """Game Space Launcher to najlepsza, wolna od reklam aplikacja towarzysząca dla graczy, zaprojektowana w celu optymalizacji i ulepszenia wrażeń z gry na telefonie komórkowym. Zbierz wszystkie zainstalowane gry w jednej zorganizowanej bibliotece, śledź telemetrię urządzenia na żywo i trenuj szybkość reakcji.
-
-KLUCZOWE CECHY:
-
-1. KOMPLEKSOWA BIBLIOTEKA GIER I ORGANIZER
-Automatycznie wykrywa i agreguje wszystkie zainstalowane aplikacje gier na jednej pięknie zorganizowanej półce. Zapomnij o bałaganie w aplikacjach i uruchamiaj gry bezpośrednio.
-
-2. HUD TELEMETRII NA ŻYWO (PŁYWAJĄCA NAKŁADKA)
-Monitoruj kluczowe wskaźniki wydajności w czasie rzeczywistym podczas każdej gry:
-• Klatki na sekundę (FPS)
-• Opóźnienie sieci (Ping)
-• Zużycie pamięci (Wolna pamięć RAM)
-• Temperatura baterii
-Dostosuj przezroczystość nakładki, styl wizualny i ekologiczne częstotliwości odświeżania do swoich upodobań.
-
-3. GAME BOOSTER JEDNYM DOTKNIĘCIEM
-Optymalizuje pamięć urządzenia poprzez czyszczenie usług w tle przed uruchomieniem gry. Doświadcz płynnych, pozbawionych zacinań sesji gier przy maksymalnej dostępnej pamięci RAM.
-
-4. DORADCA SPRZĘTOWY GEMINI AI
-Przeanalizuj specyfikację swojego systemu (GPU/CPU) za pomocą technologii Gemini AI, aby uzyskać inteligentne rekomendacje i niestandardowe wskazówki dotyczące optymalizacji grafiki.
-
-5. INTERAKTYWNY TRENAŻER REFLEKSU
-Popraw swój czas reakcji i koordynację wzrokowo-ruchową dzięki wbudowanej precyzyjnej minigrze i śledź postępy swojego refleksu.
-
-6. BEZPIECZNE, PRYWATNE I BEZ REKLAM
-Konstrukcja działająca głównie w trybie offline gwarantuje, że Twoje dane telemetryczne pozostaną na Twoim urządzeniu. Zero irytujących reklam, w 100% darmowa. Synchronizuj dane bezpiecznie z chmurą za pomocą logowania Google i Firebase tylko wtedy, gdy chcesz."""
-    },
-    "uk": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Організуйте ігри та відстежуйте FPS, ОЗП й пінг за допомогою плаваючого HUD.",
-        "fullDescription": """Game Space Launcher — це найкращий додаток-компаньйон для геймерів без реклами, створений для оптимізації та покращення мобільного ігрового процесу. Зберіть усі встановлені ігри в одній зручній бібліотеці, відстежуйте телеметрію пристрою в реальному часі та тренуйте швидкість реакції.
-
-КЛЮЧОВІ ФУНКЦІЇ:
-
-1. ПОВНА БІБЛІОТЕКА ТА КЕРУВАННЯ ІГРАМИ
-Автоматично виявляє та об\'єднує всі встановлені ігри на одній красивій полиці. Забудьте про безлад на робочому столі та запускайте ігри миттєво.
-
-2. ЖИВИЙ HUD ТЕЛЕМЕТРІЇ (ПЛАВАЮЧИЙ ОВЕРЛЕЙ)
-Контролюйте ключові показники продуктивності прямо під час гри:
-• Кадри в секунду (FPS)
-• Затримка мережі (Пинг)
-• Використання пам\'яті (Вільна ОЗП)
-• Температура батареї
-Налаштовуйте прозорість панелей, візуальний стиль та енергозберігаючу частоту оновлення відповідно до своїх уподобань.
-
-3. ІГРОВИЙ БУСТЕР В ОДИН ДОТИК
-Оптимізуйте пам\'ять вашого пристрою, очищаючи фонові процеси перед запуском гри. Насолоджуйтеся плавним ігровим процесом без зависань з максимальним обсягом доступної ОЗП.
-
-4. РАДНИК З ЖЕЛЕЗА GEMINI AI
-Проаналізуйте характеристики вашого процесора та графічного чіпа за допомогою штучного інтелекту Gemini AI, щоб отримати розумні рекомендації щодо оптимізації графіки.
-
-5. ІНТЕРАКТИВНИЙ ТРЕНАЖЕР РЕФЛЕКСІВ
-Покращуйте швидкість реакції та координацію очей і рук у нашій вбудованій міні-грі на точність та відстежуйте динаміку результатів.
-
-6. БЕЗПЕЧНО, ПРИВАТНО ТА БЕЗ РЕКЛАМИ
-Автономна архітектура гарантує, що ваші дані телеметрії залишаються тільки на вашому пристрої. Жодної набридливої реклами, 100% безкоштовно. Безпечна синхронізація з хмарою через Google Вхід та Firebase доступна тільки за вашим бажанням."""
-    },
-    "ro": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organizează jocuri și monitorizează FPS, RAM și latența cu un HUD flotant.",
-        "fullDescription": """Game Space Launcher este însoțitorul tău de gaming suprem și fără reclame, conceput pentru a optimiza și îmbunătăți experiența de joc mobil. Reunește toate jocurile tale într-o bibliotecă organizată, monitorizează telemetria dispozitivului în timp real și antrenează-ți viteza de reacție.
-
-CARACTERISTICI PRINCIPALE:
-
-1. BIBLIOTECĂ DE JOCURI ȘI ORGANIZATOR COMPLET
-Detectează automat și adună toate aplicațiile de joc instalate într-un singur raft frumos organizat. Spune adio dezordinii și lansează jocurile direct.
-
-2. HUD TELEMETRIE ÎN DIRECT (PANOU FLOTANT)
-Monitorizează parametrii esențiali de performanță în timp real deasupra oricărui joc:
-• Cadre pe secundă (FPS)
-• Latență de rețea (Ping)
-• Utilizare memorie (RAM liber)
-• Temperatura bateriei
-Personalizează opacitatea panoului, stilul vizual și ratele eco de reîmprospătare în funcție de preferințele tale.
-
-3. BOOSTER JOC PRINTR-O ATINGERE
-Optimizează memoria dispozitivului prin curățarea serviciilor din fundal înainte de a porni jocul. Experimentează sesiuni de joc fluide, fără sacadări, cu memoria RAM maximă disponibilă.
-
-4. CONSILIER HARDWARE GEMINI AI
-Analizează specificațiile sistemului tău (GPU/CPU) cu ajutorul tehnologiei Gemini AI pentru a primi recomandări inteligente și sfaturi grafice personalizate.
-
-5. ANTRENOR DE REFLEXE INTERACTIV
-Îmbunătățește-ți timpul de reacție rapid și coordonarea mână-ochi cu mini-jocul de precizie integrat și urmărește evoluția performanțelor tale.
-
-6. SIGUR, PRIVAT ȘI FĂRĂ RECLAME
-Designul axat pe confidențialitate offline garantează că telemetria jocului rămâne pe dispozitivul tău. Fără reclame enervante, 100% gratuit. Sincronizează datele în cloud prin Google Sign-In și Firebase doar dacă alegi asta."""
-    },
-    "hu": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Rendszerezze játékait és kövesse az FPS-t, RAM-ot, pinget lebegő HUD-dal.",
-        "fullDescription": """A Game Space Launcher a tökéletes, reklámmentes játékostárs alkalmazás, amelyet a mobil játékélmény optimalizálására és növelésére terveztek. Gyűjtse össze az összes telepített játékot egyetlen rendszerezett könyvtárba, kövesse a valós idejű telemetriát, és eddze a reakcióidejét.
-
-FŐBB JELLEMZŐK:
-
-1. JÁTÉKKÖNYVTÁR ÉS RENDSZEREZŐ
-Automatikusan felismeri és egyetlen gyönyörű, áttekinthető helyre gyűjti az összes telepített játékalkalmazást. Mondjon búcsút a rendetlenségnek, és indítsa el játékait közvetlenül.
-
-2. VALÓS IDEJŰ TELEMETRIA HUD (LEBEGŐ PANEL)
-Kövesse nyomon a kulcsfontosságú teljesítménymutatókat valós időben bármely játék felett:
-• Képkockasebesség (FPS)
-• Hálózati késleltetés (Ping)
-• Memóriahasználat (Szabad RAM)
-• Akkumulátor hőmérséklet
-Szabja testre az átlátszóságot, a vizuális stílust és a környezetbarát frissítési korlátozásokat az igényeinek megfelelően.
-
-3. EGYÉRINTÉSES JÁTÉKGYORSÍTÓ
-Optimalizálja eszköze memóriáját a háttérszolgáltatások leállításával a játék indítása előtt. Tapasztalja meg a zökkenőmentes, akadozásmentes játékmenetet a maximális rendelkezésre álló RAM mellett.
-
-4. GEMINI AI HARDVER TANÁCSADÓ
-Elemezze a rendszer specifikációit (GPU/CPU) a Gemini AI technológia segítségével, hogy intelligens ajánlásokat és egyéni grafikai finomhangolási tippeket kapjon.
-
-5. INTERAKTÍV REFLEX EDZŐ
-Fejlessze a másodperc törtrésze alatti reakcióidejét és szem-kéz koordinációját a beépített precíziós minijátékkal, és kövesse nyomon a fejlődését.
-
-6. BIZTONSÁGOS, PRIVÁT ÉS REKLÁMMENTES
-Az offline-first kialakítás biztosítja, hogy a játéktelemetria az eszközén maradjon. Nincsenek idegesítő hirdetések, 100% ingyenes. Az adatokat biztonságosan szinkronizálhatja a felhőbe a Google Sign-In és a Firebase segítségével, ha ezt választja."""
-    },
-    "cs": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Uspořádejte hry a sledujte FPS, RAM a ping pomocí plovoucího HUD.",
-        "fullDescription": """Game Space Launcher je dokonalá aplikace pro hráče bez reklam, navržená tak, aby optimalizovala a pozvedla váš mobilní herní zážitek. Shromážděte všechny nainstalované hry do jedné přehledné knihovny, sledujte telemetrii zařízení v reálném čase a trénujte rychlost reakce.
-
-KLÍČOVÉ VLASTNOSTI:
-
-1. KNIHOVNA HER A USPOŘÁDÁNÍ
-Automaticky detekuje a shromažďuje všechny nainstalované herní aplikace na jednu přehlednou poličku. Dejte sbohem chaosu a spouštějte své hry přímo.
-
-2. ŽIVÝ HUD TELEMETRIE (PLOVOUCÍ OVERLAY)
-Sledujte klíčové ukazatele výkonu v reálném čase nad jakoukoli hrou:
-• Snímky za sekundu (FPS)
-• Síťová odezva (Ping)
-• Využití paměti (Volná RAM)
-• Teplota baterie
-Přizpůsobte si průhlednost panelu, vizuální styl a eko-omezovač obnovování podle svého vkusu.
-
-3. OPTIMALIZACE HRY JEDNÍM KLEPNUTÍM
-Optimalizuje paměť vašeho zařízení vyčištěním služeb na pozadí před spuštěním hry. Užijte si plynulé herní relace bez sekání s maximální dostupnou pamětí RAM.
-
-4. HARDWAROVÝ PORADCE GEMINI AI
-Analyzujte specifikace svého systému (GPU/CPU) pomocí technologie Gemini AI, abyste získali chytrá doporučení a vlastní tipy pro nastavení grafiky.
-
-5. INTERAKTIVNÍ TRENAŽÉR REFLEXŮ
-Zlepšete své reakční časy a koordinaci ruka-oko s integrovanou precizní minihrou a sledujte vývoj svých reflexů.
-
-6. BEZPEČNÉ, SOUKROMÉ A BEZ REKLAM
-Offline-first design zajišťuje, že vaše herní telemetrie zůstane pouze ve vašem zařízení. Žádné otravné reklamy, 100% zdarma. Synchronizujte data bezpečně do cloudu přes Google přihlášení a Firebase pouze tehdy, když se sami rozhodnete."""
-    },
-    "el": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organoste ta paichnidia kai deite FPS, RAM kai kathysterisi me floating HUD.",
-        "fullDescription": """To Game Space Launcher einai i apolyto synodeftiki efarmogi paichnidion choris diafimiseis, schediasmeni gia na veltistopoiisei kai na anavathmisei tin empeiria sas sta kinita. Sygkentroste ola ta egkatestimena paichnidia se ena organomeno sirtari, parakolouthiste tin tilemetria tis syskevis sas kai ekpaidefste tin tachytita antidrasis sas.
-
-KYRIA CHARAKTERISTIKA:
-
-1. VIVLIOTHIKI KAI DIACHEIRISI PAICHNIDION
-Entopizei kai sygkentronei aftomata ola ta egkatestimena paichnidia se ena omorfo kai organomeno sirtari. Ksehaste tin akatastasia kai ksekiniste ta paichnidia sas amesa.
-
-2. LIVE HUD TILEMETRIAS (AIOROUMENO OVERLAY)
-Parakolouthiste simantikes metrikis apodosis se real-time pano apo opoiodoipote paichnidi:
-• Rythmos ananeosis (FPS)
-• Kathysterisi diktyou (Ping)
-• Hrisi mnimis (Eleftheri RAM)
-• Thermokrasia mpatarias
-Prosarmozte tin diafaneia, to optiko styl kai ton eco rythmo ananeosis tou HUD.
-
-3. GAME BOOSTER ME ENA AGGIGMA
-Veltistopoiiste tin mnimi tis syskevis sas katharizontas tis paraskinio ypiresies prin ksekinisete to paichnidi sas. Ziste omales synedries paichnidiou choris kollimata me tin megisti diathesimi RAM.
-
-4. SYMVOULOS HARDWARE GEMINI AI
-Analyste tis prodiagrafes tou systimatos sas (GPU/CPU) meso tis technologias Gemini AI gia na lavete eksypnes protaseis kai rithmisis gia tin veltisti empeiria grafikon.
-
-5. EKPAIDEFTIS ANAKLASTIKON
-Veltionste tous chronous antidrasis kai ton syntonismo heriou-matiou me to ensomatomeno mini-game akriveias kai parakolouthiste tin proodo sas.
-
-6. ASFALES, IDIOTIKO KAI CHORIS DIAFIMISEIS
-O offline-first schediasmos diasfalizei oti ta dedomena sas paramenoun sti syskevi sas. Choris enochlitikes diafimiseis, 100% dorean. Synchroniste ta dedomena sas sto cloud me asfaleia meso Google Sign-In kai Firebase mono an to epithymeite."""
-    },
-    "sv": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organisera spel och övervaka FPS, RAM och latens med en flytande HUD.",
-        "fullDescription": """Game Space Launcher är den ultimata, reklamfria appen för spelare, designad för att optimera och höja din mobila spelupplevelse. Samla alla dina installerade spel i ett organiserat bibliotek, följ enhetens telemetri live och träna din reaktionssnabbhet.
-
-HUVUDFUNKTIONER:
-
-1. SPELBIBLIOTEK OCH ORGANISATÖR
-Hitta och samla automatiskt alla installerade spel i en vackert organiserad vy. Slipp röran och starta dina spel direkt.
-
-2. LIVE TELEMETRI-HUD (FLYTANDE ÖVERLÄGG)
-Övervaka viktiga prestandamått i realtid över vilket spel som helst:
-• Bilder per sekund (FPS)
-• Nätverkslatens (Ping)
-• Minnesanvändning (Ledigt RAM)
-• Batteritemperatur
-Anpassa opaciteten, den visuella stilen och eco-uppdateringsfrekvenserna för att passa din smak.
-
-3. SPELBOOSTER MED ETT TRYCK
-Optimerar enhetens minne genom att rensa bakgrundstjänster innan du startar ditt spel. Upplev smidiga spel utan fördröjningar med maximalt tillgängligt RAM-minne.
-
-4. GEMINI AI MASKINVARRU-RÅDGIVARE
-Analysera din enhets specifikationer (GPU/CPU) via Gemini AI-teknik för att få smarta rekommendationer och anpassade tips för grafikinställningar.
-
-5. INTERAKTIV REFLEXTRÄNARE
-Förbättra din reaktionssnabbhet och hand-öga-koordination med det inbyggda precision-minispelet, och följ dina framsteg.
-
-6. SÄKER, PRIVAT & REKLAMFRI
-En offline-first-design säkerställer att din personliga speldata stannar på din enhet. Inga irriterande annonser, 100 % gratis. Synkronisera data säkert till molnet via Google Sign-In och Firebase endast om du vill."""
-    },
-    "da": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organiser spil og overvåg FPS, RAM og ping med en flydende HUD.",
-        "fullDescription": """Game Space Launcher er den ultimative, reklamefri ledsager-app designet til at optimere og løfte din mobile spiloplevelse. Saml alle dine installerede spil i et organiseret bibliotek, følg enhedstelemetri live, og træn din reaktionshastighed.
-
-NØGLEFUNKTIONER:
-
-1. SPILBIBLIOTEK & ORGANISATOR
-Finder og samler automatisk alle installerede spil i en smukt organiseret visning. Slip for rod og start dine spil direkte.
-
-2. LIVE TELEMETRI HUD (FLYTENDE OVERLÆG)
-Overvåg vigtige præstationsmålinger i realtid over ethvert spil:
-• Billeder pr. sekund (FPS)
-• Netværksforsinkelse (Ping)
-• Hukommelsesforbrug (Fri RAM)
-• Batteritemperatur
-Tilpas gennemsigtighed, visuel stil og eco-opdateringshastigheder efter din smag.
-
-3. ET-TRYS GAME BOOSTER
-Optimerer din enhedshukommelse ved at rydde baggrundstjenester, før du starter dit spil. Oplev jævne, hakfrie spilsessioner med maksimal tilgængelig RAM.
-
-4. GEMINI AI HARDWARE-RÅDGIVER
-Analyser dine systemspecifikationer (GPU/CPU) via Gemini AI-teknologi for at få smarte anbefalinger og tilpassede grafikjusteringstips.
-
-5. INTERAKTIV REFLEKSTRÆNER
-Forbedr din reaktionstid og hånd-øje-koordination med det indbyggede præcisions-minispil, og følg dine fremskridt.
-
-6. SIKKER, PRIVAT & REKLAMEFRI
-Et offline-first design sikrer, at dine spildata forbliver på din enhed. Ingen irriterende annoncer, 100% gratis. Synkroniser data sikkert til skyen via Google Sign-In og Firebase, hvis du vælger det."""
-    },
-    "fi": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Järjestä pelit ja seuraa FPS:ää, RAM-muistia ja pingiä kelluvalla HUD:lla.",
-        "fullDescription": """Game Space Launcher on täydellinen, mainokseton pelikumppanisovellus, joka on suunniteltu optimoimaan ja parantamaan mobiilipelikokemustasi. Kerää kaikki asennetut pelit yhteen järjestettyyn kirjastoon, seuraa laitteen tilaa reaaliajassa ja harjoittele reaktionopeuttasi.
-
-TÄRKEIMMÄT OMINAISUUDET:
-
-1. PELIKIRJASTO JA JÄRJESTELMÄ
-Tunnistaa ja kerää automaattisesti kaikki asennetut pelisovellukset yhteen kauniisti järjestettyyn näkymään. Sano hyvästit sovellusten sekasotkulle ja käynnistä pelisi suoraan.
-
-2. REAALIAIKAINEN TELEMETRIA HUD (KELLUVA OVERLAY)
-Seuraa tärkeitä suorituskykytietoja reaaliajassa minkä tahansa pelin päällä:
-• Ruudunpäivitysnopeus (FPS)
-• Verkon viive (Ping)
-• Muistin käyttö (Vapaa RAM)
-• Akun lämpötila
-Mukauta kelluvan paneelin läpinäkyvyyttä, visuaalista tyyliä ja eko-virkistystaajuutta mieltymystesi mukaan.
-
-3. PELIN TEHOSTUS YHDELLÄ NAPAUTUKSELLA
-Optimoi laitteesi muistin tyhjentämällä taustapalvelut ennen pelin aloittamista. Koe sujuvat ja nykimättömät pelisessiot maksimaalisella käytettävissä olevalla RAM-muistilla.
-
-4. GEMINI AI -LAITTEISTONEUVOJA
-Analysoi järjestelmäsi tekniset tiedot (GPU/CPU) Gemini AI -tekniikan avulla saadaksesi älykkäitä suosituksia ja räätälöityjä vinkkejä grafiikan hienosäätöön.
-
-5. INTERAKTIIVINEN REFLEKSIHARJOITTELIJA
-Paranna reaktioaikojasi ja silmä-käsi-koordinaatiotasi sisäänrakennetun tarkkuusminipelin avulla ja seuraa edistymistäsi.
-
-6. TURVALLINEN, YKSITYINEN JA MAINOKSETON
-Offline-first-rakenne varmistaa, että pelitietosi pysyvät laitteessasi. Ei häiritseviä mainoksia, 100 % ilmainen. Synkronoi tiedot turvallisesti pilveen Google-kirjautumisen ja Firebasen kautta vain, jos itse haluat."""
-    },
-    "nb": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Organiser spill og overvåk FPS, RAM og ping med et flytende HUD.",
-        "fullDescription": """Game Space Launcher er den ultimate, reklamefrie ledsager-appen designet for å optimalisere og løfte din mobile spillopplevelse. Samle alle installerte spill i et organisert bibliotek, følg enhetens telemetri live, og tren reaksjonshastigheten din.
-
-NØKKELFUNKSJONER:
-
-1. SPILLBIBLIOTEK OG ORGANISATOR
-Finner og samler automatisk alle installerte spill i en vakkert organisert visning. Slipp app-kaos og start spillene dine direkte.
-
-2. LIVE TELEMETRI HUD (FLYTENDE OVERLEGG)
-Overvåk viktige ytelsesmålinger i sanntid over hvilket som helst spill:
-• Bilder per sekund (FPS)
-• Nettverksforsinkelse (Ping)
-• Minnebruk (Ledig RAM)
-• Batteritemperatur
-Tilpass gjennomsiktighet, visuell stil og eco-oppdateringshastigheter etter eget ønske.
-
-3. ETT-TRYKKS GAME BOOSTER
-Optimaliserer enhetens minne ved å rydde bakgrunnstjenester før du starter spillet. Opplev jevne, hakfrie spilløkter med maksimal tilgjengelig RAM.
-
-4. GEMINI AI MASKINVARE-RÅDGIVER
-Analyser systemsifikasjonene dine (GPU/CPU) via Gemini AI-teknologi for å få smarte anbefalinger and tilpassede grafikktilpasningstips.
-
-5. INTERAKTIV REFLEKSTRENER
-Forbedre reaksjonstiden og hånd-øye-koordinasjonen med det innebygde presisjons-minispillet, og følg fremgangen din.
-
-6. SIKKER, PRIVAT & REKLAMEFRI
-Et offline-first design sikrer at dine spilldata forblir på enheten din. Ingen irriterende annonser, 100% gratis. Synkroniser data sikkert til skyen via Google Sign-In og Firebase bare hvis du velger det."""
-    },
-    "he": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "ארגן את המשחקים ועקוב אחר FPS, RAM ופינג באמצעות HUD צף בזמן אמת.",
-        "fullDescription": """Game Space Launcher הוא אפליקציית העזר האולטימטיבית ללא פרסומות, המיועדת לייעל ולשפר את חוויית המשחקים בנייד שלך. אסוף את כל המשחקים המותקנים שלך במגירה מאורגנת אחת, עקוב אחר מדדי המכשיר בזמן אמת, ואמן את מהירות התגובה שלך.
-
-תכונות עיקריות:
-
-1. ספריית משחקים ומארגן מקיף
-מזהה ומקבץ אוטומטית את כל אפליקציות המשחקים המותקנות למדף מאורגן ויפה אחד. תגיד שלום לבלגן והפעל את המשחקים שלך ישירות.
-
-2. HUD טלמטריה בזמן אמת (לוח צף)
-עקוב אחר מדדי ביצועים חיוניים בזמן אמת מעל כל משחק:
-• קצב פריימים לשנייה (FPS)
-• זמני תגובה של הרשת (פינג / Ping)
-• שימוש בזיכרון (RAM פנוי)
-• טמפרטורת סוללה
-התאם אישית את שקיפות הלוח, הסגנון הוויזואלי וקצב רענון החיסכון בהתאם לטעמך.
-
-3. מאיץ משחקים בלחיצה אחת
-מייעל את זיכרון המכשיר על ידי ניקוי שירותי רקע לפני תחילת המשחק. חווה מפגשי משחק חלקים ללא השהיות עם מקסימום זיכרון RAM פנוי.
-
-4. יועץ חומרה GEMINI AI
-נתח את מפרט המערכת שלך (GPU/CPU) באמצעות טכנולוגיית Gemini AI לקבלת המלצות חכמות וטיפים להתאמה אישית של הגדרות הגרפיקה.
-
-5. מאמן רפלקסים אינטראקטיבי
-שפר את זמני התגובה שלך ואת תיאום עין-יד באמצעות מיני-משחק דיוק מובנה, ועקוב אחר התקדמות הרפלקסים שלך לאורך זמן.
-
-6. בטוח, פרטי וללא פרסומות
-עיצוב מקומי מקוון-אופליין ראשון מבטיח שנתוני המשחקים שלך יישארו במכשיר שלך בלבד. אפס פרסומות מעצבנות, 100% חינם. סנכרן נתונים בצורה מאובטחת לענן באמצעות כניסת Google ו-Firebase רק אם תבחר בכך."""
-    },
-    "ms": {
-        "appName": "Game Space Launcher",
-        "shortDescription": "Urus game dan pantau FPS, RAM serta ping dengan HUD terapung secara langsung.",
-        "fullDescription": """Game Space Launcher ialah aplikasi pembantu permainan terbaik dan bebas iklan yang direka untuk mengoptimumkan dan meningkatkan pengalaman permainan mudah alih anda. Kumpulkan semua permainan yang dipasang dalam satu pustaka yang kemas, pantau telemetri peranti secara langsung, dan latih kelajuan refleks anda.
-
-CIRI-CIRI UTAMA:
-
-1. PUSTAKA GAME & PENGATUR YANG LENGKAP
-Mengesan secara automatik dan menghimpunkan semua aplikasi permainan yang dipasang ke dalam satu rak yang tersusun indah. Katakan selamat tinggal kepada aplikasi yang berselerak dan lancarkan permainan anda secara terus.
-
-2. LIVE TELEMETRY HUD (OVERLAY TERAPUNG)
-Pantau metrik prestasi penting secara langsung di atas sebarang permainan:
-• Bingkai Sesaat (FPS)
-• Kependaman Rangkaian (Ping)
-• Penggunaan Memori (RAM Bebas)
-• Suhu Bateri
-Sesuaikan kelegapan overlay, gaya visual dan kadar penyegaran eko mengikut citarasa anda.
-
-3. PENGGALAK GAME SATU KETUK
-Mengoptimumkan memori peranti anda dengan membersihkan perkhidmatan latar belakang sebelum memulakan permainan anda. Alami sesi permainan yang lancar dan bebas daripada gangguan dengan RAM maksimum yang tersedia.
-
-4. PENASIHAT PERKAKASAN GEMINI AI
-Analisis spesifikasi sistem (GPU/CPU) anda melalui teknologi Gemini AI untuk mendapatkan cadangan pintar dan petua pelarasan panduan grafik khusus.
-
-5. LATIHAN REFLEKS INTERAKTIF
-Tingkatkan masa tindak balas cepat dan koordinasi tangan-mata anda dengan permainan mini ketepatan terbina dalam, dan jejak kemajuan refleks anda.
-
-6. SELAMAT, PRIVASI & BEBAS IKLAN
-Reka bentuk luar talian yang diutamakan memastikan data telemetri permainan peribadi anda kekal pada peranti anda. Tiada iklan yang menjengkelkan, 100% percuma. Segerakkan data dengan selamat ke awan melalui Log Masuk Google dan Firebase hanya jika anda memilih untuk melakukannya."""
-    }
-}
-
-# Run program verification and export CSV
-def generate_csv():
-    # Verify constraints
-    for lang, values in data.items():
-        name_len = len(values["appName"])
-        short_len = len(values["shortDescription"])
-        full_len = len(values["fullDescription"])
-        
-        print(f"[{lang}] Verification: Name: {name_len} chars | Short: {short_len} chars | Full: {full_len} chars")
-        assert name_len <= 30, f"Language '{lang}' appName exceeded 30 characters!"
-        assert short_len <= 80, f"Language '{lang}' shortDescription exceeded 80 characters!"
-        assert full_len <= 4000, f"Language '{lang}' fullDescription exceeded 4000 characters!"
-
-    # Create CSV file with UTF-8 encoding
-    filepath = "/store_listing_metadata.csv"
-    with io.open(filepath, mode="w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f, delimiter=",", quotechar='"', quoting=csv.QUOTE_MINIMAL)
-        # Header
-        writer.writerow(["Language", "appName", "shortDescription", "fullDescription"])
-        
-        # Rows
-        for lang in sorted(data.keys()):
-            values = data[lang]
-            writer.writerow([
-                lang,
-                values["appName"],
-                values["shortDescription"],
-                values["fullDescription"]
-            ])
-            
-    print(f"\nSUCCESS: CSV generated successfully at: {filepath}")
+import re
+
+# Localized Google Play Store listing data for PlayVitals v1.3.0 across all 32 Google Play locales
+# Policy Compliance:
+# - App Title <= 30 characters (no emojis, no ALL CAPS title, no buzzwords like Free, Best, #1, Top, New)
+# - Short Description <= 80 characters
+# - Full Description <= 4000 characters
+
+STORE_LISTINGS = [
+    (
+        "en-US",
+        "English (United States)",
+        "PlayVitals: Gaming HUD & Stats",
+        "Real-time gaming performance HUD, latency meter, reflex trainer & AI coach.",
+        """PlayVitals is a gaming telemetry monitor, floating HUD, and performance companion designed to help mobile gamers track live hardware vitals, analyze post-session stability, and sharpen reaction speed.
+
+REAL-TIME FLOATING GAMING HUD
+• Monitor live device telemetry over any game with a draggable floating overlay.
+• Track available RAM, network ping latency with a 2-minute live waveform, battery temperature, and screen refresh rate (Hz).
+• Choose from 5 high-contrast visual themes (Cyberpunk Neon, Minimal Dark, Velvet Purple, Glass Cyan, Amber Overdrive) with adjustable opacity and compact or expanded modes.
+• Auto Eco 60 Hz Refresh Limiter alerts you when battery drops below your configured threshold.
+
+POST-SESSION PERFORMANCE REPORTS & EXPORT
+• Automatically log session telemetry summaries after gameplay.
+• Review Ping Stability, Memory Headroom, Thermal Control, and Overall Session Scores (0-100).
+• Compare historical RAM and battery temperature trend charts across sessions.
+• Export and share formatted PDF performance reports or portable JSON telemetry files.
+
+GFX GUIDE & SMART AI PERFORMANCE COACH
+• Receive hardware-aware in-game graphics presets (Resolution Scale, Target FPS, Shadows, Quality Tier) tailored to your device specifications.
+• Built-in On-Device Smart Engine delivers instant, offline hardware diagnostics, session breakdowns, and reflex coaching out of the box.
+• Optional Bring-Your-Own-Key (BYOK) support for Google AI Studio Gemini 2.5 Flash and Flash-Lite cloud analysis with automatic on-device fallback when offline or rate-limited.
+
+GAME MODE & DO NOT DISTURB CONTROL CENTER
+• Trim background process memory caches before launching demanding titles.
+• Automatically silence notification interruptions during matches with Do Not Disturb integration.
+• Keep the screen awake while monitoring active telemetry.
+
+REFLEX TRAINER & AIM DRILL
+• Warm up before competitive matches with Reaction Speed and 12-Target Blitz drills.
+• Track personal records, average reaction latency, and shot-to-shot consistency stored in Room database with an interactive progression trend chart.
+
+SMART GAME LAUNCHER, PRIVACY & OPTIONAL CLOUD SYNC
+• Auto-detects installed games into a customizable launcher shelf with user-defined category tags and favorites.
+• Local-first architecture keeps your telemetry on your device by default, with full JSON backup export and optional Google Sign-In + Firebase Firestore cloud backup."""
+    ),
+    (
+        "es-419",
+        "Spanish (Latin America)",
+        "PlayVitals: HUD de Juegos",
+        "HUD de rendimiento en tiempo real, medidor de ping, reflejos y entrenador IA.",
+        """PlayVitals es un monitor de telemetría para juegos, HUD flotante y asistente de rendimiento diseñado para supervisar las estadísticas del dispositivo en vivo, analizar la estabilidad de cada partida y entrenar tu velocidad de reacción.
+
+HUD FLOTANTE EN TIEMPO REAL
+• Supervisa métricas clave del sistema sobre cualquier juego mediante un panel flotante arrastrable.
+• Consulta memoria RAM libre, latencia de red (ping) con gráfico en vivo de 2 minutos, temperatura de la batería y tasa de refresco (Hz).
+• Elige entre 5 estilos visuales (Cyberpunk Neon, Minimal Dark, Velvet Purple, Glass Cyan y Amber Overdrive) con opacidad ajustable y vista compacta o expandida.
+• Limitador Eco automático a 60 Hz cuando la batería baja del umbral configurado.
+
+REPORTES DE SESIÓN Y EXPORTACIÓN PDF / JSON
+• Registra resúmenes automáticos de telemetría al finalizar cada sesión de juego.
+• Evalúa puntuaciones de estabilidad de ping, margen de memoria, control térmico y puntuación general (0-100).
+• Analiza gráficos históricos de tendencias de RAM y temperatura.
+• Exporta y comparte reportes de sesión en formato PDF o archivos de telemetría JSON.
+
+GUÍA GFX Y ENTRENADOR INTELIGENTE DE RENDIMIENTO
+• Obtén ajustes gráficos recomendados (escala de resolución, FPS objetivo y sombras) según el hardware real de tu dispositivo.
+• Motor inteligente integrado en el dispositivo para diagnósticos sin conexión, análisis de sesiones y consejos de reflejos.
+• Soporte opcional para usar tu propia clave (BYOK) de Gemini 2.5 Flash / Flash-Lite con respaldo automático en el dispositivo si no hay conexión.
+
+MODO JUEGO Y CONTROL DE NO MOLESTAR
+• Libera caché de procesos en segundo plano antes de iniciar tus juegos.
+• Silencia notificaciones automáticamente durante tus partidas mediante la integración con No Molestar.
+• Mantén la pantalla encendida mientras supervisas la telemetría.
+
+ENTRENADOR DE REFLEJOS Y PUNTERÍA
+• Calienta antes de partidas competitivas con pruebas de Velocidad de Reacción y Blitz de 12 Objetivos.
+• Registra tus récords personales y visualiza tu curva de progreso almacenada localmente.
+
+LANZADOR DE JUEGOS, PRIVACIDAD Y NUBE OPCIONAL
+• Organiza tus juegos instalados con etiquetas personalizadas y filtros de favoritos.
+• Diseño centrado en la privacidad local con exportación de respaldo JSON y sincronización opcional en la nube con Google Sign-In y Firebase Firestore."""
+    ),
+    (
+        "es-ES",
+        "Spanish (Spain)",
+        "PlayVitals: HUD y Telemetría",
+        "HUD flotante de rendimiento en juegos, ping en vivo, reflejos y asesor IA.",
+        """PlayVitals es una herramienta de telemetría para juegos, HUD flotante y centro de control diseñada para monitorizar las constantes del dispositivo en tiempo real, analizar la estabilidad tras cada partida y entrenar tus reflejos.
+
+HUD FLOTANTE EN TIEMPO REAL
+• Monitoriza métricas del sistema sobre cualquier juego con un panel flotante desplazable.
+• Controla la RAM libre, latencia de red (ping) con onda de 2 minutos, temperatura de la batería y tasa de refresco (Hz).
+• Personaliza el HUD con 5 temas visuales, control de opacidad y modos compacto o expandido.
+• Limitador Eco automático a 60 Hz cuando la batería desciende del nivel configurado.
+
+INFORMES DE SESIÓN Y EXPORTACIÓN PDF / JSON
+• Guarda informes detallados de rendimiento al terminar cada sesión.
+• Revisa las puntuaciones de estabilidad de red, memoria disponible y control térmico (0-100).
+• Consulta gráficos de tendencias de uso de RAM y temperatura a lo largo del tiempo.
+• Exporta informes completos en PDF o archivos portátiles JSON.
+
+GUÍA GFX Y ENTRENADOR IA DE RENDIMIENTO
+• Recomendaciones de ajustes gráficos adaptadas a la memoria, pantalla y procesador de tu dispositivo.
+• Motor inteligente local que ofrece diagnósticos sin conexión y análisis de partidas al instante.
+• Integración opcional con tu propia clave API (BYOK) de Gemini 2.5 Flash / Flash-Lite con retorno automático al motor local si estás sin conexión.
+
+MODO JUEGO Y NO MOLESTAR
+• Optimiza la caché de procesos en segundo plano antes de jugar.
+• Silencia alertas y notificaciones durante la partida con el modo No Molestar.
+• Evita que la pantalla se apague mientras el panel está activo.
+
+ENTRENADOR DE REFLEJOS Y PRECISIÓN
+• Entrena tu tiempo de respuesta con los modos Velocidad de Reacción y Blitz de 12 Objetivos.
+• Sigue tu evolución con estadísticas detalladas y gráficos de tendencia.
+
+BIBLIOTECA DE JUEGOS, PRIVACIDAD Y COPIA EN LA NUBE
+• Detecta automáticamente tus juegos instalados y organízalos mediante etiquetas personalizadas.
+• Todos los datos se procesan localmente en tu dispositivo, con opción de copia de seguridad JSON o sincronización opcional con Firebase Firestore."""
+    ),
+    (
+        "pt-BR",
+        "Portuguese (Brazil)",
+        "PlayVitals: HUD e Desempenho",
+        "HUD flutuante de desempenho em jogos, medidor de ping, reflexos e técnico IA.",
+        """PlayVitals é um monitor de telemetria para jogos, HUD flutuante e assistente de desempenho criado para ajudar jogadores mobile a acompanhar métricas de hardware ao vivo, analisar a estabilidade das sessões e treinar o tempo de reação.
+
+HUD FLUTUANTE EM TEMPO REAL
+• Monitore métricas do dispositivo sobre qualquer jogo com um painel flutuante arrastável.
+• Acompanhe RAM livre, latência de rede (ping) com gráfico ao vivo de 2 minutos, temperatura da bateria e taxa de atualização (Hz).
+• Escolha entre 5 temas visuais com opacidade ajustável e modos compacto ou expandido.
+• Limitador Eco automático de 60 Hz alerta quando a bateria cai abaixo do nível definido.
+
+RELATÓRIOS PÓS-SESSÃO E EXPORTAÇÃO PDF / JSON
+• Registre resumos de telemetria automaticamente após cada sessão de jogo.
+• Avalie pontuações de estabilidade de ping, folga de memória, controle térmico e nota geral (0-100).
+• Visualize gráficos de tendências de RAM e temperatura ao longo das partidas.
+• Exporte e compartilhe relatórios de desempenho em PDF ou arquivos JSON.
+
+GUIA GFX E TÉCNICO INTELIGENTE DE DESEMPENHO
+• Receba sugestões de ajustes gráficos (escala de resolução, FPS alvo e sombras) baseadas no hardware real do seu aparelho.
+• Motor inteligente local ofrece diagnósticos offline instantâneos, análise de partidas e dicas de reflexo.
+• Suporte opcional para usar sua própria chave (BYOK) do Gemini 2.5 Flash / Flash-Lite com retorno automático ao motor local quando offline.
+
+MODO JOGO E CONTROLE NÃO PERTURBE
+• Limpe o cache de memória de processos em segundo plano antes de iniciar seus jogos.
+• Silencie notificações automaticamente durante as partidas com integração ao Não Perturbe.
+• Mantenha a tela acesa enquanto acompanha a telemetria.
+
+TREINADOR DE REFLEXOS E MIRA
+• Aqueça antes de partidas ranqueadas com os treinos de Velocidade de Reação e Blitz de 12 Alvos.
+• Acompanhe seus recordes pessoais e gráfico de evolução salvos localmente.
+
+LANÇADOR DE JOGOS, PRIVACIDADE E NUVEM OPCIONAL
+• Organize seus jogos instalados com tags personalizadas e filtro de favoritos.
+• Processamento local com foco em privacidade, exportação de backup em JSON e sincronização opcional na nuvem via Google Sign-In e Firebase Firestore."""
+    ),
+    (
+        "pt-PT",
+        "Portuguese (Portugal)",
+        "PlayVitals: HUD de Jogos",
+        "HUD de desempenho em tempo real, latência, treinador de reflexos e consultor IA.",
+        """PlayVitals é um monitor de telemetria de jogos, HUD flutuante e centro de controlo concebido para acompanhar o estado do hardware em tempo real, analisar relatórios pós-sessão e treinar a velocidade de reação.
+
+HUD FLUTUANTE EM TEMPO REAL
+• Monitorize o desempenho do dispositivo sobre qualquer jogo através de um painel flutuante.
+• Veja a memória RAM livre, latência de rede (ping) com gráfico de 2 minutos, temperatura da bateria e taxa de atualização (Hz).
+• 5 estilos visuais personalizáveis com controlo de opacidade e vista compacta ou expandida.
+• Limitador Eco automático a 60 Hz quando a bateria desce abaixo do limite definido.
+
+RELATÓRIOS DE SESSÃO E EXPORTAÇÃO PDF / JSON
+• Registe relatórios de estabilidade após cada sessão de jogo.
+• Consulte pontuações de estabilidade de ping, margem de memória e controlo térmico (0-100).
+• Exporte relatórios detalhados em PDF ou ficheiros de telemetria JSON.
+
+GUIA GFX E CONSULTOR IA DE DESEMPENHO
+• Recomendações de definição gráfica adaptadas às especificações reais do seu dispositivo.
+• Motor inteligente no dispositivo para diagnósticos offline imediatos e análise de sessões.
+• Suporte opcional para chave própria (BYOK) Gemini 2.5 Flash / Flash-Lite com transição automática para análise local sem ligação.
+
+MODO DE JOGO E NÃO INCOMODAR
+•Liberte memória cache de processos em segundo plano antes de jogar.
+• Silencie notificações durante os jogos através do acesso Não Incomodar.
+
+TREINADOR DE REFLEXOS E PRECISÃO
+• Treine o tempo de resposta com os exercícios Velocidade de Reação e Blitz de 12 Alvos, com gráfico de progresso histórico.
+
+BIBLIOTECA DE JOGOS, PRIVACIDADE E SINCRONIZAÇÃO OPCIONAL
+• Deteção automática de jogos instalados, etiquetas personalizadas, cópia de segurança JSON local e sincronização opcional na nuvem com Firebase Firestore."""
+    ),
+    (
+        "fr-FR",
+        "French (France)",
+        "PlayVitals : HUD & Télémetrie",
+        "HUD flottant de performance jeu, ping en direct, réflexes et coach IA.",
+        """PlayVitals est un moniteur de télémetrie gaming, un HUD flottant et un assistant de performance conçu pour suivre les constantes matérielles en direct, analyser la stabilité des sessions et entraîner votre vitesse de réaction.
+
+HUD GAMING FLOTTANT EN TEMPS RÉEL
+• Surveillez les métriques de l'appareil par-dessus n'importe quel jeu grâce à un panneau flottant déplaçable.
+• Suivez la RAM disponible, la latence réseau (ping) avec courbe en direct sur 2 minutes, la température de la batterie et le taux de rafraîchissement (Hz).
+• 5 thèmes visuels personnalisables avec réglage de l'opacité et modes compact ou étendu.
+• Limiteur Eco 60 Hz automatique lorsque la batterie descend sous votre seuil.
+
+RAPPORTS DE SESSION & EXPORT PDF / JSON
+• Enregistrez automatiquement un bilan de télémetrie après chaque session de jeu.
+• Consultez les scores de stabilité du ping, de marge mémoire, de contrôle thermique et le score global (0-100).
+• Visualisez les courbes d'évolution de la RAM et de la température et exportez vos rapports en PDF ou JSON.
+
+GUIDE GFX & COACH IA DE PERFORMANCE
+• Obtenez des préréglages graphiques adaptés aux spécifications réelles de votre appareil.
+• Moteur intelligent embarqué fonctionnant hors ligne pour diagnostiquer le matériel et analyser vos sessions.
+• Prise en charge optionnelle de votre propre clé API (BYOK) Gemini 2.5 Flash / Flash-Lite avec basculement automatique sur l'appareil hors ligne.
+
+MODE JEU & NE PAS DÉRANGER
+• Libérez le cache mémoire des processus en arrière-plan avant de lancer un jeu.
+• Coupez automatiquement les notifications pendant vos parties grâce au mode Ne pas déranger.
+
+ENTRAÎNEUR DE RÉFLEXES & PRÉCISION
+• Échauffez-vous avant vos matchs classés avec les exercices Vitesse de réaction et Blitz 12 cibles, avec graphique de progression.
+
+LANCEUR DE JEUX, CONFIDENTIALITÉ & CLOUD OPTIONNEL
+• Classez vos jeux installés avec des tags personnalisés. Traitement local respectueux de la vie privée, sauvegarde JSON portable et synchronisation cloud optionnelle via Google Sign-In et Firebase Firestore."""
+    ),
+    (
+        "de-DE",
+        "German (Germany)",
+        "PlayVitals: Gaming-HUD & Werte",
+        "Echtzeit-Gaming-HUD, Ping-Messung, Sitzungsberichte, Reflextrainer & KI-Coach.",
+        """PlayVitals ist ein Telemetrie-Monitor, schwebendes Gaming-HUD und Performance-Begleiter, mit dem Mobile-Gamer Hardwarewerte in Echtzeit überwachen, die Sitzungsstabilität analysieren und ihre Reaktionszeit trainieren können.
+
+SCHWEBENDES ECHTZEIT-GAMING-HUD
+• Überwachen Sie wichtige Systemwerte direkt über jedem Spiel mit einem frei verschiebbaren Overlay.
+• Live-Anzeige für freien RAM, Netzwerk-Ping inklusive 2-Minuten-Wellenform, Batterietemperatur und Bildwiederholrate (Hz).
+• 5 visuelle Designs mit anpassbarer Deckkraft sowie Kompakt- und Detailansicht.
+• Automatischer Eco-60-Hz-Begrenzer bei niedrigem Akkustand.
+
+SITZUNGSBERICHTE & PDF-/JSON-EXPORT
+• Automatische Aufzeichnung von Telemetrie-Zusammenfassungen nach jeder Spielsitzung.
+• Bewertung von Ping-Stabilität, Speicherreserve, Thermik und Gesamtstabilität (0-100).
+• Langzeit-Trenddiagramme für RAM und Temperatur sowie Export als PDF-Bericht oder JSON-Datei.
+
+GFX-GUIDE & SMARTER KI-PERFORMANCE-COACH
+• Hardwarebasierte Grafikempfehlungen (Auflösungsskalierung, Ziel-FPS, Schatten) passend zu Ihrem Gerät.
+• Integrierte On-Device Smart Engine für sofortige Offline-Diagnosen, Sitzungsanalysen und Reflex-Coaching.
+• Optionale Nutzung eines eigenen Google AI Studio API-Schlüssels (BYOK) für Gemini 2.5 Flash / Flash-Lite mit automatischem Offline-Fallback.
+
+SPIELMODUS & NICHT-STÖREN-ZENTRALE
+• Bereinigen Sie Hintergrund-Speichercaches vor dem Spielstart und schalten Sie Benachrichtigungen automatisch über den Nicht-stören-Modus stumm.
+
+REFLEXTRAINER & ZIELÜBUNG
+• Trainieren Sie Ihre Reaktionsgeschwindigkeit und Zielgenauigkeit im 12-Ziele-Blitz mit lokal gespeicherter Fortschrittskurve.
+
+SPIELE-LAUNCHER, DATENSCHUTZ & OPTIONALE CLOUD
+• Automatische Spielerkennung, eigene Kategorietags, lokale Datenverarbeitung auf dem Gerät, JSON-Backup und optionale Cloud-Synchronisierung über Firebase Firestore."""
+    ),
+    (
+        "it-IT",
+        "Italian (Italy)",
+        "PlayVitals: HUD & Telemetria",
+        "HUD flottante prestazioni di gioco, ping live, allenamento riflessi e coach IA.",
+        """PlayVitals è un monitor di telemetria per il gaming, HUD flottante e centro di controllo progettato per monitorare i parametri hardware in tempo reale, analizzare la stabilità delle sessioni e allenare la velocità di reazione.
+
+HUD GAMING FLOTTANTE IN TEMPO REALE
+• Monitora le metriche del dispositivo sopra qualsiasi gioco con un pannello flottante trascinabile.
+• Controlla RAM libera, latenza di rete (ping) con grafico live di 2 minuti, temperatura della batteria e frequenza di aggiornamento (Hz).
+• 5 temi visivi personalizzabili con regolazione dell'opacità e vista compatta o espansa.
+• Limitatore Eco automatico a 60 Hz quando la batteria scende sotto la soglia impostata.
+
+REPORT DI SESSIONE & ESPORTAZIONE PDF / JSON
+• Registra automaticamente riepiloghi delle prestazioni al termine di ogni partita.
+• Valuta i punteggi di stabilità del ping, margine di memoria, controllo termico e punteggio complessivo (0-100).
+• Esporta e condividi report dettagliati in formato PDF o file di telemetria JSON.
+
+GUIDA GFX & COACH IA DELLE PRESTAZIONI
+• Ricevi consigli sulle impostazioni grafiche basati sulle specifiche reali del tuo dispositivo.
+• Motore intelligente sul dispositivo per diagnostica offline immediata, analisi post-partita e consigli sui riflessi.
+• Supporto opzionale per chiave personale (BYOK) Gemini 2.5 Flash / Flash-Lite con ritorno automatico al motore locale se offline.
+
+MODALITÀ GIOCO & NON DISTURBARE
+• Rilascia la cache di memoria dei processi in background prima dell'avvio e silenzia le notifiche durante il gioco con Non disturbare.
+
+ALLENATORE DI RIFLESSI & MIRA
+• Riscaldati prima delle partite competitive con gli esercizi Velocità di reazione e Blitz a 12 bersagli con grafico dei progressi.
+
+LAUNCHER GIOCHI, PRIVACY & CLOUD OPZIONALE
+• Organizza i giochi installati con tag personalizzati. Elaborazione locale orientata alla privacy con backup JSON e sincronizzazione cloud opzionale su Firebase Firestore."""
+    ),
+    (
+        "vi",
+        "Vietnamese",
+        "PlayVitals: HUD & Đo Hiệu Năng",
+        "HUD nổi đo hiệu năng game, độ trễ ping, luyện phản xạ và huấn luyện viên AI.",
+        """PlayVitals là ứng dụng theo dõi hiệu năng chơi game, màn hình HUD nổi và trợ lý tối ưu phần cứng giúp game thủ di động giám sát thông số thiết bị theo thời gian thực, phân tích độ ổn định sau trận đấu và rèn luyện tốc độ phản xạ.
+
+MÀN HÌNH HUD NỔI THỜI GIAN THỰC
+• Hiển thị thông số phần cứng trực tiếp trên mọi tựa game bằng bảng điều khiển nổi có thể kéo thả.
+• Theo dõi RAM trống, độ trễ mạng (Ping) kèm biểu đồ sóng 2 phút, nhiệt độ pin và tần số quét màn hình (Hz).
+• Tùy chỉnh 5 giao diện màu sắc, độ mờ nền và chế độ thu gọn hoặc mở rộng.
+• Tự động cảnh báo giới hạn Eco 60 Hz khi dung lượng pin giảm xuống dưới ngưỡng cài đặt.
+
+BÁO CÁO SAU PHIÊN CHƠI & XUẤT PDF / JSON
+• Tự động ghi lại báo cáo hiệu năng sau mỗi phiên chơi game.
+• Đánh giá điểm ổn định Ping, độ dư bộ nhớ RAM, kiểm soát nhiệt độ và điểm tổng kết (0-100).
+• Xem biểu đồ xu hướng RAM và nhiệt độ qua các phiên chơi, đồng thời xuất báo cáo PDF hoặc tệp JSON để chia sẻ.
+
+HƯỚNG DẪN ĐỒ HỌA GFX & HUẤN LUYỆN VIÊN AI THÔNG MINH
+• Gợi ý thiết lập đồ họa trong game (tỷ lệ độ phân giải, FPS mục tiêu, đổ bóng) dựa trên cấu hình phần cứng thực tế.
+• Công cụ thông minh tích hợp sẵn trên thiết bị giúp chẩn đoán ngoại tuyến, phân tích phiên chơi và tư vấn phản xạ ngay lập tức.
+• Hỗ trợ tùy chọn dùng khóa API cá nhân (BYOK) với Gemini 2.5 Flash / Flash-Lite kèm cơ chế tự động chuyển về xử lý cục bộ khi ngoại tuyến.
+
+CHẾ ĐỘ TRÒ CHƠI & KHÔNG LÀM PHIỀN
+• Giải phóng bộ nhớ đệm nền trước khi vào game và tự động tắt tiếng thông báo bằng chế độ Không làm phiền.
+
+LUYỆN PHẢN XẠ & NGẮM BẮN
+• Khởi động trước trận đấu xếp hạng với bài tập Tốc độ phản xạ và Bắn nhanh 12 mục tiêu kèm biểu đồ tiến bộ.
+
+THƯ VIỆN GAME, QUYỀN RIÊNG TƯ & ĐỒNG BỘ ĐÁM MÂY TÙY CHỌN
+• Tự động nhận diện game đã cài đặt, gắn thẻ phân loại, xử lý dữ liệu cục bộ bảo mật, sao lưu JSON và tùy chọn đồng bộ đám mây qua Firebase Firestore."""
+    ),
+    (
+        "ja-JP",
+        "Japanese",
+        "PlayVitals: ゲームHUD＆性能計測",
+        "リアルタイムのフローティングHUD、Ping遅延計測、反射神経トレーナー＆AIコーチ。",
+        """PlayVitalsは、モバイルゲーマー向けのリアルタイム・テレメトリモニター、フローティングHUD、およびパフォーマンス支援ツールです。プレイ中のハードウェア状態の監視、セッション後の安定性分析、反射神経のトレーニングを一つのアプリで行えます。
+
+リアルタイム・フローティングHUD
+• ドラッグ可能なオーバーレイパネルで、あらゆるゲーム上にデバイスの計測値をライブ表示します。
+• 空きRAM、ネットワーク遅延（Ping）と直近2分間の波形グラフ、バッテリー温度、画面リフレッシュレート（Hz）をリアルタイムに追跡。
+• 5種類のビジュアルスタイル、背景の不透明度調整、コンパクト／展開モードの切り替えに対応。
+• バッテリー残量が設定値を下回ると自動でEco 60 Hz制限を推奨します。
+
+セッション後レポート＆PDF / JSON出力
+• ゲーム終了後にパフォーマンスサマリーを自動記録。
+• Ping安定性、メモリ余裕、温度コントロール、総合スコア（0〜100）を分かりやすく評価します。
+• 過去のセッションにわたるRAM使用率や温度のトレンドグラフを確認し、PDFレポートやJSONファイルとしてエクスポート・共有できます。
+
+GFXガイド＆スマートAIパフォーマンスコーチ
+• デバイスの実ハードウェア仕様に基づいた最適なインゲームグラフィック設定を提案します。
+• 内蔵のオンデバイス・スマートエンジンにより、オフラインで即座にハードウェア診断、セッション振り返り、反射神経コーチングを実行。
+• ご自身のGoogle AI Studio APIキー（BYOK）を使用したGemini 2.5 Flash / Flash-Liteクラウド分析にもオプション対応し、オフライン時は自動的にオンデバイスエンジンへ切り替わります。
+
+ゲームモード＆サイレントモード制御
+• ゲーム起動前のバックグラウンドメモリキャッシュ整理や、サイレントモード（DND）連携による通知の自動ミュートに対応。
+
+反射神経トレーナー＆エイムドリル
+• 「反応速度」と「12ターゲット・ブリッツ」ドリルで試合前にウォームアップし、上達トレンドチャートで推移を確認できます。
+
+スマートゲームランチャー＆ローカル重視のプライバシー
+• インストール済みゲームの自動検出、カスタムタグ管理、JSONバックアップ出力、およびGoogleログイン＋Firebase Firestoreによる任意のクラウド同期に対応しています。"""
+    ),
+    (
+        "ko-KR",
+        "Korean",
+        "PlayVitals: 게이밍 HUD & 성능 측정",
+        "실시간 게이밍 성능 플로팅 HUD, 핑 지연 시간 측정, 반응 속도 훈련 및 AI 코치.",
+        """PlayVitals는 모바일 게이머가 실시간 하드웨어 상태를 모니터링하고, 플레이 후 세션 안정성을 분석하며, 반응 속도를 훈련할 수 있도록 설계된 게이밍 텔레메트리 모니터 및 플로팅 HUD 컴패니언입니다.
+
+실시간 플로팅 게이밍 HUD
+• 드래그 가능한 플로팅 오버레이로 모든 게임 위에서 실시간 기기 지표를 모니터링하세요.
+• 여유 RAM, 2분 실시간 파형이 포함된 네트워크 핑 지연 시간, 배터리 온도 및 화면 주사율(Hz)을 추적합니다.
+• 5가지 비주얼 테마, 배경 불투명도 조절 및 컴팩트/확장 뷰 모드를 지원합니다.
+• 배터리가 설정한 기준 아래로 내려가면 자동 Eco 60 Hz 주사율 제한기가 알려줍니다.
+
+세션 후 성능 리포트 및 PDF / JSON 내보내기
+• 게임 플레이 후 세션 텔레메트리 요약을 자동으로 기록합니다.
+• 핑 안정성, 메모리 여유 공간, 발열 제어 및 종합 세션 점수(0-100)를 확인하세요.
+• 세션별 RAM 및 배터리 온도 추이 그래프를 비교하고, PDF 리포트 또는 휴대용 JSON 파일로 내보내 공유할 수 있습니다.
+
+GFX 가이드 및 스마트 AI 성능 코치
+• 기기 하드웨어 사양에 맞춘 인게임 그래픽 프리셋(해상도 배율, 목표 FPS, 그림자)을 제공합니다.
+• 내장된 온디바이스 스마트 엔진이 오프라인 상태에서 즉시 하드웨어 진단, 세션 분석 및 반응 코칭을 수행합니다.
+• 개인 Google AI Studio 키(BYOK)를 활용한 Gemini 2.5 Flash / Flash-Lite 클라우드 분석을 선택적으로 지원하며, 오프라인 시 온디바이스 엔진으로 자동 전환됩니다.
+
+게임 모드 및 방해 금지 모드 컨트롤 센터
+• 게임 실행 전 백그라운드 프로세스 메모리 캐시를 정리하고, 방해 금지 모드 연동으로 매치 중 알림을 자동으로 무음 처리합니다.
+
+반응 속도 트레이너 및 에임 훈련
+• 반응 속도 및 12-타겟 블리츠 훈련으로 경쟁전 전에 워밍업하고 향상 추이 차트로 실력을 추적하세요.
+
+스마트 게임 런처, 개인정보 보호 및 선택적 클라우드 동기화
+• 설치된 게임 자동 감지, 사용자 지정 태그, 기기 내 로컬 처리, JSON 백업 및 선택적 Firebase Firestore 클라우드 백업을 지원합니다."""
+    ),
+    (
+        "zh-CN",
+        "Chinese (Simplified)",
+        "PlayVitals: 游戏悬浮窗与性能监测",
+        "实时游戏性能悬浮 HUD、网络延迟监测、赛后报告、反应力训练与智能 AI 教练。",
+        """PlayVitals 是一款专为移动游戏玩家打造的游戏遥测监测器、悬浮性能 HUD 与硬件调优助手，帮助您实时追踪设备核心指标、分析赛后稳定性并训练触控反应速度。
+
+实时悬浮游戏 HUD
+• 通过可自由拖动的悬浮面板，在任何游戏上方实时查看设备遥测数据。
+• 实时追踪可用内存 (RAM)、网络延迟 (Ping) 及 2 分钟动态波形、电池温度与屏幕刷新率 (Hz)。
+• 提供 5 款高对比度视觉主题，支持调节背景不透明度以及切换紧凑或展开视图。
+• 自动 Eco 60 Hz 刷新率限制器可在电量低于设定阈值时及时发出提醒。
+
+赛后性能报告与 PDF / JSON 导出
+• 每次游戏结束后自动生成会话遥测总结报告。
+• 查看延迟稳定性、可用内存余量、温控表现及综合稳定性评分 (0-100)。
+• 对比历史会话的内存与温度趋势图，并支持一键导出格式化的 PDF 报告或便携式 JSON 文件。
+
+GFX 画质指南与智能 AI 性能教练
+• 基于您设备的真实硬件规格，提供游戏内画质预设建议（分辨率缩放、目标帧率、阴影等级）。
+• 内置本地端侧智能引擎，无需联网即可立即生成硬件诊断、赛后复盘与反应训练建议。
+• 可选支持绑定您自己的 Google AI Studio 密钥 (BYOK) 调用 Gemini 2.5 Flash / Flash-Lite 云端分析，在离线或配额受限时自动无缝回退至本地端侧引擎。
+
+游戏模式与勿扰控制中心
+• 启动游戏前清理后台缓存进程，并通过勿扰模式集成在对局期间自动静音通知弹窗。
+
+反应力与瞄准训练器
+• 提供“反应速度”与“12 目标闪电战”训练，配备本地保存的进步趋势曲线图，助您在排位赛前充分热身。
+
+智能游戏启动器、本地隐私与可选云同步
+• 自动识别已安装游戏，支持自定义分类标签、本地 JSON 备份导出，以及通过 Google 登录与 Firebase Firestore 进行可选的云端备份。"""
+    ),
+    (
+        "zh-TW",
+        "Chinese (Traditional)",
+        "PlayVitals: 遊戲懸浮窗與效能監測",
+        "即時遊戲效能懸浮 HUD、網路延遲監測、賽後報告、反應力訓練與智慧 AI 教練。",
+        """PlayVitals 是一款專為行動遊戲玩家打造的遊戲遙測監測器、懸浮效能 HUD 與硬體調校助手，協助您即時追蹤裝置核心指標、分析賽後穩定性並訓練觸控反應速度。
+
+即時懸浮遊戲 HUD
+• 透過可自由拖曳的懸浮面板，在任何遊戲上方即時檢視裝置遙測數據。
+• 即時追蹤可用記憶體 (RAM)、網路延遲 (Ping) 及 2 分鐘動態波形、電池溫度與螢幕更新率 (Hz)。
+• 提供 5 款高對比度視覺主題，支援調整背景不透明度以及切換精簡或展開檢視。
+• 自動 Eco 60 Hz 更新率限制器可在電量低於設定閾值時及時發出提醒。
+
+賽後效能報告與 PDF / JSON 匯出
+• 每次遊戲結束後自動產生工作階段遙測總結報告。
+• 檢視延遲穩定性、可用記憶體餘裕、溫控表現及綜合穩定性評分 (0-100)。
+• 對比歷史工作階段的記憶體與溫度趨勢圖，並支援一鍵匯出格式化的 PDF 報告或可攜式 JSON 檔案。
+
+GFX 畫質指南與智慧 AI 效能教練
+• 根據您裝置的真實硬體規格，提供遊戲內畫質預設建議（解析度縮放、目標幀率、陰影等級）。
+• 內建本機端側智慧引擎，無需連線即可立即產生硬體診斷、賽後復盤與反應訓練建議。
+• 可選支援綁定您自己的 Google AI Studio 金鑰 (BYOK) 呼叫 Gemini 2.5 Flash / Flash-Lite 雲端分析，在離線或配額受限時自動無縫退回至本機端側引擎。
+
+遊戲模式與勿擾控制中心
+• 啟動遊戲前清理背景快取程序，並透過勿擾模式整合在對局期間自動將通知靜音。
+
+反應力與瞄準訓練器
+• 提供「反應速度」與「12 目標閃電戰」訓練，配備本機儲存的進步趨勢曲線圖，助您在排位賽前充分暖身。
+
+智慧遊戲啟動器、本機隱私與選用雲端同步
+• 自動識別已安裝遊戲，支援自訂分類標籤、本機 JSON 備份匯出，以及透過 Google 登入與 Firebase Firestore 進行選用的雲端備份。"""
+    ),
+    (
+        "ar",
+        "Arabic",
+        "PlayVitals: شاشة أداء الألعاب",
+        "شاشة HUD عائمة لأداء الألعاب، قياس البينج، تقارير الجلسات ومدرب رد الفعل الذكي.",
+        """PlayVitals هو مراقب قياس أداء الألعاب، وشاشة HUD عائمة، ومساعد تحسين مصمم لمساعدة لاعبي الهواتف على تتبع مؤشرات الجهاز مباشرة، وتحليل استقرار الجلسات، وتدريب سرعة رد الفعل.
+
+شاشة HUD عائمة في الوقت الفعلي
+• راقب مؤشرات الجهاز فوق أي لعبة عبر لوحة عائمة قابلة للسحب.
+• تتبع الذاكرة العشوائية المتاحة (RAM)، وزمن استجابة الشبكة (Ping) مع مخطط موجي مباشر لمدة دقيقتين، وحرارة البطارية، ومعدل تحديث الشاشة (Hz).
+• اختر من بين 5 سمات مرئية مع التحكم في الشفافية والوضع المصغر أو الموسع.
+• محدد Eco التلقائي بتردد 60 هرتز ينبهك عند انخفاض البطارية عن الحد المعين.
+
+تقارير أداء ما بعد الجلسة وتصدير PDF / JSON
+• تسجيل ملخصات الأداء تلقائياً بعد كل جلسة لعب.
+• مراجعة درجات استقرار البينج، ووفرة الذاكرة، والتحكم الحراري، والنتيجة الإجمالية (0-100).
+• تصدير ومشاركة تقارير الأداء بصيغة PDF أو ملفات JSON.
+
+دليل الرسومات GFX ومدرب الأداء الذكي بالذكاء الاصطناعي
+• احصل على توصيات إعدادات الرسومات بناءً على مواصفات جهازك الفعلية.
+• محرك ذكي مدمج يعمل على الجهاز دون اتصال لتشخيص العتاد وتحليل الجلسات فوراً.
+• دعم اختياري لاستخدام مفتاحك الخاص (BYOK) لنماذج Gemini 2.5 Flash / Flash-Lite مع العودة التلقائية للمحرك المحلي عند انقطاع الاتصال.
+
+وضع اللعب ومركز التحكم بعدم الإزعاج
+• تحرير ذاكرة التخزين المؤقت للعمليات الخلفية وكتم الإشعارات تلقائياً أثناء اللعب عبر وضع عدم الإزعاج.
+
+مدرب سرعة رد الفعل والتصويب
+• تدرب قبل المباريات التنافسية مع اختبارات سرعة الاستجابة وتحدي 12 هدفاً مع مخطط لتتبع التقدم.
+
+مشغل ألعاب ذكي، خصوصية ومزامنة سحابية اختيارية
+• اكتشاف تلقائي للألعاب المثبتة، وسوم مخصصة، ومعالجة محلية تحترم الخصوصية مع نسخ احتياطي JSON ومزامنة سحابية اختيارية عبر Firebase Firestore."""
+    ),
+    (
+        "ru-RU",
+        "Russian",
+        "PlayVitals: Игровой HUD и Пинг",
+        "Плавающий игровой HUD, мониторинг пинга и ОЗУ, тренажер реакции и ИИ-тренер.",
+        """PlayVitals — это монитор игровой телеметрии, плавающий HUD и помощник по производительности, созданный для отслеживания параметров устройства в реальном времени, анализа стабильности игровых сессий и тренировки скорости реакции.
+
+ПЛАВАЮЩИЙ ИГРОВОЙ HUD В РЕАЛЬНОМ ВРЕМЕНИ
+• Отслеживайте показатели системы поверх любой игры с помощью перемещаемой панели.
+• Контролируйте свободную ОЗУ (RAM), сетевую задержку (пинг) с графиком за 2 минуты, температуру батареи и частоту обновления экрана (Гц).
+• 5 визуальных тем оформления, настройка прозрачности, компактный и развернутый режимы.
+• Автоматический эко-ограничитель 60 Гц при снижении заряда батареи ниже заданного порога.
+
+ОТЧЕТЫ ПОСЛЕ СЕССИЙ И ЭКСПОРТ В PDF / JSON
+• Автоматическое сохранение сводки телеметрии после каждой игровой сессии.
+• Оценка стабильности пинга, запаса памяти, термоконтроля и общий балл сессии (0–100).
+• Графики трендов ОЗУ и температуры, а также экспорт отчетов в PDF или JSON.
+
+ГИД ПО ГРАФИКЕ (GFX) И УМНЫЙ ИИ-ТРЕНЕР
+• Рекомендации по настройкам графики (масштаб разрешения, целевой FPS, тени) на основе реальных характеристик вашего устройства.
+• Встроенный локальный умный движок мгновенно анализирует оборудование и сессии без подключения к интернету.
+• Опциональная поддержка собственного ключа (BYOK) Gemini 2.5 Flash / Flash-Lite с автоматическим переключением на локальный движок офлайн.
+
+ИГРОВОЙ РЕЖИМ И «НЕ БЕСПОКОИТЬ»
+• Очистка фонового кэша памяти перед запуском игр и автоматическое отключение звука уведомлений в режиме «Не беспокоить».
+
+ТРЕНАЖЕР РЕАКЦИИ И ТОЧНОСТИ
+• Разминайтесь перед рейтинговыми матчами в режимах «Скорость реакции» и «Блиц по 12 мишеням» с графиком прогресса.
+
+ИГРОВОЙ ЛАУНЧЕР, ПРИВАТНОСТЬ И ОБЛАКО
+• Автоопределение установленных игр, пользовательские теги, локальная обработка данных, резервное копирование в JSON и опциональная синхронизация с Firebase Firestore."""
+    ),
+    (
+        "hi-IN",
+        "Hindi",
+        "PlayVitals: गेमिंग HUD व पिंग",
+        "रीयल-टाइम गेमिंग परफॉर्मेंस HUD, पिंग मीटर, रिफ्लेक्स ट्रेनर और स्मार्ट AI कोच।",
+        """PlayVitals मोबाइल गेमर्स के लिए डिज़ाइन किया गया एक गेमिंग टेलीमेट्री मॉनिटर, फ़्लोटिंग HUD और परफॉर्मेंस कंपैनियन है जो लाइव हार्डवेयर स्थिति ट्रैक करने, सेशन स्थिरता का विश्लेषण करने और रिएक्शन स्पीड बढ़ाने में मदद करता है।
+
+रीयल-टाइम फ़्लोटिंग गेमिंग HUD
+• किसी भी गेम के ऊपर ड्रैग किए जा सकने वाले फ़्लोटिंग पैनल के साथ लाइव डिवाइस मेट्रिक्स देखें।
+• खाली RAM, 2-मिनट के लाइव वेवफ़ॉर्म के साथ नेटवर्क पिंग लेटेंसी, बैटरी तापमान और स्क्रीन रिफ़्रेश रेट (Hz) ट्रैक करें।
+• 5 विज़ुअल थीम, बैकग्राउंड पारदर्शिता और कॉम्पैक्ट या विस्तृत मोड में से चुनें।
+• बैटरी कम होने पर ऑटो इको 60 Hz रिफ़्रेश लिमिटर अलर्ट।
+
+पोस्ट-सेशन परफॉर्मेंस रिपोर्ट और PDF / JSON एक्सपोर्ट
+• गेमप्ले के बाद अपने आप सेशन टेलीमेट्री सारांश रिकॉर्ड करें।
+• पिंग स्थिरता, मेमोरी हेडरूम, थर्मल कंट्रोल और कुल सेशन स्कोर (0-100) देखें।
+• सेशन रिपोर्ट को PDF या पोर्टेबल JSON फ़ाइल के रूप में एक्सपोर्ट और शेयर करें।
+
+GFX गाइड और स्मार्ट AI परफॉर्मेंस कोच
+• अपने डिवाइस के वास्तविक हार्डवेयर स्पेसिफिकेशन के अनुसार इन-गेम ग्राफ़िक्स प्रीसेट प्राप्त करें।
+• इन-बिल्ट ऑन-डिवाइस स्मार्ट इंजन बिना इंटरनेट के तुरंत हार्डवेयर डायग्नोस्टिक्स और सेशन कोचिंग प्रदान करता है।
+• अपनी स्वयं की Google AI Studio कुंजी (BYOK) के साथ Gemini 2.5 Flash / Flash-Lite क्लाउड विश्लेषण का वैकल्पिक समर्थन, ऑफ़लाइन होने पर ऑटो-फ़ॉलबैक के साथ।
+
+गेम मोड और डू नॉट डिस्टर्ब कंट्रोल सेंटर
+• गेम शुरू करने से पहले बैकग्राउंड मेमोरी कैश साफ़ करें और डू नॉट डिस्टर्ब के साथ मैच के दौरान नोटिफ़िकेशन साइलेंट करें।
+
+रिफ्लेक्स ट्रेनर और ऐम ड्रिल
+• रिएक्शन स्पीड और 12-टारगेट ब्लिट्ज़ ड्रिल के साथ अभ्यास करें और प्रोग्रेस चार्ट में अपना सुधार देखें।
+
+स्मार्ट गेम लॉन्चर, प्राइवेसी और वैकल्पिक क्लाउड सिंक
+• इंस्टॉल किए गए गेम्स की ऑटो-डिटेक्शन, कस्टम टैग्स, डिवाइस पर सुरक्षित लोकल डेटा प्रोसेसिंग, JSON बैकअप और वैकल्पिक Firebase Firestore क्लाउड बैकअप।"""
+    ),
+    (
+        "id",
+        "Indonesian",
+        "PlayVitals: HUD & Info Game",
+        "HUD performa gaming real-time, pengukur ping, pelatih refleks & pelatih AI.",
+        """PlayVitals adalah monitor telemetri gaming, HUD melayang, dan pendamping performa yang dirancang untuk membantu gamer mobile memantau kondisi perangkat secara langsung, menganalisis stabilitas sesi, dan melatih kecepatan reaksi.
+
+HUD GAMING MELAYANG REAL-TIME
+• Pantau metrik perangkat di atas game apa pun dengan panel melayang yang dapat digeser.
+• Lacak sisa RAM, latensi ping jaringan dengan grafik gelombang 2 menit, suhu baterai, dan refresh rate layar (Hz).
+• Pilihan 5 tema visual dengan pengaturan transparansi serta mode ringkas atau diperluas.
+• Pembatas Eco 60 Hz otomatis memberi peringatan saat baterai turun di bawah batas yang diatur.
+
+LAPORAN SESI & EKSPOR PDF / JSON
+• Catat ringkasan telemetri secara otomatis setelah selesai bermain.
+• Tinjau skor stabilitas ping, ruang memori, kontrol suhu, dan skor keseluruhan (0-100).
+• Lihat grafik tren RAM serta suhu, dan ekspor laporan ke format PDF atau file JSON.
+
+PANDUAN GFX & PELATIH PERFORMA AI CERDAS
+• Dapatkan rekomendasi preset grafis dalam game berdasarkan spesifikasi perangkat keras Anda.
+• Mesin Cerdas bawaan di perangkat memberikan diagnostik offline instan, evaluasi sesi, dan saran refleks.
+• Dukungan opsional untuk menggunakan kunci API pribadi (BYOK) Gemini 2.5 Flash / Flash-Lite dengan fallback otomatis ke mesin lokal saat offline.
+
+MODE GAME & PUSAT KONTROL JANGAN GANGGU
+• Bersihkan cache memori proses latar belakang sebelum bermain dan bisukan notifikasi otomatis dengan integrasi Jangan Ganggu.
+
+PELATIH REFLEKS & BIDIKAN
+• Pemanasan sebelum pertandingan kompetitif dengan latihan Kecepatan Reaksi dan Blitz 12 Target lengkap dengan grafik perkembangan.
+
+PELUNCUR GAME CERDAS, PRIVASI & SINKRONISASI CLOUD OPSIONAL
+• Deteksi otomatis game terinstal, tag kategori kustom, pemrosesan lokal yang mengutamakan privasi, cadangan JSON, dan sinkronisasi cloud Firebase Firestore opsional."""
+    ),
+    (
+        "th",
+        "Thai",
+        "PlayVitals: HUD เกมและวัดค่าสด",
+        "HUD ประสิทธิภาพการเล่นเกมแบบลอย วัดค่าปิง ฝึกปฏิกิริยา และโค้ชปรับแต่ง AI",
+        """PlayVitals คือเครื่องมือติดตามข้อมูลการวัดประสิทธิภาพเกม โอเวอร์เลย์ HUD แบบลอย และผู้ช่วยปรับแต่งที่ออกแบบมาเพื่อช่วยให้เกมเมอร์มือถือตรวจสอบสถานะฮาร์ดแวร์แบบสด วิเคราะห์ความเสถียรหลังจบเซสชัน และฝึกความเร็วในการตอบสนอง
+
+HUD เกมแบบลอยแบบเรียลไทม์
+• ตรวจสอบตัวชี้วัดของอุปกรณ์ทับเกมใดก็ได้ด้วยแผงลอยที่ลากย้ายตำแหน่งได้
+• ติดตาม RAM ว่าง ความหน่วงปิงเครือข่ายพร้อมกราฟคลื่นสด 2 นาที อุณหภูมิแบตเตอรี่ และอัตรารีเฟรชหน้าจอ (Hz)
+• เลือกธีมสีได้ 5 สไตล์ พร้อมปรับความทึบแสงและสลับโหมดแบบย่อหรือแบบขยาย
+• ตัวจำกัดอัตรารีเฟรช Eco 60 Hz อัตโนมัติเมื่อแบตเตอรี่ลดต่ำกว่าเกณฑ์ที่ตั้งไว้
+
+รายงานประสิทธิภาพหลังเซสชัน & ส่งออก PDF / JSON
+• บันทึกสรุปข้อมูลการวัดโดยอัตโนมัติหลังจบแต่ละเซสชัน
+• ตรวจสอบคะแนนความเสถียรของปิง พื้นที่ว่างหน่วยความจำ การควบคุมความร้อน และคะแนนรวม (0-100)
+• ดูกราฟแนวโน้มการใช้ RAM และอุณหภูมิย้อนหลัง พร้อมส่งออกรายงานเป็นไฟล์ PDF หรือ JSON
+
+คู่มือกราฟิก GFX & โค้ชประสิทธิภาพ AI อัจฉริยะ
+• รับคำแนะนำการตั้งค่ากราฟิกในเกมตามสเปกฮาร์ดแวร์จริงของอุปกรณ์คุณ
+• เอนจินอัจฉริยะในเครื่องให้การวิเคราะห์แบบออฟไลน์ สรุปผลเซสชัน และคำแนะนำการฝึกปฏิกิริยาได้ทันที
+• รองรับการใช้คีย์ส่วนตัว (BYOK) สำหรับ Gemini 2.5 Flash / Flash-Lite เป็นทางเลือก พร้อมระบบสลับกลับมาทำงานในเครื่องอัตโนมัติเมื่อออฟไลน์
+
+โหมดเกม & ศูนย์ควบคุมห้ามรบกวน
+• ล้างแคชหน่วยความจำของกระบวนการพื้นหลังก่อนเริ่มเกม และปิดเสียงการแจ้งเตือนอัตโนมัติด้วยโหมดห้ามรบกวน
+
+ศูนย์ฝึกปฏิกิริยา & ความแม่นยำ
+• อุ่นเครื่องก่อนลงแมตช์แข่งขันด้วยโหมดความเร็วปฏิกิริยาและเล็งด่วน 12 เป้าหมาย พร้อมกราฟแสดงความก้าวหน้า
+
+ลอนเชอร์เกมอัจฉริยะ ความเป็นส่วนตัว & การซิงค์คลาวด์ทางเลือก
+• ตรวจหาเกมที่ติดตั้งอัตโนมัติ จัดการแท็กหมวดหมู่ ประมวลผลข้อมูลในเครื่องเพื่อความเป็นส่วนตัว ส่งออกข้อมูลสำรอง JSON และเลือกสำรองข้อมูลบนคลาวด์ผ่าน Firebase Firestore ได้"""
+    ),
+    (
+        "tr-TR",
+        "Turkish",
+        "PlayVitals: Oyun HUD & Analiz",
+        "Gerçek zamanlı oyun performans HUD'u, ping ölçer, refleks eğiticisi ve AI koçu.",
+        """PlayVitals, mobil oyuncuların donanım değerlerini canlı takip etmesi, oturum sonrası kararlılığı analiz etmesi ve tepki hızını geliştirmesi için tasarlanmış bir oyun telemetri monitörü, yüzen HUD ve performans yardımcısıdır.
+
+GERÇEK ZAMANLI YÜZEN OYUN HUD'U
+• Sürüklenebilir yüzen panel ile herhangi bir oyunun üzerinde canlı cihaz verilerini izleyin.
+• Boş RAM, 2 dakikalık canlı dalga grafiğiyle ağ ping gecikmesi, pil sıcaklığı ve ekran yenileme hızını (Hz) takip edin.
+• 5 görsel tema, ayarlanabilir arka plan opaklığı ve kompakt veya genişletilmiş görünüm modları.
+• Pil seviyesi belirlediğiniz eşiğin altına düştüğünde Otomatik Eco 60 Hz yenileme sınırlayıcı uyarısı.
+
+OTURUM SONRASI RAPORLAR & PDF / JSON DIŞA AKTARMA
+• Oyun sonrasında oturum telemetri özetlerini otomatik olarak kaydedin.
+• Ping kararlılığı, bellek payı, termal kontrol ve genel oturum puanlarını (0-100) inceleyin.
+• Geçmiş RAM ve sıcaklık trend grafiklerini karşılaştırın; raporları PDF veya taşınabilir JSON dosyası olarak dışa aktarın.
+
+GFX REHBERİ & AKILLI AI PERFORMANS KOÇU
+• Cihazınızın gerçek donanım özelliklerine göre uyarlanmış oyun içi grafik ön ayarları (çözünürlük ölçeği, hedef FPS, gölgeler) alın.
+• Yerleşik Cihaz İçi Akıllı Motor, çevrimdışı donanım teşhisi, oturum analizi ve refleks koçluğunu anında sunar.
+• Kendi Google AI Studio anahtarınızla (BYOK) isteğe bağlı Gemini 2.5 Flash / Flash-Lite bulut analizi ve çevrimdışı durumda otomatik yerel motora geçiş desteği.
+
+OYUN MODU & RAHATSIZ ETMEYİN MERKEZİ
+• Oyuna girmeden önce arka plan bellek önbelleğini temizleyin ve Rahatsız Etmeyin entegrasyonu ile maç sırasında bildirimleri susturun.
+
+REFLEKS EĞİTİCİSİ & NİŞAN ANTRENMANI
+• Tepki Hızı ve 12 Hedef Blitz antrenmanlarıyla rekabetçi maçlardan önce ısının ve ilerleme grafiğiyle gelişiminizi izleyin.
+
+AKILLI OYUN BAŞLATICI, GİZLİLİK & İSTEĞE BAĞLI BULUT YEDEKLEME
+• Yüklü oyunları otomatik algılama, özel etiketler, cihaz içi gizlilik odaklı mimari, JSON yedekleme ve isteğe bağlı Firebase Firestore bulut senkronizasyonu."""
+    ),
+    (
+        "pl-PL",
+        "Polish",
+        "PlayVitals: HUD Gry i Ping",
+        "Pływający HUD wydajności w grach, pomiar pingu, trener refleksu i trener AI.",
+        """PlayVitals to monitor telemetrii w grach, pływający panel HUD i asystent wydajności zaprojektowany, aby pomagać graczom mobilnym śledzić parametry sprzętowe na żywo, analizować stabilność sesji i trenować czas reakcji.
+
+PŁYWAJĄCY HUD W CZASIE RZECZYWISTYM
+• Monitoruj parametry urządzenia nad dowolną grą za pomocą przesuwanego panelu.
+• Śledź wolną pamięć RAM, opóźnienie sieci (ping) z 2-minutowym wykresem falowym, temperaturę baterii oraz odświeżanie ekranu (Hz).
+• Wybieraj spośród 5 motywów wizualnych z regulacją przezroczystości oraz trybem kompaktowym lub rozwiniętym.
+• Automatyczny ogranicznik Eco 60 Hz ostrzega, gdy poziom baterii spadnie poniżej ustalonego progu.
+
+RAPORTY PO SESJI I EKSPORT PDF / JSON
+• Automatycznie zapisuj podsumowania telemetrii po każdej sesji gry.
+• Sprawdzaj oceny stabilności pingu, zapasu pamięci, kontroli temperatury oraz wynik ogólny (0-100).
+• Analizuj wykresy trendów RAM i temperatury oraz eksportuj raporty do plików PDF lub JSON.
+
+PRZEWODNIK GFX I INTELIGENTNY TRENER AI
+• Otrzymuj rekomendacje ustawień graficznych dopasowane do rzeczywistej specyfikacji Twojego urządzenia.
+• Wbudowany lokalny silnik diagnostyczny działa w pełni offline, analizując sprzęt, sesje i refleks.
+• Opcjonalna obsługa własnego klucza API (BYOK) Gemini 2.5 Flash / Flash-Lite z automatycznym powrotem do silnika lokalnego w trybie offline.
+
+TRYB GRY I CENTRUM NIE PRZESZKADZAĆ
+• Zwalniaj pamięć podręczną procesów w tle przed uruchomieniem gry i automatycznie wyciszaj powiadomienia dzięki integracji z trybem Nie przeszkadzać.
+
+TRENER REFLEKSU I CELNOŚCI
+• Rozgrzej się przed meczem rankingowym w trybach Szybkość reakcji oraz Blitz 12 celów z wykresem postępów.
+
+BIBLIOTEKA GIER, PRYWATNOŚĆ I OPCJONALNA CHMURA
+• Automatyczne wykrywanie zainstalowanych gier, własne tagi, lokalne przetwarzanie danych na urządzeniu, kopia zapasowa JSON oraz opcjonalna synchronizacja z Firebase Firestore."""
+    ),
+    (
+        "nl-NL",
+        "Dutch",
+        "PlayVitals: Game-HUD & Stats",
+        "Realtime gaming-HUD, pingmeter, sessierapporten, reflextrainer en AI-coach.",
+        """PlayVitals is een gaming-telemetriemonitor, zwevende HUD en prestatie-assistent waarmee mobiele gamers live hardwarestatistieken kunnen volgen, sessiestabiliteit kunnen analyseren en hun reactiesnelheid kunnen trainen.
+
+REALTIME ZWEVENDE GAMING-HUD
+• Volg live apparaatmetingen boven elke game met een versleepbaar zwevend paneel.
+• Bekijk vrije RAM, netwerkping met een live golfvorm van 2 minuten, batterijtemperatuur en schermverversingssnelheid (Hz).
+• Kies uit 5 visuele thema's met instelbare dekking en een compacte of uitgebreide weergave.
+• Automatische Eco 60 Hz-begrenzer waarschuwt wanneer de batterij onder je ingestelde drempel zakt.
+
+SESSIERAPPORTEN & PDF-/JSON-EXPORT
+• Leg na elke gamesessie automatisch een telemetrieoverzicht vast.
+• Bekijk scores voor pingstabiliteit, geheugenruimte, thermische controle en de totaalscore (0-100).
+• Vergelijk historische RAM- en temperatuurtrends en exporteer rapporten als PDF of JSON-bestand.
+
+GFX-GIDS & SLIMME AI-PRESTATIECOACH
+• Ontvang grafische instellingen op maat op basis van de werkelijke hardwarespecificaties van je toestel.
+• De ingebouwde On-Device Smart Engine biedt direct offline hardwarediagnoses, sessie-analyses en reflexcoaching.
+• Optionele ondersteuning voor je eigen Google AI Studio-sleutel (BYOK) met Gemini 2.5 Flash / Flash-Lite en automatische lokale terugval zonder internet.
+
+GAMEMODUS & NIET STOREN-BEHEER
+• Maak achtergrondgeheugencaches vrij vóór het starten en demp meldingen automatisch tijdens wedstrijden via Niet storen.
+
+REFLEXTRAINER & RICHTDRILL
+• Warm op voor competitieve potjes met Reactiesnelheid en 12-doelen Blitz inclusief voortgangsgrafiek.
+
+GAMELAUNCHER, PRIVACY & OPTIONELE CLOUDSYNC
+• Automatische gamedetectie, aangepaste tags, lokale gegevensverwerking op het toestel, JSON-back-up en optionele Firebase Firestore-cloudback-up."""
+    ),
+    (
+        "sv-SE",
+        "Swedish",
+        "PlayVitals: Spel-HUD & Ping",
+        "Realtids-HUD för spelprestanda, pingmätare, reflextränare och smart AI-coach.",
+        """PlayVitals är en telemetrimonitor för spel, flytande HUD och prestandaassistent som hjälper mobilspelare att övervaka hårdvaruvärden i realtid, analysera sessionsstabilitet och träna sin reaktionssnabbhet.
+
+FLYTANDE SPEL-HUD I REALTID
+• Övervaka enhetsvärden ovanpå vilket spel som helst med en flyttbar panel.
+• Följ ledigt RAM-minne, nätverksping med 2-minuters vågform, batteritemperatur och skärmens uppdateringsfrekvens (Hz).
+• 5 visuella teman med justerbar opacitet samt kompakt eller expanderat läge.
+• Automatisk Eco 60 Hz-begränsare när batteriet sjunker under din valda gräns.
+
+SESSIONSRAPPORTER & PDF-/JSON-EXPORT
+• Spara automatiska telemetrisammanfattningar efter varje spelsession.
+• Granska poäng för pingstabilitet, minnesmarginal, temperaturkontroll och totalpoäng (0-100).
+• Exportera och dela rapporter som PDF eller portabla JSON-filer.
+
+GFX-GUIDE & SMART AI-PRESTANDACOACH
+• Få rekommenderade grafikinställningar baserade på enhetens faktiska hårdvara.
+• Inbyggd On-Device Smart Engine ger omedelbara diagnoser och sessionsanalyser helt offline.
+• Valfritt stöd för egen API-nyckel (BYOK) till Gemini 2.5 Flash / Flash-Lite med automatisk lokal reservfunktion.
+
+SPELLÄGE & STÖR EJ-KONTROLL
+• Rensa bakgrundscache före spelstart och tysta aviseringar automatiskt med Stör ej.
+
+REFLEXTRÄNARE & SIKTESÖVNING
+• Värm upp med Reaktionshastighet och 12-måls Blitz och följ din utveckling i trenddiagrammet.
+
+SPELBIBLIOTEK, INTEGRITET & VALFRI MOLNSYNK
+• Automatisk spelidentifiering, egna taggar, lokal databehandling på enheten, JSON-säkerhetskopia och valfri molnsynkronisering via Firebase Firestore."""
+    ),
+    (
+        "da-DK",
+        "Danish",
+        "PlayVitals: Spil-HUD & Ping",
+        "Flydende spil-HUD i realtid, pingmåler, sessionsrapporter, reflekstræner & AI.",
+        """PlayVitals er en telemetrimonitor til spil, flydende HUD og ydeevneassistent, der hjælper mobilspillere med at overvåge hardwaredata i realtid, analysere sessionsstabilitet og træne reaktionshastighed.
+
+FLYDENDE SPIL-HUD I REALTID
+• Overvåg enhedsmålinger oven på ethvert spil med et flytbart panel.
+• Følg ledig RAM, netværksping med 2-minutters kurve, batteritemperatur og skærmens opdateringshastighed (Hz).
+• 5 visuelle temaer med justerbar gennemsigtighed samt kompakt eller udvidet visning.
+• Automatisk Eco 60 Hz-begrænser ved lavt batteriniveau.
+
+SESSIONSRAPPORTER & PDF-/JSON-EKSPORT
+• Gem automatisk telemetrioversigter efter hver spilsession.
+• Se scorer for pingstabilitet, hukommelsesoverskud, temperaturkontrol og samlet score (0-100).
+• Eksporter og del rapporter som PDF eller JSON-filer.
+
+GFX-GUIDE & SMART AI-YDEEVNECOACH
+• Få anbefalede grafikindstillinger tilpasset din enheds faktiske hardware.
+• Indbygget On-Device Smart Engine leverer øjeblikkelige offline-diagnoser og sessionsanalyser.
+• Valgfri understøttelse af egen API-nøgle (BYOK) til Gemini 2.5 Flash / Flash-Lite med automatisk lokal fallback.
+
+SPILTILSTAND & FORSTYR IKKE
+• Ryd baggrundscache før spilstart, og slå notifikationer fra automatisk via Forstyr ikke.
+
+REFLEKSTRÆNER & SIGTEØVELSE
+• Varm op med Reaktionshastighed og 12-måls Blitz, og følg din udvikling på fremskridtsgrafen.
+
+SPILBIBLIOTEK, PRIVATLIV & VALGFRI CLOUDSYNK
+• Automatisk spilregistrering, egne tags, lokal databehandling på enheden, JSON-backup og valgfri Firebase Firestore-cloudsynkronisering."""
+    ),
+    (
+        "fi-FI",
+        "Finnish",
+        "PlayVitals: Peli-HUD & Ping",
+        "Reaaliaikainen peli-HUD, ping-mittari, istuntoraportit, refleksitreeni & AI.",
+        """PlayVitals on pelaamisen telemetriamonitori, kelluva HUD ja suorituskykykumppani, jonka avulla mobiilipelaajat voivat seurata laitteiston tilaa reaaliajassa, analysoida pelisessioiden vakautta ja harjoitella reaktionopeutta.
+
+REAALIAIKAINEN KELLUVA PELI-HUD
+• Seuraa laitteen mittausarvoja minkä tahansa pelin päällä siirrettävällä paneelilla.
+• Näe vapaa RAM-muisti, verkon ping-viive ja 2 minuutin käyrä, akun lämpötila sekä näytön virkistystaajuus (Hz).
+• 5 visuaalista teemaa, säädettävä läpinäkyvyys sekä kompakti tai laajennettu näkymä.
+• Automaattinen Eco 60 Hz -rajoitin akun varauksen laskiessa asetetun rajan alle.
+
+ISTUNTORAPORTIT & PDF-/JSON-VIENTI
+• Tallenna automaattisesti suorituskykyyhteenveto jokaisen pelisession jälkeen.
+• Tarkastele ping-vakauden, muistivaran ja lämmönhallinnan pisteitä sekä kokonaisarvosanaa (0-100).
+• Vie ja jaa raportit PDF-muodossa tai JSON-tiedostoina.
+
+GFX-OPAS & ÄLYKÄS AI-SUORITUSKYKYVALMENTAJA
+• Saat laitteesi todelliseen kokoonpanoon perustuvat grafiikkasuositukset.
+• Sisäänrakennettu On-Device Smart Engine tarjoaa välittömät offline-diagnoosit ja istuntoanalyysit.
+• Valinnainen oman API-avaimen (BYOK) tuki Gemini 2.5 Flash / Flash-Lite -pilvianalyysille automaattisella paikallisella varajärjestelmällä.
+
+PELITILA & ÄLÄ HÄIRITSE -KESKUS
+• Vapauta taustaprosessien välimuistia ennen pelin käynnistystä ja hiljennä ilmoitukset Älä häiritse -tilalla.
+
+REFLEKSITREENI & TÄHTÄYSHARJOITUS
+• Lämmittele ennen kilpailullisia otteluita Reaktionopeus- ja 12 kohteen Blitz-harjoituksilla ja seuraa kehitystäsi käyrältä.
+
+PELIKIRJASTO, TIETOSUOJA & VALINNAINEN PILVISYNKRONOINTI
+• Asennettujen pelien automaattinen tunnistus, omat tunnisteet, paikallinen tietojenkäsittely, JSON-varmuuskopiointi ja valinnainen Firebase Firestore -pilvisynkronointi."""
+    ),
+    (
+        "nb-NO",
+        "Norwegian",
+        "PlayVitals: Spill-HUD & Målere",
+        "Flytende spill-HUD i sanntid, pingmåler, øktrapporter, reflekstrener & AI-coach.",
+        """PlayVitals er en telemetrimonitor for spill, flytende HUD og ytelsesassistent utviklet for å hjelpe mobilspillere med å overvåke maskinvareverdier i sanntid, analysere øktstabilitet og trene reaksjonshastighet.
+
+FLYTENDE SPILL-HUD I SANNTID
+• Overvåk enhetsmålinger over ethvert spill med et flyttbart panel.
+• Følg ledig RAM, nettverksping med 2-minutters bølgeform, batteritemperatur og skjermens oppdateringsfrekvens (Hz).
+• 5 visuelle temaer med justerbar gjennomsiktighet samt kompakt eller utvidet visning.
+• Automatisk Eco 60 Hz-begrenser når batteriet faller under valgt grense.
+
+ØKTRAPPORTER & PDF-/JSON-EKSPORT
+• Loggfør automatiske telemetrisammendrag etter hver spilløkt.
+• Se poeng for pingstabilitet, minnemargin, temperaturkontroll og totalscore (0-100).
+• Eksporter og del rapporter som PDF eller JSON-filer.
+
+GFX-GUIDE & SMART AI-YTELSESCOACH
+• Få anbefalte grafikkinntillinger tilpasset enhetens faktiske maskinvare.
+• Innebygd On-Device Smart Engine gir umiddelbare offline-diagnoser og øktanalyser.
+• Valgfri støtte for egen API-nøkkel (BYOK) til Gemini 2.5 Flash / Flash-Lite med automatisk lokal reservefunksjon.
+
+SPILLMODUS & IKKE FORSTYRR
+• Frigjør hurtigbuffer i bakgrunnen før spillstart og demp varsler automatisk med Ikke forstyrr.
+
+REFLEKSTRENER & SIKTEØVELSE
+• Varm opp med Reaksjonshastighet og 12-måls Blitz og følg fremgangen din i trendgrafen.
+
+SPILLBIBLIOTEK, PERSONVERN & VALGFRI SKYSYNK
+• Automatisk spillgjenkjenning, egne tagger, lokal databehandling på enheten, JSON-sikkerhetskopi og valgfri Firebase Firestore-skysynkronisering."""
+    ),
+    (
+        "hu-HU",
+        "Hungarian",
+        "PlayVitals: Játék HUD & Adatok",
+        "Valós idejű játék HUD, pingmérő, munkamenet-jelentések, reflextréner és AI.",
+        """A PlayVitals egy játéktelemetria-monitor, lebegő HUD és teljesítménysegéd, amely segít a mobiljátékosoknak élőben követni a hardveres értékeket, elemezni a játékmenetek stabilitását és fejleszteni a reakcióidőt.
+
+VALÓS IDEJŰ LEBEGŐ JÁTÉK HUD
+• Kövesd az eszköz adatait bármely játék felett egy szabadon mozgatható lebegő panellel.
+• Figyeld a szabad RAM-ot, a hálózati pinget 2 perces élő hullámgörbével, az akkumulátor hőmérsékletét és a képfrissítést (Hz).
+• 5 vizuális téma állítható átlátszósággal, kompakt vagy részletes nézettel.
+• Automatikus Eco 60 Hz korlátozó figyelmeztetés alacsony töltöttségnél.
+
+MUNKAMENET-JELENTÉSEK ÉS PDF / JSON EXPORTÁLÁS
+• Automatikus telemetriai összefoglalók mentése minden játék után.
+• Ping-stabilitás, memóriatartalék, hőmérséklet-szabályozás és összpontszám (0-100) értékelése.
+• Jelentések exportálása és megosztása PDF vagy hordozható JSON formátumban.
+
+GFX ÚTMUTATÓ ÉS INTELLIGENS AI TELJESÍTMÉNYEDZŐ
+• A készülék valós hardveradataira szabott játékbeli grafikai javaslatok.
+• A beépített eszközoldali intelligens motor azonnal, offline kínál hardverdiagnosztikát és munkamenet-elemzést.
+• Opcionális saját API-kulcs (BYOK) támogatás a Gemini 2.5 Flash / Flash-Lite felhőelemzéshez, automatikus helyi visszaállással offline állapotban.
+
+JÁTÉKMÓD ÉS NE ZAVARJANAK VEZÉRLŐ
+• Háttérfolyamatok memóriájának felszabadítása indítás előtt és az értesítések automatikus némítása a Ne zavarjanak móddal.
+
+REFLEXTRÉNER ÉS CÉLZÁSI GYAKORLAT
+• Melegíts be a Reakciósebesség és a 12 célpontos Blitz gyakorlatokkal, és kövesd a fejlődésedet grafikonon.
+
+JÁTÉKKÖNYVTÁR, ADATVÉDELEM ÉS OPCIONÁLIS FELHŐ
+• Telepített játékok automatikus felismerése, egyéni címkék, helyi adatfeldolgozás, JSON biztonsági mentés és opcionális Firebase Firestore szinkronizálás."""
+    ),
+    (
+        "ro",
+        "Romanian",
+        "PlayVitals: HUD Jocuri & Ping",
+        "HUD flotant de performanță în jocuri, ping live, antrenor reflexe și coach AI.",
+        """PlayVitals este un monitor de telemetrie pentru jocuri, HUD flotant și asistent de performanță conceput pentru a ajuta jucătorii pe mobil să urmărească parametrii hardware în timp real, să analizeze stabilitatea sesiunilor și să își antreneze viteza de reacție.
+
+HUD FLOTANT ÎN TIMP REAL
+• Monitorizează parametrii dispozitivului peste orice joc printr-un panou flotant glisabil.
+• Urmărește memoria RAM liberă, latența rețelei (ping) cu grafic live pe 2 minute, temperatura bateriei și rata de reîmprospătare (Hz).
+• 5 teme vizuale personalizabile cu opacitate reglabilă și mod compact sau extins.
+• Limitator Eco automat la 60 Hz când bateria scade sub pragul setat.
+
+RAPOARTE DE SESIUNE & EXPORT PDF / JSON
+• Înregistrează automat rezumate de telemetrie după fiecare sesiune de joc.
+• Verifică scorurile pentru stabilitatea ping-ului, rezerva de memorie, controlul termic și scorul general (0-100).
+• Exportează și distribuie rapoarte detaliate în format PDF sau fișiere JSON.
+
+GHID GFX & ANTRENOR AI DE PERFORMANȚĂ
+• Primește recomandări de setări grafice adaptate specificațiilor reale ale dispozitivului tău.
+• Motorul inteligent local oferă instantaneu diagnosticare offline, analiza sesiunilor și sfaturi pentru reflexe.
+• Suport opțional pentru propria cheie API (BYOK) Gemini 2.5 Flash / Flash-Lite cu revenire automată la motorul local când ești offline.
+
+MOD JOC & CENTRU NU DERANJAȚI
+• Eliberează memoria cache a proceselor din fundal înainte de lansare și dezactivează sunetul notificărilor prin modul Nu deranjați.
+
+ANTRENOR DE REFLEXE & ȚINTIRE
+• Încălzește-te înainte de meciurile competitive cu exercițiile Viteză de reacție și Blitz 12 ținte cu grafic de evoluție.
+
+LANSATOR DE JOCURI, CONFIDENȚIALITATE & CLOUD OPȚIONAL
+• Detectare automată a jocurilor instalate, etichete personalizate, procesare locală pe dispozitiv, backup JSON și sincronizare opțională în cloud prin Firebase Firestore."""
+    ),
+    (
+        "cs-CZ",
+        "Czech",
+        "PlayVitals: Herní HUD a Výkon",
+        "Plovoucí herní HUD v reálném čase, měřič pingu, trenér reflexů a chytrý AI kouč.",
+        """PlayVitals je monitor herní telemetrie, plovoucí HUD a asistent výkonu navržený tak, aby мобиálním hráčům pomáhal sledovat živé parametry hardwaru, analyzovat stabilitu herních relací a trénovat rychlost reakce.
+
+PLOVOUCÍ HERNÍ HUD V REÁLNÉM ČASE
+• Sledujte metriky zařízení nad jakoukoli hrou pomocí přesouvatelného plovoucího panelu.
+• Kontrolujte volnou paměť RAM, odezvu sítě (ping) s 2minutovým živým grafem, teplotu baterie a obnovovací frekvenci obrazovky (Hz).
+• Vyberte si z 5 vizuálních motivů s nastavitelnou průhledností a kompaktním či rozšířeným režimem.
+• Automatický Eco omezovač na 60 Hz při poklesu baterie pod nastavenou hranici.
+
+ZPRÁVY O RELACÍCH A EXPORT DO PDF / JSON
+• Automaticky zaznamenávejte souhrny telemetrie po každém hraní.
+• Prohlížejte skóre stability pingu, rezervy paměti, řízení teploty a celkové hodnocení (0-100).
+• Exportujte a sdílejte přehledné PDF zprávy nebo přenosné soubory JSON.
+
+PRŮVODCE GFX A CHYTRÝ AI KOUČ VÝKONU
+• Získejte doporučené grafické předvolby přizpůsobené skutečným parametrům vašeho zařízení.
+• Vestavěný lokální chytrý engine poskytuje okamžitou offline diagnostiku hardwaru, rozbor relací a trénink reflexů.
+• Volitelná podpora vlastního klíče (BYOK) pro cloudovou analýzu Gemini 2.5 Flash / Flash-Lite s automatickým přepnutím na lokální engine v režimu offline.
+
+HERNÍ REŽIM A CENTRUM NERUŠIT
+• Uvolněte mezipaměť procesů na pozadí před spuštěním hry a automaticky ztište oznámení pomocí režimu Nerušit.
+
+TRENÉR REFLEXŮ A PŘESNOSTI
+• Rozcvičte se před hodnocenými zápasy v režimech Rychlost reakce a Blitz na 12 cílů s grafem postupu.
+
+KNIHOVNA HER, SOUKROMÍ A VOLITELNÝ CLOUD
+• Automatická detekce nainstalovaných her, vlastní štítky, lokální zpracování dat v zařízení, JSON záloha a volitelná cloudová synchronizace přes Firebase Firestore."""
+    ),
+    (
+        "el-GR",
+        "Greek",
+        "PlayVitals: HUD Παιχνιδιών",
+        "Πλωτό HUD απόδοσης παιχνιδιών, μέτρηση ping, προπονητής αντανακλαστικών & AI.",
+        """Το PlayVitals είναι ένα εργαλείο τηλεμετρίας παιχνιδιών, πλωτό HUD και βοηθός απόδοσης σχεδιασμένο για να βοηθά τους παίκτες κινητών να παρακολουθούν ζωντανά τις μετρήσεις υλικού, να αναλύουν τη σταθερότητα των συνεδριών και να εξασκούν την ταχύτητα αντίδρασής τους.
+
+ΠΛΩΤΟ HUD ΠΑΙΧΝΙΔΙΩΝ ΣΕ ΠΡΑΓΜΑΤΙΚΟ ΧΡΟΝΟ
+• Παρακολουθήστε τις μετρήσεις της συσκευής πάνω από οποιοδήποτε παιχνίδι με ένα μετακινούμενο πλωτό πλαίσιο.
+• Δείτε την ελεύθερη μνήμη RAM, την καθυστέρηση δικτύου (ping) με ζωντανό γράφημα 2 λεπτών, τη θερμοκρασία μπαταρίας και τον ρυθμό ανανέωσης οθόνης (Hz).
+• 5 οπτικά θέματα με ρυθμιζόμενη αδιαφάνεια και συμπαγή ή εκτεταμένη προβολή.
+• Αυτόματος περιοριστής Eco 60 Hz όταν η μπαταρία πέφτει κάτω από το όριο που έχετε ορίσει.
+
+ΑΝΑΦΟΡΕΣ ΣΥΝΕΔΡΙΩΝ & ΕΞΑΓΩΓΗ PDF / JSON
+• Αυτόματη καταγραφή συνόψεων τηλεμετρίας μετά από κάθε συνεδρία παιχνιδιού.
+• Αξιολόγηση σταθερότητας ping, περιθωρίου μνήμης, θερμικού ελέγχου και συνολικής βαθμολογίας (0-100).
+• Εξαγωγή και κοινοποίηση αναφορών σε μορφή PDF ή αρχεία JSON.
+
+ΟΔΗΓΟΣ ΓΡΑΦΙΚΩΝ GFX & ΕΞΥΠΝΟΣ ΠΡΟΠΟΝΗΤΗΣ AI
+• Προτάσεις ρυθμίσεων γραφικών προσαρμοσμένες στις πραγματικές προδιαγραφές της συσκευής σας.
+• Ενσωματωμένη τοπική έξυπνη μηχανή για άμεση διάγνωση εκτός σύνδεσης και ανάλυση συνεδριών.
+• Προαιρετική υποστήριξη προσωπικού κλειδιού (BYOK) για Gemini 2.5 Flash / Flash-Lite με αυτόματη εναλλαγή στην τοπική μηχανή όταν είστε εκτός σύνδεσης.
+
+ΛΕΙΤΟΥΡΓΙΑ ΠΑΙΧΝΙΔΙΟΥ & ΜΗΝ ΕΝΟΧΛΕΙΤΕ
+• Απελευθερώστε τη μνήμη cache διεργασιών παρασκηνίου πριν από την εκκίνηση και θέστε σε σίγαση τις ειδοποιήσεις με τη λειτουργία Μην ενοχλείτε.
+
+ΠΡΟΠΟΝΗΤΗΣ ΑΝΤΑΝΑΚΛΑΣΤΙΚΩΝ & ΣΚΟΠΕΥΣΗΣ
+• Προθερμανθείτε με τις ασκήσεις Ταχύτητα αντίδρασης και Blitz 12 στόχων με διάγραμμα προόδου.
+
+ΒΙΒΛΙΟΘΗΚΗ ΠΑΙΧΝΙΔΙΩΝ, ΑΠΟΡΡΗΤΟ & ΠΡΟΑΙΡΕΤΙΚΟ CLOUD
+• Αυτόματος εντοπισμός εγκατεστημένων παιχνιδιών, προσαρμοσμένες ετικέτες, τοπική επεξεργασία δεδομένων, αντίγραφο ασφαλείας JSON και προαιρετικός συγχρονισμός Firebase Firestore."""
+    ),
+    (
+        "he-IL",
+        "Hebrew",
+        "PlayVitals: HUD וניטור משחקים",
+        "תצוגת HUD צפה בזמן אמת, מד פינג, דוחות ביצועים, מאמן רפלקסים ומאמן AI חכם.",
+        """PlayVitals הוא מוניטור טלמטריה למשחקים, תצוגת HUD צפה ועוזר ביצועים שנועד לעזור לגיימרים בנייד לעקוב אחר מדדי החומרה בזמן אמת, לנתח את יציבות סשן המשחק ולאמן את מהירות התגובה.
+
+תצוגת HUD צפה בזמן אמת
+• עקבו אחר מדדי המכשיר מעל כל משחק באמצעות חלונית צפה הניתנת לגרירה.
+• צפו בזיכרון RAM פנוי, השהיית רשת (Ping) כולל גרף גל חי של 2 דקות, טמפרטורת סוללה וקצב רענון מסך (Hz).
+• בחרו מתוך 5 ערכות נושא חזותיות עם שליטה בשקיפות ומצב ממוזער או מורחב.
+• מגביל Eco 60 Hz אוטומטי המתריע כאשר הסוללה יורדת מתחת לסף שהוגדר.
+
+דוחות ביצועים לאחר משחק וייצוא PDF / JSON
+• תיעוד אוטומטי של סיכומי טלמטריה בסיום כל סשן משחק.
+• בדיקת ציוני יציבות פינג, מרווח זיכרון, בקרה תרמית וציון כולל (0-100).
+• ייצוא ושיתוף דוחות ביצועים כקובצי PDF או JSON.
+
+מדריך גרפיקה GFX ומאמן ביצועים חכם (AI)
+• קבלו המלצות להגדרות גרפיקה מותאמות למפרט החומרה האמיתי של המכשיר שלכם.
+• מנוע חכם מובנה במכשיר מספק אבחון חומרה וניתוח משחקים באופן מיידי וללא צורך בחיבור לאינטרנט.
+• תמיכה אופציונלית במפתח אישי (BYOK) עבור Gemini 2.5 Flash / Flash-Lite עם חזרה אוטומטית למנוע המקומי במצב לא מקוון.
+
+מצב משחק ומרכז בקרה 'נא לא להפריע'
+• ניקוי מטמון זיכרון של תהליכי רקע לפני הפעלת משחק והשתקת התראות אוטומטית באמצעות מצב 'נא לא להפריע'.
+
+מאמן רפלקסים ודיוק
+• התחממו לפני משחקים תחרותיים עם תרגילי מהירות תגובה ובליץ 12 מטרות כולל גרף מגמת שיפור.
+
+משגר משחקים חכם, פרטיות וגיבוי ענן אופציונלי
+• זיהוי אוטומטי של משחקים מותקנים, תגיות מותאמות אישית, עיבוד מקומי השומר על פרטיותכם, גיבוי JSON וסנכרון ענן אופציונלי באמצעות Firebase Firestore."""
+    ),
+    (
+        "ms-MY",
+        "Malay",
+        "PlayVitals: HUD & Prestasi",
+        "HUD prestasi permainan masa nyata, meter ping, pelatih refleks & jurulatih AI.",
+        """PlayVitals ialah pemantau telemetri permainan, HUD terapung dan pembantu prestasi yang direka untuk membantu pemain mudah alih memantau status perkakasan secara langsung, menganalisis kestabilan sesi dan melatih kelajuan tindak balas.
+
+HUD PERMAINAN TERAPUNG MASA NYATA
+• Pantau metrik peranti di atas mana-mana permainan dengan panel terapung boleh seret.
+• Jejaki RAM bebas, kependaman ping rangkaian dengan graf gelombang 2 minit, suhu bateri dan kadar segar semula skrin (Hz).
+• Pilihan 5 tema visual dengan pelarasan kelegapan serta mod padat atau dikembangkan.
+• Penghad Eco 60 Hz automatik memberi amaran apabila bateri turun di bawah ambang tetapan anda.
+
+LAPORAN SELEPAS SESI & EKSPORT PDF / JSON
+• Rekod ringkasan telemetri secara automatik selepas setiap sesi permainan.
+• Semak skor kestabilan ping, ruang memori, kawalan haba dan skor keseluruhan (0-100).
+• Eksport dan kongsi laporan prestasi dalam format PDF atau fail JSON.
+
+PANDUAN GFX & JURULATIH PRESTASI AI PINTAR
+• Dapatkan cadangan praset grafik dalam permainan berdasarkan spesifikasi perkakasan sebenar peranti anda.
+• Enjin Pintar Dalam Peranti memberikan diagnostik luar talian serta-merta, analisis sesi dan bimbingan refleks.
+• Sokongan pilihan untuk kunci API peribadi (BYOK) Gemini 2.5 Flash / Flash-Lite dengan pengunduran automatik ke enjin tempatan apabila luar talian.
+
+MOD PERMAINAN & KAWALAN JANGAN GANGGU
+• Kosongkan cache memori proses latar belakang sebelum melancarkan permainan dan senyapkan pemberitahuan secara automatik melalui Jangan Ganggu.
+
+PELATIH REFLEKS & SASARAN
+• Panaskan badan sebelum perlawanan kompetitif dengan latihan Kelajuan Reaksi dan Blitz 12 Sasaran lengkap dengan carta kemajuan.
+
+PELANCAR PERMAINAN, PRIVASI & AWAN PILIHAN
+• Pengesanan automatik permainan dipasang, tag tersuai, pemprosesan tempatan pada peranti, sandaran JSON dan penyegerakan awan Firebase Firestore pilihan."""
+    ),
+    (
+        "uk",
+        "Ukrainian",
+        "PlayVitals: Ігровий HUD і Пінг",
+        "Плаваючий ігровий HUD у реальному часі, вимірювач пінгу, тренажер реакції та ШІ.",
+        """PlayVitals — це монітор ігрової телеметрії, плаваючий HUD та помічник із продуктивності, створений для відстеження показників пристрою в реальному часі, аналізу стабільності сесій та тренування швидкості реакції.
+
+ПЛАВАЮЧИЙ ІГРОВИЙ HUD У РЕАЛЬНОМУ ЧАСІ
+• Контролюйте показники системи поверх будь-якої гри за допомогою рухомої панелі.
+• Відстежуйте вільну ОЗП (RAM), мережеву затримку (пінг) із графіком хвилі за 2 хвилини, температуру батареї та частоту оновлення екрана (Гц).
+• 5 візуальних тем оформлення, налаштування прозорості, компактний і розгорнутий режими.
+• Автоматичний еко-обмежувач 60 Гц при зниженні заряду батареї нижче заданого порогу.
+
+ЗВІТИ ПІСЛЯ СЕСІЙ ТА ЕКСПОРТ У PDF / JSON
+• Автоматичне збереження підсумків телеметрії після кожної ігрової сесії.
+• Оцінка стабільності пінгу, запасу пам’яті, термоконтролю та загальний бал сесії (0–100).
+• Графіки трендів ОЗП і температури, а також експорт звітів у формати PDF або JSON.
+
+ГІД ІЗ ГРАФІКИ (GFX) ТА РОЗУМНИЙ ШІ-ТРЕНЕР
+• Рекомендації щодо налаштувань графіки (масштаб роздільної здатності, цільовий FPS, тіні) на основі реальних характеристик вашого пристрою.
+• Вбудований локальний розумний рушій миттєво виконує діагностику обладнання та аналіз сесій без інтернету.
+• Опціональна підтримка власного ключа (BYOK) Gemini 2.5 Flash / Flash-Lite з автоматичним перемиканням на локальний рушій офлайн.
+
+ІГРОВИЙ РЕЖИМ І «НЕ ТУРБУВАТИ»
+• Очищення фонового кешу пам’яті перед запуском ігор та автоматичне вимкнення звуку сповіщень у режимі «Не турбувати».
+
+ТРЕНАЖЕР РЕАКЦІЇ ТА ВЛУЧНОСТІ
+• Розминайтеся перед рейтинговими матчами у вправах «Швидкість реакції» та «Бліц по 12 цілях» із графіком прогресу.
+
+ІГРОВИЙ ЛАУНЧЕР, ПРИВАТНІСТЬ І ХМАРА
+• Автовизначення встановлених ігор, власні теги, локальна обробка даних на пристрої, резервне копіювання у JSON та опціональна синхронізація з Firebase Firestore."""
+    ),
+]
+
+PROHIBITED_WORDS = re.compile(r"\b(free|100%\s*free|best|#1|top|new)\b", re.IGNORECASE)
+
+
+def validate_and_write():
+    for code, lang, title, short_desc, full_desc in STORE_LISTINGS:
+        if len(title) > 30:
+            raise ValueError(f"[{code}] Title too long ({len(title)} > 30): {title}")
+        if len(short_desc) > 80:
+            raise ValueError(f"[{code}] Short desc too long ({len(short_desc)} > 80): {short_desc}")
+        if len(full_desc) > 4000:
+            raise ValueError(f"[{code}] Full desc too long ({len(full_desc)} > 4000)")
+        if PROHIBITED_WORDS.search(title):
+            raise ValueError(f"[{code}] Prohibited buzzword in title: {title}")
+
+    with open("store_listing.csv", "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, quoting=csv.QUOTE_ALL, lineterminator="\n")
+        writer.writerow(["Language Code", "Language", "App Title", "Short Description", "Full Description"])
+        for row in STORE_LISTINGS:
+            writer.writerow(row)
+    print(f"Successfully generated store_listing.csv for {len(STORE_LISTINGS)} locales.")
+
 
 if __name__ == "__main__":
-    generate_csv()
+    validate_and_write()

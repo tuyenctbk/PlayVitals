@@ -2,6 +2,7 @@ package com.example.data.repository
 
 import android.content.Context
 import android.util.Log
+import com.example.R
 import com.example.data.model.GameItem
 import com.example.data.model.GameSession
 import com.example.data.model.HudSettings
@@ -159,10 +160,10 @@ class FirestoreSyncRepository(private val context: Context) {
 
             val restoredSessions = sessionsRaw.mapNotNull { map ->
                 val pkg = map["packageName"] as? String ?: return@mapNotNull null
-                val title = map["gameTitle"] as? String ?: "Game"
-                val startTime = (map["startTime"] as? Number)?.toLong() ?: System.currentTimeMillis()
-                val duration = (map["durationMillis"] as? Number)?.toLong() ?: 60000L
-                val overall = ((map["overallScore"] as? Number)?.toInt()) ?: 80
+                val title = map["gameTitle"] as? String ?: context.getString(R.string.active_game_default)
+                val startTime = (map["startTime"] as? Number)?.toLong() ?: 0L
+                val duration = (map["durationMillis"] as? Number)?.toLong() ?: 0L
+                val overall = (map["overallScore"] as? Number)?.toInt() ?: 0
 
                 GameSession(
                     id = (map["id"] as? Number)?.toLong() ?: 0L,
@@ -170,15 +171,15 @@ class FirestoreSyncRepository(private val context: Context) {
                     gameTitle = title,
                     startTime = startTime,
                     durationMillis = duration,
-                    avgLatencyMs = ((map["avgLatencyMs"] as? Number)?.toInt()) ?: 35,
-                    pingJitterMs = ((map["pingJitterMs"] as? Number)?.toInt()) ?: 8,
-                    minFreeRamPercent = ((map["minFreeRamPercent"] as? Number)?.toInt()) ?: 50,
-                    peakBatteryTempC = ((map["peakBatteryTempC"] as? Number)?.toFloat()) ?: 28.0f,
+                    avgLatencyMs = (map["avgLatencyMs"] as? Number)?.toInt() ?: 0,
+                    pingJitterMs = (map["pingJitterMs"] as? Number)?.toInt() ?: 0,
+                    minFreeRamPercent = (map["minFreeRamPercent"] as? Number)?.toInt() ?: 0,
+                    peakBatteryTempC = (map["peakBatteryTempC"] as? Number)?.toFloat() ?: 0f,
                     overallScore = overall,
-                    pingScore = ((map["pingScore"] as? Number)?.toInt()) ?: 80,
-                    memoryScore = ((map["memoryScore"] as? Number)?.toInt()) ?: 80,
-                    tempScore = ((map["tempScore"] as? Number)?.toInt()) ?: 80,
-                    summaryText = map["summaryText"] as? String ?: "Restored session."
+                    pingScore = (map["pingScore"] as? Number)?.toInt() ?: 0,
+                    memoryScore = (map["memoryScore"] as? Number)?.toInt() ?: 0,
+                    tempScore = (map["tempScore"] as? Number)?.toInt() ?: 0,
+                    summaryText = map["summaryText"] as? String ?: ""
                 )
             }
 
@@ -200,10 +201,10 @@ class FirestoreSyncRepository(private val context: Context) {
 
             snapshot.documents.mapNotNull { doc ->
                 val pkg = doc.getString("packageName") ?: return@mapNotNull null
-                val title = doc.getString("gameTitle") ?: "Game"
-                val startTime = doc.getLong("startTime") ?: System.currentTimeMillis()
-                val duration = doc.getLong("durationMillis") ?: 60000L
-                val overall = (doc.getLong("overallScore") ?: 80L).toInt()
+                val title = doc.getString("gameTitle") ?: context.getString(R.string.active_game_default)
+                val startTime = doc.getLong("startTime") ?: 0L
+                val duration = doc.getLong("durationMillis") ?: 0L
+                val overall = (doc.getLong("overallScore") ?: 0L).toInt()
                 val sessionDocId = doc.id.toLongOrNull() ?: 0L
 
                 GameSession(
@@ -212,15 +213,15 @@ class FirestoreSyncRepository(private val context: Context) {
                     gameTitle = title,
                     startTime = startTime,
                     durationMillis = duration,
-                    avgLatencyMs = (doc.getLong("avgLatencyMs") ?: 35L).toInt(),
-                    pingJitterMs = 8,
-                    minFreeRamPercent = (doc.getLong("minFreeRamPercent") ?: 50L).toInt(),
-                    peakBatteryTempC = (doc.getDouble("peakBatteryTempC") ?: 28.0).toFloat(),
+                    avgLatencyMs = (doc.getLong("avgLatencyMs") ?: 0L).toInt(),
+                    pingJitterMs = (doc.getLong("pingJitterMs") ?: 0L).toInt(),
+                    minFreeRamPercent = (doc.getLong("minFreeRamPercent") ?: 0L).toInt(),
+                    peakBatteryTempC = (doc.getDouble("peakBatteryTempC") ?: 0.0).toFloat(),
                     overallScore = overall,
-                    pingScore = (doc.getLong("pingScore") ?: 80L).toInt(),
-                    memoryScore = (doc.getLong("memoryScore") ?: 80L).toInt(),
-                    tempScore = (doc.getLong("tempScore") ?: 80L).toInt(),
-                    summaryText = doc.getString("summaryText") ?: "Synced session record."
+                    pingScore = (doc.getLong("pingScore") ?: 0L).toInt(),
+                    memoryScore = (doc.getLong("memoryScore") ?: 0L).toInt(),
+                    tempScore = (doc.getLong("tempScore") ?: 0L).toInt(),
+                    summaryText = doc.getString("summaryText") ?: ""
                 )
             }
         } catch (e: Exception) {

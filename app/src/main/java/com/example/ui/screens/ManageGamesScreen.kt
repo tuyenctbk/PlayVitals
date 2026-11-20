@@ -34,16 +34,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.annotation.StringRes
 import com.example.R
 import com.example.data.model.GameItem
 import com.example.ui.components.GameIconBadge
 import com.example.ui.theme.*
 import com.example.viewmodel.PlayVitalsViewModel
 
-private enum class LibraryFilter(val label: String) {
-    ALL("All"),
-    AUTO_DETECTED("Games"),
-    ON_SHELF("On Shelf")
+private enum class LibraryFilter(@param:StringRes val labelRes: Int) {
+    ALL(R.string.filter_all),
+    AUTO_DETECTED(R.string.filter_detected_games),
+    ON_SHELF(R.string.filter_on_shelf)
 }
 
 @Composable
@@ -99,7 +100,7 @@ fun ManageGamesScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back_cd),
                         tint = TextPrimary
                     )
                 }
@@ -114,7 +115,11 @@ fun ManageGamesScreen(
                         letterSpacing = 0.8.sp
                     )
                     Text(
-                        text = "$onShelfCount on shelf • ${allGames.size.coerceAtLeast(scannedCount)} installed",
+                        text = stringResource(
+                            R.string.manage_games_count_fmt,
+                            onShelfCount,
+                            allGames.size.coerceAtLeast(scannedCount)
+                        ),
                         color = AdaptivePositive,
                         fontFamily = TelemetryMonoFontFamily,
                         fontSize = 10.sp,
@@ -140,7 +145,7 @@ fun ManageGamesScreen(
                 } else {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Scan Device Apps",
+                        contentDescription = stringResource(R.string.scan_device_apps_cd),
                         tint = AdaptivePositive
                     )
                 }
@@ -217,7 +222,7 @@ fun ManageGamesScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Clear search",
+                            contentDescription = stringResource(R.string.clear_search_cd),
                             tint = TextSecondary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -266,7 +271,7 @@ fun ManageGamesScreen(
                         .tvFocusHighlight(shape = RoundedCornerShape(20.dp))
                 ) {
                     Text(
-                        text = "${filter.label} ($count)",
+                        text = "${stringResource(filter.labelRes)} ($count)",
                         color = if (isSelected) AdaptivePositive else TextSecondary,
                         fontSize = 11.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
@@ -298,7 +303,11 @@ fun ManageGamesScreen(
                         modifier = Modifier.size(34.dp)
                     )
                     Text(
-                        text = if (searchQuery.isNotBlank()) "No apps match \"$searchQuery\"" else "No apps in this filter",
+                        text = if (searchQuery.isNotBlank()) {
+                            stringResource(R.string.no_apps_match_query_fmt, searchQuery)
+                        } else {
+                            stringResource(R.string.no_apps_in_filter)
+                        },
                         color = TextPrimary,
                         fontFamily = DisplayFontFamily,
                         fontSize = 14.sp,
@@ -306,7 +315,7 @@ fun ManageGamesScreen(
                         textAlign = TextAlign.Center
                     )
                     Text(
-                        text = "Try switching filters or tap refresh to re-scan installed packages.",
+                        text = stringResource(R.string.try_switching_filters),
                         color = TextSecondary,
                         fontSize = 12.sp,
                         textAlign = TextAlign.Center

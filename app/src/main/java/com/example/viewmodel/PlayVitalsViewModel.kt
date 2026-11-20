@@ -77,12 +77,12 @@ data class TargetPosition(
 )
 
 data class GfxRecommendation(
-    val graphicsLevel: String = "Smooth",
-    val frameRate: String = "60 fps",
-    val resolutionScale: String = "Native",
-    val shadows: String = "Soft",
-    val hardwareTier: String = "Mid-High Tier",
-    val isAnalyzing: Boolean = false
+    val graphicsLevel: String = "",
+    val frameRate: String = "",
+    val resolutionScale: String = "",
+    val shadows: String = "",
+    val hardwareTier: String = "",
+    val isAnalyzing: Boolean = true
 )
 
 data class GameModeState(
@@ -100,7 +100,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     private val deviceMonitor: DeviceMonitor
     private val launcherHelper: PlayVitalsHelper
     private val gameModeManager: GameModeManager
-    private val geminiHardwareAdvisor = GeminiHardwareAdvisor()
+    private val geminiHardwareAdvisor = GeminiHardwareAdvisor(application)
 
     // Background scan state
     private val _isScanningPackageManager = MutableStateFlow(false)
@@ -613,7 +613,12 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         bestMs: Long?,
         avgMs: Long?
     ): String {
-        val label = if (drillType == ReflexDrillType.REACTION_SPEED) "Reaction Speed" else "12-Target Blitz"
+        val app = getApplication<Application>()
+        val label = if (drillType == ReflexDrillType.REACTION_SPEED) {
+            app.getString(R.string.drill_reaction_label)
+        } else {
+            app.getString(R.string.drill_blitz_label)
+        }
         return geminiHardwareAdvisor.analyzeReflexProgress(
             drillLabel = label,
             scores = scores,
@@ -632,9 +637,9 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
                 hudSettings = _hudSettings.value
             )
             _exportStatusMessage.value = if (file != null) {
-                "Backup ready: ${allSessions.value.size} sessions & HUD settings exported."
+                context.getString(R.string.backup_ready_fmt, allSessions.value.size)
             } else {
-                "Unable to create backup file."
+                context.getString(R.string.backup_failed)
             }
             delay(4000)
             _exportStatusMessage.value = null
@@ -848,6 +853,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             _gfxRecommendation.value = _gfxRecommendation.value.copy(isAnalyzing = true)
             delay(500)
 
+            val app = getApplication<Application>()
             val stats = deviceMonitor.readCurrentStats(_liveStats.value.networkLatencyMs)
             _liveStats.value = stats
 
@@ -858,31 +864,31 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             val result = when {
                 ramGb >= 7.0 && cores >= 8 -> {
                     GfxRecommendation(
-                        graphicsLevel = "Ultra / Extreme",
-                        frameRate = if (refreshHz >= 90) "$refreshHz fps" else "60 fps",
-                        resolutionScale = "Native",
-                        shadows = "Dynamic (High)",
-                        hardwareTier = "Flagship Tier",
+                        graphicsLevel = app.getString(R.string.gfx_quality_ultra),
+                        frameRate = app.getString(R.string.gfx_fps_value_fmt, if (refreshHz >= 90) refreshHz else 60),
+                        resolutionScale = app.getString(R.string.gfx_scale_native),
+                        shadows = app.getString(R.string.gfx_shadows_dynamic),
+                        hardwareTier = app.getString(R.string.gfx_tier_flagship),
                         isAnalyzing = false
                     )
                 }
                 ramGb >= 4.0 && cores >= 6 -> {
                     GfxRecommendation(
-                        graphicsLevel = "Balanced / HD",
-                        frameRate = "60 fps",
-                        resolutionScale = "Native",
-                        shadows = "Soft",
-                        hardwareTier = "Mid-High Tier",
+                        graphicsLevel = app.getString(R.string.gfx_quality_balanced),
+                        frameRate = app.getString(R.string.gfx_fps_value_fmt, 60),
+                        resolutionScale = app.getString(R.string.gfx_scale_native),
+                        shadows = app.getString(R.string.gfx_shadows_soft),
+                        hardwareTier = app.getString(R.string.gfx_tier_mid_high),
                         isAnalyzing = false
                     )
                 }
                 else -> {
                     GfxRecommendation(
-                        graphicsLevel = "Smooth",
-                        frameRate = "30 fps",
-                        resolutionScale = "Lower one step",
-                        shadows = "Off",
-                        hardwareTier = "Standard Tier",
+                        graphicsLevel = app.getString(R.string.gfx_quality_smooth),
+                        frameRate = app.getString(R.string.gfx_fps_value_fmt, 30),
+                        resolutionScale = app.getString(R.string.gfx_scale_lower),
+                        shadows = app.getString(R.string.gfx_shadows_off),
+                        hardwareTier = app.getString(R.string.gfx_tier_standard),
                         isAnalyzing = false
                     )
                 }
@@ -925,19 +931,31 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         } else {
             0
         }
+        val app = getApplication<Application>()
         val minRam = simMinRam.coerceAtMost(_liveStats.value.freeRamPercent)
         val peakTemp = maxOf(simPeakTemp, _liveStats.value.batteryTempC)
 
-        val pingScore = if (avgLatency <= 0) 50 else (100 - (avgLatency - 20) * 0.45 - jitter * 0.5).roundToInt().coerceIn(20, 100)
+        val pingScore = if (avgLatency <= 0) 0 else (100 - (avgLatency - 20) * 0.45 - jitter * 0.5).roundToInt().coerceIn(20, 100)
         val memScore = (minRam * 1.8).roundToInt().coerceIn(25, 100)
-        val tempScore = (100 - (peakTemp - 25) * 4).roundToInt().coerceIn(20, 100)
-        val overall = ((pingScore + memScore + tempScore) / 3.0).roundToInt()
+        val tempScore = if (peakTemp <= 0f) 0 else (100 - (peakTemp - 25) * 4).roundToInt().coerceIn(20, 100)
+        val overall = buildList {
+            add(memScore)
+            if (pingScore > 0) add(pingScore)
+            if (tempScore > 0) add(tempScore)
+        }.average().roundToInt()
 
         val summary = buildString {
-            if (minRam >= 40) append("Free memory stayed comfortable the whole session. ")
-            else append("Memory tightened slightly during intense rendering. ")
-            if (peakTemp <= 34f) append("Battery temperature stayed normal.")
-            else append("Battery warmed up under graphics load.")
+            when {
+                minRam >= 40 -> append(app.getString(R.string.session_mem_comfortable))
+                minRam >= 25 -> append(app.getString(R.string.session_mem_moderate))
+                else -> append(app.getString(R.string.session_mem_tight))
+            }
+            append(" ")
+            when {
+                peakTemp <= 0f -> append(app.getString(R.string.session_temp_na))
+                peakTemp <= 34f -> append(app.getString(R.string.session_temp_cool))
+                else -> append(app.getString(R.string.session_temp_warm))
+            }
         }
 
         val session = GameSession(
@@ -1018,10 +1036,10 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
                 _reactionState.value = ReactionState.RESULT
 
                 val rank = when {
-                    elapsedMs < 200 -> "Godlike"
-                    elapsedMs < 250 -> "Pro"
-                    elapsedMs < 320 -> "Solid"
-                    else -> "Casual"
+                    elapsedMs < 200 -> "GODLIKE"
+                    elapsedMs < 250 -> "PRO"
+                    elapsedMs < 320 -> "SOLID"
+                    else -> "CASUAL"
                 }
 
                 viewModelScope.launch(Dispatchers.IO) {
@@ -1098,9 +1116,9 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
                         drillType = "TARGET_BLITZ",
                         scoreValueMs = totalTime,
                         rankBadge = when {
-                            totalTime < 4500 -> "Legendary"
-                            totalTime < 7000 -> "Pro"
-                            else -> "Solid"
+                            totalTime < 4500 -> "LEGENDARY"
+                            totalTime < 7000 -> "PRO"
+                            else -> "SOLID"
                         }
                     )
                 )

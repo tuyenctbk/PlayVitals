@@ -17,7 +17,7 @@ data class GameItem(
     val minRamRecorded: Int = 0,
     val peakTempRecorded: Float = 0f,
     val avgLatencyRecorded: Int = 0,
-    val screenRefreshRate: Int = 60,
+    val screenRefreshRate: Int = 0,
     val isHudEnabled: Boolean = true,
     val tagsCsv: String = ""
 ) {

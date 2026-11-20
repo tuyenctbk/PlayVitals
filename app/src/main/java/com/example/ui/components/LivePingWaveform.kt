@@ -51,13 +51,15 @@ fun LivePingWaveform(
     val maxPingVal = if (points.isNotEmpty()) points.maxOrNull() ?: currentPingMs else currentPingMs
     val avgPing = if (points.isNotEmpty()) points.sum() / points.size else currentPingMs
 
-    val (qualityLabel, targetQualityColor) = when {
-        currentPingMs <= 0 -> "OFFLINE" to CriticalRed
-        currentPingMs <= 45 -> "EXCELLENT" to StatusGreen
-        currentPingMs <= 85 -> "GOOD" to AccentLavender
-        currentPingMs <= 130 -> "MODERATE" to WarningOrange
-        else -> "HIGH JITTER" to CriticalRed
+    val (qualityLabelRes, targetQualityColor) = when {
+        currentPingMs <= 0 -> R.string.ping_quality_offline to CriticalRed
+        currentPingMs <= 45 -> R.string.ping_quality_excellent to StatusGreen
+        currentPingMs <= 85 -> R.string.ping_quality_good to AccentLavender
+        currentPingMs <= 130 -> R.string.ping_quality_moderate to WarningOrange
+        else -> R.string.ping_quality_high_jitter to CriticalRed
     }
+    val qualityLabel = stringResource(qualityLabelRes)
+    val unavailableText = stringResource(R.string.val_unavailable)
 
     val qualityColor by animateColorAsState(
         targetValue = targetQualityColor,
@@ -140,7 +142,7 @@ fun LivePingWaveform(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (currentPingMs > 0) "$currentPingMs ms" else "-- ms",
+                        text = if (currentPingMs > 0) stringResource(R.string.unit_ms_fmt, currentPingMs) else unavailableText,
                         color = qualityColor,
                         fontFamily = TelemetryMonoFontFamily,
                         fontSize = 15.sp,
@@ -163,7 +165,7 @@ fun LivePingWaveform(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Measuring network latency in real-time...",
+                            text = stringResource(R.string.measuring_network_latency),
                             color = TextTertiary,
                             fontSize = 11.sp
                         )
@@ -275,10 +277,26 @@ fun LivePingWaveform(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                TelemetryStatChip(label = "MIN", value = if (minPing > 0) "${minPing}ms" else "--", valueColor = StatusGreen)
-                TelemetryStatChip(label = "AVG", value = if (avgPing > 0) "${avgPing}ms" else "--", valueColor = AdaptiveAccent)
-                TelemetryStatChip(label = "MAX", value = if (maxPingVal > 0) "${maxPingVal}ms" else "--", valueColor = if (maxPingVal > 120) WarningOrange else TextPrimary)
-                TelemetryStatChip(label = "LOSS", value = String.format("%.1f%%", packetLossPercent), valueColor = lossColor)
+                TelemetryStatChip(
+                    label = stringResource(R.string.ping_min_label),
+                    value = if (minPing > 0) stringResource(R.string.unit_ms_compact_fmt, minPing) else unavailableText,
+                    valueColor = StatusGreen
+                )
+                TelemetryStatChip(
+                    label = stringResource(R.string.ping_avg_label),
+                    value = if (avgPing > 0) stringResource(R.string.unit_ms_compact_fmt, avgPing) else unavailableText,
+                    valueColor = AdaptiveAccent
+                )
+                TelemetryStatChip(
+                    label = stringResource(R.string.ping_max_label),
+                    value = if (maxPingVal > 0) stringResource(R.string.unit_ms_compact_fmt, maxPingVal) else unavailableText,
+                    valueColor = if (maxPingVal > 120) WarningOrange else TextPrimary
+                )
+                TelemetryStatChip(
+                    label = stringResource(R.string.ping_loss_label),
+                    value = String.format(java.util.Locale.getDefault(), "%.1f%%", packetLossPercent),
+                    valueColor = lossColor
+                )
             }
         }
     }

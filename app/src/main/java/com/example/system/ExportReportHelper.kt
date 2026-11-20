@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
+import com.example.R
 import com.example.data.model.GameItem
 import com.example.data.model.GameSession
 import com.example.data.model.HudSettings
@@ -59,7 +60,7 @@ object ExportReportHelper {
             FileOutputStream(file).use { out ->
                 out.write(jsonContent.toByteArray())
             }
-            shareFile(context, file, "application/json", "Export Session Report (JSON)")
+            shareFile(context, file, "application/json", context.getString(R.string.export_json_title))
             file
         } catch (e: Exception) {
             e.printStackTrace()
@@ -117,7 +118,7 @@ object ExportReportHelper {
             FileOutputStream(file).use { out ->
                 out.write(root.toString(2).toByteArray())
             }
-            shareFile(context, file, "application/json", "Export PlayVitals Backup")
+            shareFile(context, file, "application/json", context.getString(R.string.export_backup_title))
             file
         } catch (e: Exception) {
             e.printStackTrace()
@@ -161,40 +162,50 @@ object ExportReportHelper {
             }
 
             var y = 56f
-            canvas.drawText("PLAYVITALS PERFORMANCE REPORT", 40f, y, titlePaint)
+            canvas.drawText(context.getString(R.string.pdf_report_header), 40f, y, titlePaint)
             y += 26f
-            canvas.drawText("Game: ${session.gameTitle} (${session.packageName})", 40f, y, subtitlePaint)
+            canvas.drawText(context.getString(R.string.pdf_game_fmt, session.gameTitle, session.packageName), 40f, y, subtitlePaint)
             y += 20f
 
             val mins = (session.durationMillis / 60000L).coerceAtLeast(1)
             val dateText = SimpleDateFormat("MMM d, yyyy • h:mm a", Locale.getDefault()).format(Date(session.startTime))
-            canvas.drawText("Date: $dateText   |   Duration: $mins min", 40f, y, bodyPaint)
+            canvas.drawText(context.getString(R.string.pdf_date_duration_fmt, dateText, mins), 40f, y, bodyPaint)
             y += 18f
             canvas.drawLine(40f, y, 555f, y, dividerPaint)
             y += 28f
 
-            canvas.drawText("OVERALL SCORE: ${session.overallScore} / 100", 40f, y, accentPaint)
+            canvas.drawText(context.getString(R.string.pdf_overall_score_fmt, session.overallScore), 40f, y, accentPaint)
             y += 30f
 
-            canvas.drawText("PERFORMANCE BREAKDOWN", 40f, y, subtitlePaint)
+            canvas.drawText(context.getString(R.string.pdf_perf_breakdown), 40f, y, subtitlePaint)
             y += 22f
-            canvas.drawText("• Ping Stability: ${session.pingScore} / 100", 56f, y, bodyPaint)
+            canvas.drawText(context.getString(R.string.pdf_ping_stability_fmt, session.pingScore), 56f, y, bodyPaint)
             y += 18f
-            canvas.drawText("• Free Memory Headroom: ${session.memoryScore} / 100", 56f, y, bodyPaint)
+            canvas.drawText(context.getString(R.string.pdf_memory_headroom_fmt, session.memoryScore), 56f, y, bodyPaint)
             y += 18f
-            canvas.drawText("• Thermal Control: ${session.tempScore} / 100", 56f, y, bodyPaint)
+            canvas.drawText(context.getString(R.string.pdf_thermal_control_fmt, session.tempScore), 56f, y, bodyPaint)
             y += 30f
 
-            canvas.drawText("TELEMETRY READINGS", 40f, y, subtitlePaint)
+            canvas.drawText(context.getString(R.string.pdf_telemetry_readings), 40f, y, subtitlePaint)
             y += 22f
-            canvas.drawText("• Average Network Latency: ${session.avgLatencyMs} ms (Jitter: ${session.pingJitterMs} ms)", 56f, y, bodyPaint)
+            val latencyLine = if (session.avgLatencyMs > 0) {
+                context.getString(R.string.pdf_avg_latency_fmt, session.avgLatencyMs, session.pingJitterMs)
+            } else {
+                context.getString(R.string.pdf_latency_unavailable)
+            }
+            canvas.drawText(latencyLine, 56f, y, bodyPaint)
             y += 18f
-            canvas.drawText("• Minimum Free RAM: ${session.minFreeRamPercent}%", 56f, y, bodyPaint)
+            canvas.drawText(context.getString(R.string.pdf_min_ram_fmt, session.minFreeRamPercent), 56f, y, bodyPaint)
             y += 18f
-            canvas.drawText("• Peak Battery Temperature: ${String.format("%.1f°C", session.peakBatteryTempC)}", 56f, y, bodyPaint)
+            val tempLine = if (session.peakBatteryTempC > 0f) {
+                context.getString(R.string.pdf_peak_temp_fmt, String.format(Locale.getDefault(), "%.1f", session.peakBatteryTempC))
+            } else {
+                context.getString(R.string.pdf_peak_temp_unavailable)
+            }
+            canvas.drawText(tempLine, 56f, y, bodyPaint)
             y += 30f
 
-            canvas.drawText("SESSION SUMMARY", 40f, y, subtitlePaint)
+            canvas.drawText(context.getString(R.string.pdf_session_summary), 40f, y, subtitlePaint)
             y += 20f
             drawWrappedText(canvas, session.summaryText, 56f, y, 495f, 18f, bodyPaint)
 
@@ -208,7 +219,7 @@ object ExportReportHelper {
             }
             pdfDocument.close()
 
-            shareFile(context, file, "application/pdf", "Export Session Report (PDF)")
+            shareFile(context, file, "application/pdf", context.getString(R.string.export_pdf_title))
             file
         } catch (e: Exception) {
             e.printStackTrace()

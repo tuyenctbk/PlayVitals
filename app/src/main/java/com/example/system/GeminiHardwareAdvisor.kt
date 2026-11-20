@@ -1,7 +1,10 @@
 package com.example.system
 
+import android.content.Context
 import android.util.Log
+import androidx.annotation.StringRes
 import com.example.BuildConfig
+import com.example.R
 import com.example.data.model.GameItem
 import com.example.data.model.GameSession
 import com.example.data.model.ReflexScore
@@ -20,36 +23,39 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 enum class AiEngineMode(
-    val displayName: String,
-    val badgeLabel: String,
-    val description: String
+    @param:StringRes val displayNameRes: Int,
+    @param:StringRes val badgeLabelRes: Int,
+    @param:StringRes val descriptionRes: Int
 ) {
     LOCAL_SMART(
-        displayName = "On-Device Smart Engine",
-        badgeLabel = "ON-DEVICE FREE",
-        description = "100% free & offline. Uses your hardware specs, thermal headroom, and recorded Room session trends."
+        displayNameRes = R.string.ai_mode_local_name,
+        badgeLabelRes = R.string.ai_mode_local_badge,
+        descriptionRes = R.string.ai_mode_local_desc
     ),
     BYOK_GEMINI(
-        displayName = "BYOK Gemini Cloud",
-        badgeLabel = "BYOK GEMINI",
-        description = "Uses your personal Google AI Studio Gemini API key. Automatically falls back on-device if rate-limited or offline."
+        displayNameRes = R.string.ai_mode_byok_name,
+        badgeLabelRes = R.string.ai_mode_byok_badge,
+        descriptionRes = R.string.ai_mode_byok_desc
     )
 }
 
 enum class ByokModelTier(
     val modelId: String,
-    val displayName: String,
-    val quotaNote: String
+    @param:StringRes val displayNameRes: Int,
+    @param:StringRes val shortNameRes: Int,
+    @param:StringRes val quotaNoteRes: Int
 ) {
     FLASH_LITE(
         modelId = "gemini-2.5-flash-lite",
-        displayName = "Gemini 2.5 Flash-Lite",
-        quotaNote = "Lowest token & RPM usage (recommended for free tier)"
+        displayNameRes = R.string.byok_tier_flash_lite_name,
+        shortNameRes = R.string.byok_tier_flash_lite_short,
+        quotaNoteRes = R.string.byok_tier_flash_lite_quota
     ),
     FLASH(
         modelId = "gemini-2.5-flash",
-        displayName = "Gemini 2.5 Flash",
-        quotaNote = "Deeper reasoning & diagnostics"
+        displayNameRes = R.string.byok_tier_flash_name,
+        shortNameRes = R.string.byok_tier_flash_short,
+        quotaNoteRes = R.string.byok_tier_flash_quota
     )
 }
 
@@ -91,7 +97,7 @@ private data class CachedAiEntry(
     val timestampMs: Long
 )
 
-class GeminiHardwareAdvisor {
+class GeminiHardwareAdvisor(private val context: Context) {
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
@@ -112,11 +118,12 @@ class GeminiHardwareAdvisor {
         sessions: List<GameSession> = emptyList(),
         config: AiEngineConfig = AiEngineConfig()
     ): AiAdviceResult = withContext(Dispatchers.IO) {
+        val localBadge = context.getString(AiEngineMode.LOCAL_SMART.badgeLabelRes)
         val localResult = buildLocalHardwareAdvice(stats, targetGame, sessions)
         if (config.mode == AiEngineMode.LOCAL_SMART) {
             return@withContext AiAdviceResult(
                 text = localResult,
-                sourceLabel = AiEngineMode.LOCAL_SMART.badgeLabel,
+                sourceLabel = localBadge,
                 isFromCloud = false
             )
         }
@@ -125,10 +132,10 @@ class GeminiHardwareAdvisor {
         if (apiKey.isBlank()) {
             return@withContext AiAdviceResult(
                 text = localResult,
-                sourceLabel = AiEngineMode.LOCAL_SMART.badgeLabel,
+                sourceLabel = localBadge,
                 isFromCloud = false,
                 isFallback = true,
-                fallbackReason = "No Gemini BYOK key configured — showing On-Device Smart Engine analysis."
+                fallbackReason = context.getString(R.string.ai_fallback_no_key)
             )
         }
 
@@ -144,24 +151,27 @@ class GeminiHardwareAdvisor {
             "Scope: System-wide gaming profile (Recent Avg Session Score: ${recentAvgScore ?: "N/A"})"
         }
 
+        val refreshStr = if (stats.screenRefreshRateHz > 0) "${stats.screenRefreshRateHz} Hz" else "N/A"
+        val resStr = stats.screenResolution.ifBlank { "N/A" }
+        val responseLang = Locale.getDefault().displayLanguage
         val prompt = """
             You are an Android Mobile Gaming Performance Engineer.
             Analyze these real device vitals and history:
             - Hardware/GPU: ${stats.gpuRenderer}
-            - CPU Cores: ${stats.cpuCores} | Display: ${stats.screenResolution} @ ${stats.screenRefreshRateHz} Hz
+            - CPU Cores: ${stats.cpuCores} | Display: $resStr @ $refreshStr
             - RAM: $ramGb GB total (${stats.freeRamPercent}% currently free)
             - Battery: ${stats.batteryLevel}% (Temp: ${if (stats.batteryTempC > 0f) String.format(Locale.US, "%.1f°C", stats.batteryTempC) else "sensor N/A"}, charging=${stats.isCharging})
             - Network: ${if (stats.networkLatencyMs > 0) "${stats.networkLatencyMs}ms RTT" else "offline/idle"}, loss ${String.format(Locale.US, "%.0f%%", stats.packetLossPercent)}
             - $gameContext
 
-            Reply in 4 concise, plain-text bullet points starting with '• ' (no markdown **bold** or # headers):
+            Respond in $responseLang in 4 concise, plain-text bullet points starting with '• ' (no markdown **bold** or # headers):
             • Graphics & Render Scale
             • Frame Rate Cap & Thermal Plan
             • Memory & Background Pipeline
             • Session / Network Tip
         """.trimIndent()
 
-        val cacheKey = "hw:${targetGame?.packageName ?: "all"}:${config.modelTier.modelId}:${stats.freeRamPercent / 10}:${stats.batteryTempC.roundToInt() / 2}"
+        val cacheKey = "hw:${Locale.getDefault().language}:${targetGame?.packageName ?: "all"}:${config.modelTier.modelId}:${stats.freeRamPercent / 10}:${stats.batteryTempC.roundToInt() / 2}"
         callGeminiOrFallback(
             cacheKey = cacheKey,
             prompt = prompt,
@@ -176,11 +186,12 @@ class GeminiHardwareAdvisor {
         gameHistory: List<GameSession>,
         config: AiEngineConfig = AiEngineConfig()
     ): AiAdviceResult = withContext(Dispatchers.IO) {
+        val localBadge = context.getString(AiEngineMode.LOCAL_SMART.badgeLabelRes)
         val localBrief = buildLocalSessionBrief(session, gameHistory)
         if (config.mode == AiEngineMode.LOCAL_SMART) {
             return@withContext AiAdviceResult(
                 text = localBrief,
-                sourceLabel = AiEngineMode.LOCAL_SMART.badgeLabel,
+                sourceLabel = localBadge,
                 isFromCloud = false
             )
         }
@@ -189,32 +200,36 @@ class GeminiHardwareAdvisor {
         if (apiKey.isBlank()) {
             return@withContext AiAdviceResult(
                 text = localBrief,
-                sourceLabel = AiEngineMode.LOCAL_SMART.badgeLabel,
+                sourceLabel = localBadge,
                 isFromCloud = false,
                 isFallback = true,
-                fallbackReason = "Add a Gemini BYOK key for cloud generative coaching — showing On-Device Coach."
+                fallbackReason = context.getString(R.string.ai_fallback_no_key_session)
             )
         }
 
         val mins = (session.durationMillis / 60000L).coerceAtLeast(1)
+        val refreshStr = if (stats.screenRefreshRateHz > 0) "${stats.screenRefreshRateHz} Hz" else "N/A"
+        val peakTempStr = if (session.peakBatteryTempC > 0f) String.format(Locale.US, "%.1f°C", session.peakBatteryTempC) else "sensor N/A"
+        val pingStr = if (session.avgLatencyMs > 0) "Avg ${session.avgLatencyMs}ms, Jitter ${session.pingJitterMs}ms" else "offline/idle"
+        val responseLang = Locale.getDefault().displayLanguage
         val prompt = """
             You are an Android Gaming Telemetry Coach reviewing a finished match.
             Game: ${session.gameTitle} (${mins}m duration)
-            Hardware: ${stats.gpuRenderer}, ${stats.cpuCores} cores, ${stats.screenRefreshRateHz} Hz
+            Hardware: ${stats.gpuRenderer}, ${stats.cpuCores} cores, $refreshStr
             Session Metrics:
             - Overall Score: ${session.overallScore}/100
-            - Ping Score: ${session.pingScore}/100 (Avg ${session.avgLatencyMs}ms, Jitter ${session.pingJitterMs}ms)
+            - Ping Score: ${session.pingScore}/100 ($pingStr)
             - Memory Score: ${session.memoryScore}/100 (Lowest Free RAM: ${session.minFreeRamPercent}%)
-            - Thermal Score: ${session.tempScore}/100 (Peak Temp: ${String.format(Locale.US, "%.1f°C", session.peakBatteryTempC)})
+            - Thermal Score: ${session.tempScore}/100 (Peak Temp: $peakTempStr)
             Prior sessions for this game: ${gameHistory.size}
 
-            Give a crisp 3-bullet plain-text post-match debrief starting with '• ' (no markdown symbols):
+            Respond in $responseLang. Give a crisp 3-bullet plain-text post-match debrief starting with '• ' (no markdown symbols):
             • Primary Bottleneck
             • What Stayed Strong
             • 2-Step Fix Before Next Match
         """.trimIndent()
 
-        val cacheKey = "session:${session.id}:${session.overallScore}:${config.modelTier.modelId}"
+        val cacheKey = "session:${Locale.getDefault().language}:${session.id}:${session.overallScore}:${config.modelTier.modelId}"
         callGeminiOrFallback(
             cacheKey = cacheKey,
             prompt = prompt,
@@ -230,13 +245,14 @@ class GeminiHardwareAdvisor {
         sessions: List<GameSession> = emptyList(),
         config: AiEngineConfig = AiEngineConfig()
     ): AiAdviceResult = withContext(Dispatchers.IO) {
+        val localBadge = context.getString(AiEngineMode.LOCAL_SMART.badgeLabelRes)
         val cleanQuestion = question.trim()
         val localAnswer = buildLocalQuestionAnswer(cleanQuestion, stats, targetGame, sessions)
 
         if (config.mode == AiEngineMode.LOCAL_SMART) {
             return@withContext AiAdviceResult(
                 text = localAnswer,
-                sourceLabel = AiEngineMode.LOCAL_SMART.badgeLabel,
+                sourceLabel = localBadge,
                 isFromCloud = false
             )
         }
@@ -244,23 +260,27 @@ class GeminiHardwareAdvisor {
         if (config.effectiveApiKey.isBlank()) {
             return@withContext AiAdviceResult(
                 text = localAnswer,
-                sourceLabel = AiEngineMode.LOCAL_SMART.badgeLabel,
+                sourceLabel = localBadge,
                 isFromCloud = false,
                 isFallback = true,
-                fallbackReason = "No Gemini BYOK key configured — answered locally."
+                fallbackReason = context.getString(R.string.ai_fallback_no_key_qa)
             )
         }
 
         val ramGb = String.format(Locale.US, "%.1f", stats.totalRamBytes / (1024.0 * 1024.0 * 1024.0))
+        val refreshStr = if (stats.screenRefreshRateHz > 0) "${stats.screenRefreshRateHz} Hz" else "N/A"
+        val tempStr = if (stats.batteryTempC > 0f) String.format(Locale.US, "%.1f°C", stats.batteryTempC) else "sensor N/A"
+        val pingStr = if (stats.networkLatencyMs > 0) "${stats.networkLatencyMs}ms" else "offline"
+        val responseLang = Locale.getDefault().displayLanguage
         val prompt = """
             You are PlayVitals AI Coach on Android.
-            Device: ${stats.gpuRenderer}, $ramGb GB RAM (${stats.freeRamPercent}% free), ${stats.cpuCores} cores, ${stats.screenRefreshRateHz} Hz, temp=${String.format(Locale.US, "%.1f°C", stats.batteryTempC)}, ping=${stats.networkLatencyMs}ms.
+            Device: ${stats.gpuRenderer}, $ramGb GB RAM (${stats.freeRamPercent}% free), ${stats.cpuCores} cores, $refreshStr, temp=$tempStr, ping=$pingStr.
             ${targetGame?.let { "Selected game: ${it.displayName} (tags=${it.tagsCsv})" } ?: ""}
             User Question: "$cleanQuestion"
-            Answer directly in 3 short plain-text sentences or '• ' bullets grounded in the user's real device numbers. No markdown stars or headers.
+            Respond in $responseLang. Answer directly in 3 short plain-text sentences or '• ' bullets grounded in the user's real device numbers. No markdown stars or headers.
         """.trimIndent()
 
-        val cacheKey = "qa:${cleanQuestion.lowercase(Locale.US)}:${targetGame?.packageName ?: "none"}:${config.modelTier.modelId}"
+        val cacheKey = "qa:${Locale.getDefault().language}:${cleanQuestion.lowercase(Locale.US)}:${targetGame?.packageName ?: "none"}:${config.modelTier.modelId}"
         callGeminiOrFallback(
             cacheKey = cacheKey,
             prompt = prompt,
@@ -277,7 +297,7 @@ class GeminiHardwareAdvisor {
         if (trimmed.length < 20) {
             return@withContext ByokKeyTestResult(
                 isValid = false,
-                message = "Key looks too short. Paste a valid Google AI Studio key starting with AIza..."
+                message = context.getString(R.string.byok_test_too_short)
             )
         }
 
@@ -303,30 +323,34 @@ class GeminiHardwareAdvisor {
                 .post(payload.toString().toRequestBody("application/json".toMediaType()))
                 .build()
 
+            val tierName = context.getString(modelTier.displayNameRes)
             client.newCall(request).execute().use { response ->
                 when {
                     response.isSuccessful -> ByokKeyTestResult(
                         isValid = true,
-                        message = "Connected to ${modelTier.displayName}! BYOK key verified."
+                        message = context.getString(R.string.byok_test_success_fmt, tierName)
                     )
                     response.code == 400 || response.code == 401 || response.code == 403 -> ByokKeyTestResult(
                         isValid = false,
-                        message = "Key rejected by Google AI (HTTP ${response.code}). Check key permissions or typos."
+                        message = context.getString(R.string.byok_test_rejected_fmt, response.code)
                     )
                     response.code == 429 -> ByokKeyTestResult(
                         isValid = true,
-                        message = "Key recognized, but rate limit / quota reached right now (HTTP 429). PlayVitals will fall back on-device automatically."
+                        message = context.getString(R.string.byok_test_rate_limited)
                     )
                     else -> ByokKeyTestResult(
                         isValid = false,
-                        message = "Unexpected response (HTTP ${response.code})."
+                        message = context.getString(R.string.byok_test_unexpected_fmt, response.code)
                     )
                 }
             }
         } catch (e: Exception) {
             ByokKeyTestResult(
                 isValid = false,
-                message = "Network error while checking key: ${e.localizedMessage ?: "Offline"}"
+                message = context.getString(
+                    R.string.byok_test_network_error_fmt,
+                    e.localizedMessage ?: context.getString(R.string.ai_offline_status)
+                )
             )
         }
     }
@@ -337,12 +361,14 @@ class GeminiHardwareAdvisor {
         config: AiEngineConfig,
         localFallbackText: String
     ): AiAdviceResult {
+        val tierName = context.getString(config.modelTier.displayNameRes)
+        val localBadge = context.getString(AiEngineMode.LOCAL_SMART.badgeLabelRes)
         val now = System.currentTimeMillis()
         responseCache[cacheKey]?.let { cached ->
             if (now - cached.timestampMs < cacheTtlMs) {
                 return AiAdviceResult(
                     text = cached.text,
-                    sourceLabel = "${config.modelTier.displayName} • Cached",
+                    sourceLabel = context.getString(R.string.ai_source_cached_fmt, tierName),
                     isFromCloud = true
                 )
             }
@@ -393,22 +419,22 @@ class GeminiHardwareAdvisor {
                         }
                         return AiAdviceResult(
                             text = cleaned,
-                            sourceLabel = "${config.modelTier.displayName} • BYOK",
+                            sourceLabel = context.getString(R.string.ai_source_byok_fmt, tierName),
                             isFromCloud = true
                         )
                     }
                 }
 
                 val reason = when (response.code) {
-                    400, 401, 403 -> "BYOK key rejected (HTTP ${response.code}) — switched to On-Device Smart Engine."
-                    429 -> "BYOK quota/rate limit reached (HTTP 429) — showing On-Device Smart Engine."
-                    in 500..599 -> "Gemini service temporarily busy (${response.code}) — showing On-Device Smart Engine."
-                    else -> "Cloud request failed (${response.code}) — showing On-Device Smart Engine."
+                    400, 401, 403 -> context.getString(R.string.ai_fallback_rejected_fmt, response.code)
+                    429 -> context.getString(R.string.ai_fallback_rate_limit)
+                    in 500..599 -> context.getString(R.string.ai_fallback_busy_fmt, response.code)
+                    else -> context.getString(R.string.ai_fallback_failed_fmt, response.code)
                 }
                 Log.w("GeminiAdvisor", reason)
                 AiAdviceResult(
                     text = localFallbackText,
-                    sourceLabel = AiEngineMode.LOCAL_SMART.badgeLabel,
+                    sourceLabel = localBadge,
                     isFromCloud = false,
                     isFallback = true,
                     fallbackReason = reason
@@ -418,10 +444,10 @@ class GeminiHardwareAdvisor {
             Log.e("GeminiAdvisor", "Gemini API request failed", e)
             AiAdviceResult(
                 text = localFallbackText,
-                sourceLabel = AiEngineMode.LOCAL_SMART.badgeLabel,
+                sourceLabel = localBadge,
                 isFromCloud = false,
                 isFallback = true,
-                fallbackReason = "Offline or timeout — showing On-Device Smart Engine."
+                fallbackReason = context.getString(R.string.ai_fallback_offline)
             )
         }
     }
@@ -448,101 +474,172 @@ class GeminiHardwareAdvisor {
         targetGame: GameItem?,
         sessions: List<GameSession>
     ): String {
+        val locale = Locale.getDefault()
         val ramGbNum = stats.totalRamBytes / (1024.0 * 1024.0 * 1024.0)
-        val ramGb = String.format(Locale.US, "%.1f", ramGbNum)
+        val ramGb = String.format(locale, "%.1f", ramGbNum)
+        val na = context.getString(R.string.val_unavailable)
+        val resText = stats.screenResolution.ifBlank { na }
+        val localCompTag = context.getString(R.string.tag_competitive)
+        val localFpsTag = context.getString(R.string.tag_fps)
+        val localMultiTag = context.getString(R.string.tag_multiplayer)
         val isCompetitive = targetGame?.tagList?.any {
             it.equals("FPS", ignoreCase = true) ||
                 it.equals("Competitive", ignoreCase = true) ||
-                it.equals("Multiplayer", ignoreCase = true)
+                it.equals("Multiplayer", ignoreCase = true) ||
+                it.equals(localFpsTag, ignoreCase = true) ||
+                it.equals(localCompTag, ignoreCase = true) ||
+                it.equals(localMultiTag, ignoreCase = true)
         } == true
 
         val scaleAdvice = when {
             isCompetitive && ramGbNum >= 6.0 ->
-                "Medium/Balanced shaders at 90% scale so frame times stay locked instead of dropping during gunfights."
+                context.getString(R.string.ai_local_scale_comp)
             ramGbNum >= 7.5 && stats.cpuCores >= 8 ->
-                "100% native resolution (${stats.screenResolution}) with High textures and Soft shadows."
+                context.getString(R.string.ai_local_scale_flagship_fmt, resText)
             ramGbNum >= 4.5 && stats.cpuCores >= 6 ->
-                "85–90% render scale (${stats.screenResolution}) with Medium textures and Low shadows."
+                context.getString(R.string.ai_local_scale_mid_fmt, resText)
             else ->
-                "75% render scale with Low shadows, MSAA off, and Foliage minimal."
+                context.getString(R.string.ai_local_scale_low)
         }
 
+        val targetHz = when {
+            stats.screenRefreshRateHz <= 0 -> na
+            isCompetitive && stats.screenRefreshRateHz >= 90 ->
+                context.getString(R.string.unit_hz_fmt, stats.screenRefreshRateHz)
+            stats.screenRefreshRateHz > 60 ->
+                "60–${context.getString(R.string.unit_hz_fmt, stats.screenRefreshRateHz)}"
+            else ->
+                context.getString(R.string.unit_hz_fmt, stats.screenRefreshRateHz)
+        }
+
+        val tempStr = if (stats.batteryTempC > 0f) String.format(locale, "%.1f", stats.batteryTempC) else na
         val thermalLine = when {
             stats.batteryTempC >= 39f && stats.isCharging ->
-                "Thermal Alert (${String.format(Locale.US, "%.1f°C", stats.batteryTempC)} while charging): unplug charger and cap FPS to 60 Hz to halt GPU throttle."
+                context.getString(R.string.ai_local_thermal_alert_charging_fmt, tempStr)
             stats.batteryTempC >= 38f ->
-                "Device is already warm (${String.format(Locale.US, "%.1f°C", stats.batteryTempC)}): step down one FPS tier (60 Hz) and drop shadows to Low."
+                context.getString(R.string.ai_local_thermal_warm_fmt, tempStr)
             stats.batteryTempC > 0f ->
-                "Thermals are cool (${String.format(Locale.US, "%.1f°C", stats.batteryTempC)}): safe to push ${if (isCompetitive && stats.screenRefreshRateHz >= 90) "${stats.screenRefreshRateHz} Hz" else "60–${stats.screenRefreshRateHz} Hz"}; enable Auto Eco Limiter below 25% battery."
+                context.getString(R.string.ai_local_thermal_cool_fmt, tempStr, targetHz)
             else ->
-                "Target ${if (ramGbNum >= 6.0) stats.screenRefreshRateHz else 60} Hz frame cap and keep Eco Refresh Limiter ready for long sessions."
+                context.getString(
+                    R.string.ai_local_thermal_unknown_fmt,
+                    if (stats.screenRefreshRateHz > 0) {
+                        context.getString(R.string.unit_hz_fmt, stats.screenRefreshRateHz)
+                    } else na
+                )
         }
 
         val ramAdvice = when {
             stats.freeRamPercent in 1..22 ->
-                "Free RAM is tight (${stats.freeRamPercent}% of $ramGb GB). Run Turbo Boost & close background browsers before launching."
+                context.getString(R.string.ai_local_ram_tight_fmt, stats.freeRamPercent, ramGb)
             else ->
-                "${stats.freeRamPercent}% of $ramGb GB RAM currently free — ample headroom for texture streaming."
+                context.getString(R.string.ai_local_ram_ample_fmt, stats.freeRamPercent, ramGb)
         }
 
         val gameHistoryLine = when {
-            targetGame != null && targetGame.sessionCount > 0 ->
-                "${targetGame.displayName} history: min ${targetGame.minRamRecorded}% free RAM, peak ${String.format(Locale.US, "%.1f°C", targetGame.peakTempRecorded)}, avg ${targetGame.avgLatencyRecorded}ms ping."
+            targetGame != null && targetGame.sessionCount > 0 -> {
+                val histTemp = if (targetGame.peakTempRecorded > 0f) {
+                    "${String.format(locale, "%.1f", targetGame.peakTempRecorded)}°C"
+                } else na
+                val histPing = if (targetGame.avgLatencyRecorded > 0) {
+                    context.getString(R.string.unit_ms_compact_fmt, targetGame.avgLatencyRecorded)
+                } else na
+                context.getString(
+                    R.string.ai_local_hist_game_fmt,
+                    targetGame.displayName,
+                    targetGame.minRamRecorded,
+                    histTemp,
+                    histPing
+                )
+            }
             sessions.isNotEmpty() -> {
                 val avgScore = sessions.take(5).map { it.overallScore }.average().roundToInt()
                 val avgPing = sessions.take(5).map { it.avgLatencyMs }.filter { it > 0 }.takeIf { it.isNotEmpty() }?.average()?.roundToInt() ?: stats.networkLatencyMs
-                "Recent 5-session average score is $avgScore/100 (avg ${avgPing}ms RTT${if (stats.packetLossPercent > 0f) ", ${String.format(Locale.US, "%.0f%%", stats.packetLossPercent)} packet loss" else ""})."
+                val pingLabel = if (avgPing > 0) context.getString(R.string.unit_ms_compact_fmt, avgPing) else na
+                val lossClause = if (stats.packetLossPercent > 0f) {
+                    context.getString(R.string.ai_local_hist_loss_fmt, String.format(locale, "%.0f", stats.packetLossPercent))
+                } else ""
+                context.getString(R.string.ai_local_hist_recent_fmt, avgScore, pingLabel, lossClause)
             }
-            else ->
-                "Live ping is ${if (stats.networkLatencyMs > 0) "${stats.networkLatencyMs}ms" else "idle"}. Keep Game HUD enabled on first launch to build per-game tuning telemetry."
+            else -> {
+                val livePing = if (stats.networkLatencyMs > 0) {
+                    context.getString(R.string.unit_ms_compact_fmt, stats.networkLatencyMs)
+                } else {
+                    context.getString(R.string.ai_idle_status)
+                }
+                context.getString(R.string.ai_local_hist_empty_fmt, livePing)
+            }
         }
 
-        return """
-            • Graphics & Scale: For ${stats.gpuRenderer}${targetGame?.let { " in ${it.displayName}" } ?: ""}, use $scaleAdvice
-            • Frame Rate & Thermals: $thermalLine
-            • Memory Pipeline: $ramAdvice
-            • Telemetry Insight: $gameHistoryLine
-        """.trimIndent()
+        val inGameClause = targetGame?.let { context.getString(R.string.ai_local_in_game_fmt, it.displayName) } ?: ""
+        return context.getString(
+            R.string.ai_local_hw_output_fmt,
+            stats.gpuRenderer.ifBlank { na },
+            inGameClause,
+            scaleAdvice,
+            thermalLine,
+            ramAdvice,
+            gameHistoryLine
+        )
     }
 
     private fun buildLocalSessionBrief(
         session: GameSession,
         gameHistory: List<GameSession>
     ): String {
-        val lowestPair = listOf(
-            "Ping stability (${session.pingScore}/100)" to session.pingScore,
-            "Memory headroom (${session.memoryScore}/100)" to session.memoryScore,
-            "Thermal control (${session.tempScore}/100)" to session.tempScore
-        ).minBy { it.second }
+        val locale = Locale.getDefault()
+        val na = context.getString(R.string.val_unavailable)
+        val candidates = buildList {
+            if (session.pingScore > 0) add(context.getString(R.string.ai_session_factor_ping_fmt, session.pingScore) to session.pingScore)
+            add(context.getString(R.string.ai_session_factor_mem_fmt, session.memoryScore) to session.memoryScore)
+            if (session.tempScore > 0) add(context.getString(R.string.ai_session_factor_temp_fmt, session.tempScore) to session.tempScore)
+        }
+        val lowestPair = candidates.minBy { it.second }
 
         val prevSession = gameHistory.firstOrNull { it.id != session.id }
         val deltaNote = if (prevSession != null) {
             val diff = session.overallScore - prevSession.overallScore
             when {
-                diff > 3 -> "Up +$diff pts vs your last ${session.gameTitle} run."
-                diff < -3 -> "Down ${kotlin.math.abs(diff)} pts vs your previous run."
-                else -> "Consistent within ±3 pts of your last run."
+                diff > 3 -> context.getString(R.string.ai_session_delta_up_fmt, diff, session.gameTitle)
+                diff < -3 -> context.getString(R.string.ai_session_delta_down_fmt, kotlin.math.abs(diff))
+                else -> context.getString(R.string.ai_session_delta_steady)
             }
         } else {
-            "Baseline session logged for ${session.gameTitle}."
+            context.getString(R.string.ai_session_delta_baseline_fmt, session.gameTitle)
         }
 
         val fixStep = when {
-            session.tempScore <= session.memoryScore && session.tempScore <= session.pingScore && session.tempScore < 75 ->
-                "Drop shadows/effects one notch and remove bulky cases or avoid charging while playing to shave 2–4°C."
-            session.memoryScore <= session.pingScore && session.memoryScore < 75 ->
-                "Enable Game Mode > Clear Memory before launching so free RAM stays above 30% during map loads."
-            session.pingScore < 75 ->
-                "High jitter (${session.pingJitterMs}ms) hurt stability — switch to 5 GHz Wi-Fi or move closer to the router before ranked matches."
-            else ->
-                "Hardware pacing looked balanced across CPU, memory, and network — you have room to test higher textures or ${session.avgLatencyMs}ms low-latency play."
+            session.tempScore in 1..74 && session.tempScore <= session.memoryScore && (session.pingScore <= 0 || session.tempScore <= session.pingScore) ->
+                context.getString(R.string.ai_session_fix_temp)
+            session.memoryScore < 75 && (session.pingScore <= 0 || session.memoryScore <= session.pingScore) ->
+                context.getString(R.string.ai_session_fix_mem)
+            session.pingScore in 1..74 ->
+                context.getString(R.string.ai_session_fix_ping_fmt, session.pingJitterMs)
+            else -> {
+                val latencyClause = if (session.avgLatencyMs > 0) {
+                    context.getString(R.string.ai_session_fix_latency_clause_fmt, session.avgLatencyMs)
+                } else ""
+                context.getString(R.string.ai_session_fix_balanced_fmt, latencyClause)
+            }
         }
 
-        return """
-            • Limiting Factor: ${lowestPair.first} pulled the run down most. $deltaNote
-            • Session Telemetry: Peak ${String.format(Locale.US, "%.1f°C", session.peakBatteryTempC)}, lowest free RAM ${session.minFreeRamPercent}%, avg ping ${session.avgLatencyMs}ms (±${session.pingJitterMs}ms jitter).
-            • Before Next Match: $fixStep
-        """.trimIndent()
+        val peakTempText = if (session.peakBatteryTempC > 0f) {
+            "${String.format(locale, "%.1f", session.peakBatteryTempC)}°C"
+        } else na
+
+        val pingText = if (session.avgLatencyMs > 0) {
+            context.getString(R.string.ai_session_ping_val_fmt, session.avgLatencyMs, session.pingJitterMs)
+        } else na
+
+        return context.getString(
+            R.string.ai_session_output_fmt,
+            lowestPair.first,
+            deltaNote,
+            peakTempText,
+            session.minFreeRamPercent,
+            pingText,
+            fixStep
+        )
     }
 
     private fun buildLocalQuestionAnswer(
@@ -551,43 +648,60 @@ class GeminiHardwareAdvisor {
         targetGame: GameItem?,
         sessions: List<GameSession>
     ): String {
+        val locale = Locale.getDefault()
         val q = question.lowercase(Locale.US)
-        val ramGb = String.format(Locale.US, "%.1f", stats.totalRamBytes / (1024.0 * 1024.0 * 1024.0))
+        val ramGb = String.format(locale, "%.1f", stats.totalRamBytes / (1024.0 * 1024.0 * 1024.0))
+        val na = context.getString(R.string.val_unavailable)
 
         return when {
             listOf("fps", "lag", "stutter", "drop", "frame").any { q.contains(it) } -> {
                 val likelyCause = when {
-                    stats.batteryTempC >= 38.5f -> "Thermal throttling (${String.format(Locale.US, "%.1f°C", stats.batteryTempC)}) is likely capping GPU clocks."
-                    stats.freeRamPercent < 25 -> "Low free memory (${stats.freeRamPercent}% free of $ramGb GB) triggers background paging stutters."
-                    else -> "Lowering shadows and post-processing below Ultra usually eliminates 1% low frame drops on ${stats.gpuRenderer}."
+                    stats.batteryTempC >= 38.5f ->
+                        context.getString(R.string.ai_qa_fps_temp_fmt, String.format(locale, "%.1f", stats.batteryTempC))
+                    stats.freeRamPercent < 25 ->
+                        context.getString(R.string.ai_qa_fps_ram_fmt, stats.freeRamPercent, ramGb)
+                    else ->
+                        context.getString(R.string.ai_qa_fps_default_fmt, stats.gpuRenderer.ifBlank { na })
                 }
-                """
-                    • Frame-Drop Check: $likelyCause
-                    • Target Cap: Lock frame rate to ${if (stats.screenRefreshRateHz >= 90 && stats.batteryTempC < 37f) "${stats.screenRefreshRateHz}" else "60"} fps rather than "Uncapped" so GPU heat builds slower.
-                    • Quick Win: Use Turbo Boost in Dashboard and keep Game HUD on to spot RAM dips under ${stats.freeRamPercent}%.
-                """.trimIndent()
+                val targetCap = when {
+                    stats.screenRefreshRateHz >= 90 && stats.batteryTempC < 37f ->
+                        stats.screenRefreshRateHz.toString()
+                    stats.screenRefreshRateHz > 0 ->
+                        stats.screenRefreshRateHz.coerceAtMost(60).toString()
+                    else -> na
+                }
+                context.getString(R.string.ai_qa_fps_out_fmt, likelyCause, targetCap, stats.freeRamPercent)
             }
             listOf("heat", "temp", "hot", "warm", "throttl").any { q.contains(it) } -> {
-                """
-                    • Live Thermal Readout: Battery is currently ${if (stats.batteryTempC > 0f) String.format(Locale.US, "%.1f°C", stats.batteryTempC) else "not reporting"} (charging=${stats.isCharging}).
-                    • Safe Range: Keep sessions under 39°C; sustained 41°C+ causes Android thermal governors to cut CPU/GPU clocks.
-                    • Cooling Moves: Never fast-charge while gaming, turn Auto Eco Refresh Limiter ON, and lower screen brightness by ~15%.
-                """.trimIndent()
+                val tempLabel = if (stats.batteryTempC > 0f) {
+                    "${String.format(locale, "%.1f", stats.batteryTempC)}°C"
+                } else {
+                    context.getString(R.string.ai_qa_heat_not_reporting)
+                }
+                val chargingLabel = if (stats.isCharging) {
+                    context.getString(R.string.status_on)
+                } else {
+                    context.getString(R.string.status_off)
+                }
+                context.getString(R.string.ai_qa_heat_out_fmt, tempLabel, chargingLabel)
             }
             listOf("ping", "lag", "network", "wifi", "jitter", "ms", "latency").any { q.contains(it) } -> {
                 val recentAvgPing = sessions.take(5).map { it.avgLatencyMs }.filter { it > 0 }.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
-                """
-                    • Live Network Vitals: Current RTT is ${if (stats.networkLatencyMs > 0) "${stats.networkLatencyMs}ms" else "idle"} with ${String.format(Locale.US, "%.0f%%", stats.packetLossPercent)} packet loss${recentAvgPing?.let { " (recent avg ${it}ms)" } ?: ""}.
-                    • Jitter Reduction: Switch from 2.4 GHz Wi-Fi (shared with Bluetooth) to 5 GHz Wi-Fi, or disable background cloud photo sync during ranked games.
-                    • Match Check: Watch the live Dashboard 2-min ping waveform for spikes above 100ms before queueing.
-                """.trimIndent()
+                val currentPing = if (stats.networkLatencyMs > 0) {
+                    context.getString(R.string.unit_ms_compact_fmt, stats.networkLatencyMs)
+                } else {
+                    context.getString(R.string.ai_idle_status)
+                }
+                val lossPct = String.format(locale, "%.0f", stats.packetLossPercent)
+                val recentClause = recentAvgPing?.let { context.getString(R.string.ai_qa_ping_recent_fmt, it) } ?: ""
+                context.getString(R.string.ai_qa_ping_out_fmt, currentPing, lossPct, recentClause)
             }
             listOf("battery", "drain", "power", "eco").any { q.contains(it) } -> {
-                """
-                    • Refresh vs Power: Your display runs at ${stats.screenRefreshRateHz} Hz and battery is at ${stats.batteryLevel}%. Stepping in-game FPS from ${stats.screenRefreshRateHz} Hz to 60 Hz saves roughly 18–25% battery per hour.
-                    • Smart Limiter: Enable Auto Eco Refresh Rate Limiter in HUD Settings so PlayVitals shifts to Eco 60 Hz when battery drops low.
-                    • GPU Load: Lowering render scale to 85% reduces GPU wattage noticeably with minimal sharpness loss.
-                """.trimIndent()
+                val refreshText = if (stats.screenRefreshRateHz > 0) {
+                    context.getString(R.string.unit_hz_fmt, stats.screenRefreshRateHz)
+                } else na
+                val batteryText = if (stats.batteryLevel > 0) "${stats.batteryLevel}%" else na
+                context.getString(R.string.ai_qa_battery_out_fmt, refreshText, batteryText)
             }
             else -> buildLocalHardwareAdvice(stats, targetGame, sessions)
         }
@@ -601,10 +715,15 @@ class GeminiHardwareAdvisor {
         isSeconds: Boolean
     ): String {
         if (scores.isEmpty() || bestMs == null || avgMs == null) {
-            return "Complete 3+ $drillLabel runs so the on-device coach can analyze your consistency and reaction trend."
+            return context.getString(R.string.ai_reflex_need_more_fmt, drillLabel)
         }
+        val locale = Locale.getDefault()
         val fmt: (Long) -> String = { ms ->
-            if (isSeconds) String.format(Locale.US, "%.2fs", ms / 1000f) else "$ms ms"
+            if (isSeconds) {
+                context.getString(R.string.unit_seconds_compact_fmt, String.format(locale, "%.2f", ms / 1000f))
+            } else {
+                context.getString(R.string.unit_ms_fmt, ms)
+            }
         }
         val values = scores.map { it.scoreValueMs.toDouble() }
         val mean = values.average()
@@ -613,11 +732,11 @@ class GeminiHardwareAdvisor {
         } else 0
 
         val consistency = when {
-            values.size < 3 -> "Keep logging runs to measure shot-to-shot consistency."
+            values.size < 3 -> context.getString(R.string.ai_reflex_keep_logging)
             (!isSeconds && stdDev <= 22) || (isSeconds && stdDev <= 450) ->
-                "Lock-solid consistency (±${fmt(stdDev.toLong())} spread) — your muscle memory is steady."
+                context.getString(R.string.ai_reflex_steady_fmt, fmt(stdDev.toLong()))
             else ->
-                "Spread is ±${fmt(stdDev.toLong())}. Focus on smooth posture and finger hover distance rather than forcing speed."
+                context.getString(R.string.ai_reflex_spread_fmt, fmt(stdDev.toLong()))
         }
 
         val nextTarget = if (isSeconds) {
@@ -626,6 +745,12 @@ class GeminiHardwareAdvisor {
             (bestMs - 10).coerceAtLeast(145)
         }
 
-        return "$consistency Best: ${fmt(bestMs)} • Avg: ${fmt(avgMs)}. Next milestone target: ${fmt(nextTarget)}."
+        return context.getString(
+            R.string.ai_reflex_output_fmt,
+            consistency,
+            fmt(bestMs),
+            fmt(avgMs),
+            fmt(nextTarget)
+        )
     }
 }

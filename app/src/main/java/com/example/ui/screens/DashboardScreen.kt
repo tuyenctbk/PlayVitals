@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -40,6 +41,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +64,7 @@ import com.example.viewmodel.GameModeState
 import com.example.viewmodel.PlayVitalsViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 private data class GameFilterChipItem(
     val key: String,
@@ -78,6 +81,7 @@ fun DashboardScreen(
     allSessions: List<GameSession> = emptyList(),
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val scrollState = rememberScrollState()
     val isSimulating by viewModel.isSimulatedGamingSession.collectAsStateWithLifecycle()
     val simElapsed by viewModel.simulatedElapsedSeconds.collectAsStateWithLifecycle()
@@ -116,10 +120,12 @@ fun DashboardScreen(
         launcherGames.flatMap { it.tagList }.distinct().sorted()
     }
 
-    val filterChips = remember(launcherGames, availableTags) {
+    val allChipLabel = stringResource(R.string.filter_all_count_fmt, launcherGames.size)
+    val favoritesChipLabel = stringResource(R.string.favorites)
+    val filterChips = remember(availableTags, allChipLabel, favoritesChipLabel) {
         buildList {
-            add(GameFilterChipItem("ALL", "ALL (${launcherGames.size})"))
-            add(GameFilterChipItem("FAVORITES", "FAVORITES"))
+            add(GameFilterChipItem("ALL", allChipLabel))
+            add(GameFilterChipItem("FAVORITES", favoritesChipLabel))
             availableTags.forEach { tag ->
                 add(GameFilterChipItem(tag, tag))
             }
@@ -173,8 +179,16 @@ fun DashboardScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
+                            val unavailable = stringResource(R.string.val_unavailable)
+                            val refreshLabel = if (liveStats.screenRefreshRateHz > 0) {
+                                stringResource(R.string.unit_hz_fmt, liveStats.screenRefreshRateHz)
+                            } else unavailable
+                            val coresLabel = if (liveStats.cpuCores > 0) {
+                                stringResource(R.string.cores_count_fmt, liveStats.cpuCores)
+                            } else unavailable
+
                             Text(
-                                text = "PERFORMANCE METRICS",
+                                text = stringResource(R.string.performance_metrics_title),
                                 color = TextPrimary,
                                 fontFamily = DisplayFontFamily,
                                 fontSize = 13.sp,
@@ -182,7 +196,7 @@ fun DashboardScreen(
                                 letterSpacing = 1.sp
                             )
                             Text(
-                                text = "${liveStats.screenRefreshRateHz} Hz • ${liveStats.cpuCores} Cores",
+                                text = stringResource(R.string.dash_specs_fmt, refreshLabel, coresLabel),
                                 color = TextTertiary,
                                 fontFamily = TelemetryMonoFontFamily,
                                 fontSize = 10.sp
@@ -219,7 +233,10 @@ fun DashboardScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = if (gameModeState.isGameModeEnabled) "GAME MODE ON" else "STANDARD",
+                                text = stringResource(
+                                    if (gameModeState.isGameModeEnabled) R.string.game_mode_badge_on
+                                    else R.string.game_mode_badge_std
+                                ),
                                 color = modeColor,
                                 fontFamily = DisplayFontFamily,
                                 fontSize = 9.sp,
@@ -238,7 +255,7 @@ fun DashboardScreen(
                         NeonCircularGauge(
                             value = liveStats.freeRamPercent,
                             maxValue = 100,
-                            label = "FREE RAM",
+                            label = stringResource(R.string.hud_free_ram_cap),
                             size = 108.dp,
                             strokeWidth = 8.5.dp,
                             primaryColor = ramGaugeColor
@@ -250,33 +267,48 @@ fun DashboardScreen(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(11.dp)
                         ) {
+                            val unavailable = stringResource(R.string.val_unavailable)
                             MetricBarItem(
-                                label = "Storage",
+                                label = stringResource(R.string.storage),
                                 valueText = if (storageTotalGb > 0) {
-                                    "${String.format("%.0f/%.0f GB", storageUsedGb, storageTotalGb)} (${liveStats.storageUsedPercent}%)"
-                                } else "--",
+                                    stringResource(
+                                        R.string.storage_usage_fmt,
+                                        String.format(Locale.getDefault(), "%.0f", storageUsedGb),
+                                        String.format(Locale.getDefault(), "%.0f", storageTotalGb),
+                                        liveStats.storageUsedPercent
+                                    )
+                                } else unavailable,
                                 fraction = (liveStats.storageUsedPercent / 100f).coerceIn(0f, 1f),
                                 barColor = WarningOrange
                             )
 
                             MetricBarItem(
-                                label = "Battery",
-                                valueText = "${liveStats.batteryLevel}%${if (liveStats.isCharging) " ⚡" else ""}",
+                                label = stringResource(R.string.dash_battery_label),
+                                valueText = if (liveStats.batteryLevel > 0) {
+                                    "${liveStats.batteryLevel}%${if (liveStats.isCharging) " ⚡" else ""}"
+                                } else unavailable,
                                 fraction = (liveStats.batteryLevel / 100f).coerceIn(0f, 1f),
                                 barColor = AdaptiveAccent
                             )
 
-                            val tempFraction = ((liveStats.batteryTempC - 20f) / 30f).coerceIn(0.08f, 1f)
+                            val tempFraction = if (liveStats.batteryTempC > 0f) {
+                                ((liveStats.batteryTempC - 20f) / 30f).coerceIn(0.08f, 1f)
+                            } else 0f
                             val tempColor = when {
                                 liveStats.batteryTempC > hudSettings.warnHighTempThreshold -> CriticalRed
                                 liveStats.batteryTempC > 36f -> WarningOrange
                                 else -> StatusGreen
                             }
                             MetricBarItem(
-                                label = "Thermals",
+                                label = stringResource(R.string.dash_thermals_label),
                                 valueText = if (liveStats.batteryTempC > 0f) {
-                                    "${String.format("%.1f°C", liveStats.batteryTempC)} ${if (liveStats.batteryTempC <= 36f) "• Cool" else "• Warm"}"
-                                } else "--",
+                                    val tempText = String.format(Locale.getDefault(), "%.1f", liveStats.batteryTempC)
+                                    if (liveStats.batteryTempC <= 36f) {
+                                        stringResource(R.string.thermals_cool_fmt, tempText)
+                                    } else {
+                                        stringResource(R.string.thermals_warm_fmt, tempText)
+                                    }
+                                } else unavailable,
                                 fraction = tempFraction,
                                 barColor = tempColor
                             )
@@ -293,8 +325,8 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     DashboardActionCard(
-                        title = "GAME MODE",
-                        subtitle = if (gameModeState.isGameModeEnabled) "ACTIVE" else "STANDBY",
+                        title = stringResource(R.string.dash_card_game_mode),
+                        subtitle = stringResource(if (gameModeState.isGameModeEnabled) R.string.dash_card_active else R.string.dash_card_standby),
                         accentColor = if (gameModeState.isGameModeEnabled) AdaptivePositive else TextSecondary,
                         icon = Icons.Default.SportsEsports,
                         modifier = Modifier
@@ -303,8 +335,8 @@ fun DashboardScreen(
                         onClick = { viewModel.navigateTo(ActiveScreen.GAME_MODE) }
                     )
                     DashboardActionCard(
-                        title = "GAME INSIGHTS",
-                        subtitle = "${allSessions.size} SESSIONS",
+                        title = stringResource(R.string.game_insights),
+                        subtitle = stringResource(R.string.dash_sessions_count_fmt, allSessions.size),
                         accentColor = AdaptiveAccent,
                         icon = Icons.Default.Analytics,
                         modifier = Modifier
@@ -319,8 +351,8 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     DashboardActionCard(
-                        title = "GFX GUIDE",
-                        subtitle = "AI & SPECS",
+                        title = stringResource(R.string.dash_card_gfx_guide),
+                        subtitle = stringResource(R.string.dash_card_ai_specs),
                         accentColor = AdaptiveCyan,
                         icon = Icons.Default.Speed,
                         modifier = Modifier
@@ -329,8 +361,8 @@ fun DashboardScreen(
                         onClick = { viewModel.navigateTo(ActiveScreen.GFX_GUIDE) }
                     )
                     DashboardActionCard(
-                        title = "GAME HUD",
-                        subtitle = if (hudSettings.isHudMasterEnabled) "ENABLED" else "OFF",
+                        title = stringResource(R.string.dash_card_game_hud),
+                        subtitle = stringResource(if (hudSettings.isHudMasterEnabled) R.string.dash_card_enabled else R.string.dash_card_off),
                         accentColor = if (hudSettings.isHudMasterEnabled) AdaptivePositive else TextSecondary,
                         icon = Icons.Default.Layers,
                         modifier = Modifier
@@ -424,7 +456,8 @@ fun DashboardScreen(
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = if (bestReactionMs != null) "$bestReactionMs ms" else stringResource(R.string.play_drill),
+                                text = bestReactionMs?.let { stringResource(R.string.unit_ms_fmt, it.toInt()) }
+                                    ?: stringResource(R.string.play_drill),
                                 color = AdaptivePositive,
                                 fontFamily = TelemetryMonoFontFamily,
                                 fontSize = 11.sp,
@@ -434,7 +467,7 @@ fun DashboardScreen(
                         Spacer(modifier = Modifier.width(4.dp))
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "Open Reflex Trainer",
+                            contentDescription = stringResource(R.string.open_reflex_trainer_cd),
                             tint = AdaptivePositive,
                             modifier = Modifier.size(18.dp)
                         )
@@ -466,7 +499,7 @@ fun DashboardScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "PLAYVITALS",
+                            text = stringResource(R.string.brand_playvitals),
                             color = TextPrimary,
                             fontFamily = DisplayFontFamily,
                             fontSize = 19.sp,
@@ -492,7 +525,7 @@ fun DashboardScreen(
                 ) {
                     TopBarIconButton(
                         icon = Icons.Default.Star,
-                        contentDescription = "Rate & Share",
+                        contentDescription = stringResource(R.string.rate_share_cd),
                         tint = WarningAmber,
                         bgColor = WarningAmber.copy(alpha = 0.14f),
                         borderColor = WarningAmber.copy(alpha = 0.42f),
@@ -501,8 +534,8 @@ fun DashboardScreen(
                     )
 
                     TopBarIconButton(
-                        icon = Icons.Default.HelpOutline,
-                        contentDescription = "Onboarding Guide",
+                        icon = Icons.AutoMirrored.Filled.HelpOutline,
+                        contentDescription = stringResource(R.string.onboarding_guide_cd),
                         tint = AdaptiveCyan,
                         bgColor = AdaptiveCyan.copy(alpha = 0.14f),
                         borderColor = AdaptiveCyan.copy(alpha = 0.42f),
@@ -521,7 +554,7 @@ fun DashboardScreen(
                                     delay(500)
                                     isBoosting = false
                                     boostFeedback = if (optResult.freedMemoryMb > 0) {
-                                        "Memory Optimized • +${optResult.freedMemoryMb} MB Freed"
+                                        context.getString(R.string.memory_optimized_fmt, optResult.freedMemoryMb)
                                     } else {
                                         optResult.message
                                     }
@@ -540,7 +573,7 @@ fun DashboardScreen(
                     ) {
                         Icon(
                             imageVector = if (isBoosting) Icons.Default.Autorenew else Icons.Default.Bolt,
-                            contentDescription = "Turbo Boost RAM",
+                            contentDescription = stringResource(R.string.turbo_boost_cd),
                             tint = if (isBoosting) Color.White else AdaptiveAccent,
                             modifier = Modifier
                                 .size(20.dp)
@@ -550,7 +583,7 @@ fun DashboardScreen(
 
                     TopBarIconButton(
                         icon = Icons.Default.Settings,
-                        contentDescription = "HUD & App Settings",
+                        contentDescription = stringResource(R.string.hud_settings_cd),
                         tint = TextPrimary,
                         bgColor = HighDensityCardElevated,
                         borderColor = HighDensityBorder,
@@ -629,7 +662,7 @@ fun DashboardScreen(
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Column {
                                         Text(
-                                            text = "PLAYING: ${activeGame.displayName}",
+                                            text = stringResource(R.string.playing_game_fmt, activeGame.displayName),
                                             color = TextPrimary,
                                             fontFamily = DisplayFontFamily,
                                             fontSize = 12.sp,
@@ -638,7 +671,7 @@ fun DashboardScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = "Live • ${simElapsed / 60}m ${simElapsed % 60}s",
+                                            text = stringResource(R.string.live_elapsed_fmt, simElapsed / 60, simElapsed % 60),
                                             color = StatusGreen,
                                             fontFamily = TelemetryMonoFontFamily,
                                             fontSize = 11.sp,
@@ -805,9 +838,9 @@ fun DashboardScreen(
                         )
                         Text(
                             text = when {
-                                launcherGames.isEmpty() -> "No games on your launcher shelf yet."
+                                launcherGames.isEmpty() -> stringResource(R.string.no_games_shelf)
                                 selectedFilterKey == "FAVORITES" -> stringResource(R.string.no_favorites_yet)
-                                else -> "No games match tag '$selectedFilterKey'."
+                                else -> stringResource(R.string.no_games_tag_fmt, selectedFilterKey)
                             },
                             color = TextSecondary,
                             fontSize = 12.sp,
@@ -826,7 +859,10 @@ fun DashboardScreen(
                             modifier = Modifier.tvFocusHighlight(shape = RoundedCornerShape(10.dp))
                         ) {
                             Text(
-                                text = if (launcherGames.isEmpty()) "ADD INSTALLED APPS" else stringResource(R.string.tap_manage_hint),
+                                text = stringResource(
+                                    if (launcherGames.isEmpty()) R.string.add_installed_apps
+                                    else R.string.tap_manage_hint
+                                ),
                                 fontFamily = DisplayFontFamily,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -871,7 +907,9 @@ fun DashboardScreen(
                             Spacer(modifier = Modifier.height(2.dp))
                             val displayMinutes = (game.totalPlaytimeMillis / 60000L).coerceAtLeast(1L)
                             Text(
-                                text = if (game.lastPlayedTimestamp > 0) "${displayMinutes}m played" else "Ready",
+                                text = if (game.lastPlayedTimestamp > 0) {
+                                    stringResource(R.string.game_played_mins_fmt, displayMinutes.toInt())
+                                } else stringResource(R.string.game_ready),
                                 color = AdaptivePositive,
                                 fontFamily = TelemetryMonoFontFamily,
                                 fontSize = 9.sp,

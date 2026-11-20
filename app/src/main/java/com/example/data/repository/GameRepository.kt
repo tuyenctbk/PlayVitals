@@ -54,7 +54,11 @@ class GameRepository(private val dao: GameDao) {
                 totalPlaytimeMillis = existingGame.totalPlaytimeMillis + session.durationMillis,
                 sessionCount = existingGame.sessionCount + 1,
                 lastPlayedTimestamp = session.startTime + session.durationMillis,
-                minRamRecorded = if (existingGame.minRamRecorded == 0) session.minFreeRamPercent else minOf(existingGame.minRamRecorded, session.minFreeRamPercent),
+                minRamRecorded = when {
+                    session.minFreeRamPercent <= 0 -> existingGame.minRamRecorded
+                    existingGame.minRamRecorded <= 0 -> session.minFreeRamPercent
+                    else -> minOf(existingGame.minRamRecorded, session.minFreeRamPercent)
+                },
                 peakTempRecorded = maxOf(existingGame.peakTempRecorded, session.peakBatteryTempC),
                 avgLatencyRecorded = when {
                     session.avgLatencyMs <= 0 -> existingGame.avgLatencyRecorded

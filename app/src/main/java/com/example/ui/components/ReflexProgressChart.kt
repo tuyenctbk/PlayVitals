@@ -27,9 +27,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.model.ReflexScore
 import com.example.ui.theme.*
 import java.text.SimpleDateFormat
@@ -64,8 +66,14 @@ fun ReflexProgressChart(
     val accentColor = AdaptiveAccent
     val gridColor = ChartGridLine
 
+    val secUnitFmt = stringResource(R.string.unit_seconds_compact_fmt)
+    val msUnitFmt = stringResource(R.string.unit_ms_compact_fmt)
     val formatValue: (Long) -> String = { ms ->
-        if (isSecondsFormat) String.format(Locale.US, "%.2fs", ms / 1000f) else "${ms}ms"
+        if (isSecondsFormat) {
+            String.format(Locale.getDefault(), secUnitFmt, String.format(Locale.getDefault(), "%.2f", ms / 1000f))
+        } else {
+            String.format(Locale.getDefault(), msUnitFmt, ms)
+        }
     }
 
     Surface(
@@ -81,7 +89,7 @@ fun ReflexProgressChart(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "REACTION TREND (LAST ${orderedScores.size})",
+                    text = stringResource(R.string.reaction_trend_title_fmt, orderedScores.size),
                     color = TextSecondary,
                     fontFamily = DisplayFontFamily,
                     fontSize = 11.sp,
@@ -122,11 +130,9 @@ fun ReflexProgressChart(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = if (orderedScores.isEmpty()) {
-                            "Complete a drill to start plotting your reaction curve."
-                        } else {
-                            "Complete 1 more attempt to unlock your progression trend line."
-                        },
+                        text = stringResource(
+                            if (orderedScores.isEmpty()) R.string.reflex_chart_empty else R.string.reflex_chart_need_one
+                        ),
                         color = TextTertiary,
                         fontSize = 12.sp
                     )
@@ -292,7 +298,7 @@ fun ReflexProgressChart(
                         )
                         Spacer(modifier = Modifier.width(5.dp))
                         Text(
-                            text = "Best ${formatValue(minMs)}",
+                            text = stringResource(R.string.chart_best_fmt, formatValue(minMs)),
                             color = TextSecondary,
                             fontFamily = TelemetryMonoFontFamily,
                             fontSize = 10.sp
@@ -307,14 +313,14 @@ fun ReflexProgressChart(
                         )
                         Spacer(modifier = Modifier.width(5.dp))
                         Text(
-                            text = "Avg ${formatValue(avgMs)}",
+                            text = stringResource(R.string.chart_avg_fmt, formatValue(avgMs)),
                             color = TextSecondary,
                             fontFamily = TelemetryMonoFontFamily,
                             fontSize = 10.sp
                         )
                     }
                     Text(
-                        text = "Peak ${formatValue(maxMs)}",
+                        text = stringResource(R.string.chart_peak_fmt, formatValue(maxMs)),
                         color = TextTertiary,
                         fontFamily = TelemetryMonoFontFamily,
                         fontSize = 10.sp

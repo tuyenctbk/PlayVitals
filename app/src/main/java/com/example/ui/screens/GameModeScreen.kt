@@ -157,13 +157,16 @@ fun GameModeScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
                             imageVector = Icons.Default.PowerSettingsNew,
-                            contentDescription = "Toggle Game Mode",
+                            contentDescription = stringResource(R.string.toggle_game_mode_cd),
                             tint = coreAccent,
                             modifier = Modifier.size(38.dp)
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = if (gameModeState.isGameModeEnabled) "ON" else "OFF",
+                            text = stringResource(
+                                if (gameModeState.isGameModeEnabled) R.string.status_on
+                                else R.string.status_off
+                            ),
                             color = coreAccent,
                             fontFamily = DisplayFontFamily,
                             fontSize = 13.sp,
@@ -201,7 +204,7 @@ fun GameModeScreen(
                     StatusReadoutRow(
                         label = stringResource(R.string.releasing_bg_proc),
                         value = gameModeState.lastOptimizationResult?.message
-                            ?: "Tap Game Mode ON or Turbo Boost to trim background cache.",
+                            ?: stringResource(R.string.game_mode_tap_prompt),
                         accentColor = AdaptivePositive
                     )
                     HorizontalDivider(color = DarkBorder, thickness = 1.dp)
@@ -211,7 +214,7 @@ fun GameModeScreen(
                             gameModeState.isGameModeEnabled && gameModeState.doNotDisturbEnabled && gameModeState.hasDndPermission ->
                                 stringResource(R.string.notif_silenced)
                             !gameModeState.hasDndPermission ->
-                                "Do Not Disturb access not granted yet"
+                                stringResource(R.string.dnd_access_not_granted)
                             else ->
                                 stringResource(R.string.notif_active)
                         },
@@ -269,14 +272,14 @@ fun GameModeScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
                                 Text(
-                                    text = "Do Not Disturb Access Required",
+                                    text = stringResource(R.string.dnd_access_required),
                                     color = WarningAmber,
                                     fontFamily = DisplayFontFamily,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "Grant notification policy permission to automatically silence alerts during gameplay.",
+                                    text = stringResource(R.string.dnd_access_desc),
                                     color = TextPrimary,
                                     fontSize = 10.sp,
                                     lineHeight = 14.sp
@@ -294,7 +297,12 @@ fun GameModeScreen(
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                             modifier = Modifier.height(34.dp)
                         ) {
-                            Text("GRANT", fontFamily = DisplayFontFamily, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = stringResource(R.string.btn_grant),
+                                fontFamily = DisplayFontFamily,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
                 }
@@ -311,11 +319,10 @@ fun GameModeScreen(
             GameModeToggleCard(
                 icon = Icons.Default.DoNotDisturbOn,
                 title = stringResource(R.string.dnd),
-                description = if (gameModeState.hasDndPermission) {
-                    stringResource(R.string.dnd_desc)
-                } else {
-                    "Tap to grant Do Not Disturb access in Android settings."
-                },
+                description = stringResource(
+                    if (gameModeState.hasDndPermission) R.string.dnd_desc
+                    else R.string.dnd_tap_grant_desc
+                ),
                 checked = gameModeState.doNotDisturbEnabled && gameModeState.hasDndPermission,
                 onCheckedChange = { viewModel.toggleDoNotDisturb(it) }
             )
@@ -373,7 +380,7 @@ fun GameModeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back_cd),
                         tint = TextPrimary
                     )
                 }

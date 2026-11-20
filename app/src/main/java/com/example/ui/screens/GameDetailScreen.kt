@@ -59,13 +59,25 @@ fun GameDetailScreen(
     }
 
     val totalMinutes = (game.totalPlaytimeMillis / 60000L).coerceAtLeast(0)
-    val displayPlayed = if (totalMinutes >= 60) "${totalMinutes / 60}h ${totalMinutes % 60}m" else "${totalMinutes}m"
+    val displayPlayed = if (totalMinutes >= 60) {
+        stringResource(R.string.unit_hours_minutes_fmt, (totalMinutes / 60).toInt(), (totalMinutes % 60).toInt())
+    } else {
+        stringResource(R.string.unit_minutes_fmt, totalMinutes.toInt())
+    }
     val effectiveRefreshHz = liveStats.screenRefreshRateHz.takeIf { it > 0 } ?: game.screenRefreshRate
     val scrollState = rememberScrollState()
 
     var customTagInput by remember { mutableStateOf("") }
-    val suggestedTags = remember {
-        listOf("Competitive", "Relaxing", "Offline", "Singleplayer", "Multiplayer", "FPS", "RPG")
+    val suggestedTagIds = remember {
+        listOf(
+            R.string.tag_competitive,
+            R.string.tag_relaxing,
+            R.string.tag_offline,
+            R.string.tag_singleplayer,
+            R.string.tag_multiplayer,
+            R.string.tag_fps,
+            R.string.tag_rpg
+        )
     }
 
     val identityAndControls: @Composable () -> Unit = {
@@ -116,7 +128,11 @@ fun GameDetailScreen(
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
                                 Text(
-                                    text = "$displayPlayed • ${game.sessionCount.coerceAtLeast(gameSessions.size)} SESSIONS",
+                                    text = stringResource(
+                                        R.string.game_detail_stats_fmt,
+                                        displayPlayed,
+                                        game.sessionCount.coerceAtLeast(gameSessions.size)
+                                    ),
                                     color = AdaptivePositive,
                                     fontFamily = TelemetryMonoFontFamily,
                                     fontSize = 11.sp,
@@ -256,6 +272,7 @@ fun GameDetailScreen(
                 letterSpacing = 1.sp
             )
 
+            val unavailable = stringResource(R.string.val_unavailable)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -265,7 +282,7 @@ fun GameDetailScreen(
                     HistoryStatCard(stringResource(R.string.sessions_label), "${gameSessions.size}", Modifier.weight(1f))
                     HistoryStatCard(
                         stringResource(R.string.min_ram_label),
-                        if (game.minRamRecorded > 0) "${game.minRamRecorded}%" else "--",
+                        if (game.minRamRecorded > 0) "${game.minRamRecorded}%" else unavailable,
                         Modifier.weight(1f)
                     )
                 }
@@ -275,17 +292,17 @@ fun GameDetailScreen(
                 ) {
                     HistoryStatCard(
                         stringResource(R.string.peak_temp_label),
-                        if (game.peakTempRecorded > 0f) String.format(Locale.US, "%.0f°C", game.peakTempRecorded) else "--",
+                        if (game.peakTempRecorded > 0f) String.format(Locale.getDefault(), "%.0f°C", game.peakTempRecorded) else unavailable,
                         Modifier.weight(1f)
                     )
                     HistoryStatCard(
                         stringResource(R.string.latency_label),
-                        if (game.avgLatencyRecorded > 0) "${game.avgLatencyRecorded}ms" else "--",
+                        if (game.avgLatencyRecorded > 0) stringResource(R.string.unit_ms_compact_fmt, game.avgLatencyRecorded) else unavailable,
                         Modifier.weight(1f)
                     )
                     HistoryStatCard(
                         stringResource(R.string.refresh_label),
-                        "${effectiveRefreshHz}Hz",
+                        if (effectiveRefreshHz > 0) stringResource(R.string.unit_hz_compact_fmt, effectiveRefreshHz) else unavailable,
                         Modifier.weight(1f)
                     )
                 }
@@ -368,7 +385,7 @@ fun GameDetailScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Close,
-                                            contentDescription = "Remove $tag tag",
+                                            contentDescription = stringResource(R.string.remove_tag_cd_fmt, tag),
                                             tint = AdaptiveAccent,
                                             modifier = Modifier.size(13.dp)
                                         )
@@ -396,7 +413,8 @@ fun GameDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    suggestedTags.forEach { suggestion ->
+                    suggestedTagIds.forEach { suggestionId ->
+                        val suggestion = stringResource(suggestionId)
                         val isAlreadyAdded = game.tagList.contains(suggestion)
                         Surface(
                             shape = RoundedCornerShape(12.dp),
@@ -528,14 +546,14 @@ fun GameDetailScreen(
                             modifier = Modifier.size(22.dp)
                         )
                         Text(
-                            text = "No recorded sessions for ${game.displayName}",
+                            text = stringResource(R.string.no_recorded_sessions_fmt, game.displayName),
                             color = TextSecondary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.Center
                         )
                         Text(
-                            text = "Launch with HUD enabled to record memory, thermal, and latency telemetry.",
+                            text = stringResource(R.string.launch_hud_record_hint),
                             color = TextTertiary,
                             fontSize = 11.sp,
                             textAlign = TextAlign.Center,
@@ -544,17 +562,27 @@ fun GameDetailScreen(
                     }
                 }
             } else {
+                val unavailable = stringResource(R.string.val_unavailable)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     gameSessions.forEach { session ->
                         val mins = (session.durationMillis / 60000L).coerceAtLeast(1)
                         val dateFormatted = remember(session.startTime) {
                             SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(Date(session.startTime))
                         }
+                        val tempStr = if (session.peakBatteryTempC > 0f) {
+                            String.format(Locale.getDefault(), "%.0f°C", session.peakBatteryTempC)
+                        } else unavailable
+                        val pingStr = if (session.avgLatencyMs > 0) {
+                            stringResource(R.string.unit_ms_compact_fmt, session.avgLatencyMs)
+                        } else unavailable
+                        val ramStr = if (session.minFreeRamPercent > 0) {
+                            "${session.minFreeRamPercent}%"
+                        } else unavailable
                         SessionRowItem(
-                            duration = "${mins}m",
+                            duration = stringResource(R.string.unit_minutes_fmt, mins.toInt()),
                             timeAgo = dateFormatted,
                             score = session.overallScore,
-                            statsSummary = "RAM ${session.minFreeRamPercent}% • ${String.format(Locale.US, "%.0f°C", session.peakBatteryTempC)} • ${session.avgLatencyMs}ms",
+                            statsSummary = "${stringResource(R.string.hud_min_ram)} $ramStr • $tempStr • $pingStr",
                             onClick = { viewModel.openSessionReport(session) }
                         )
                     }
@@ -590,7 +618,7 @@ fun GameDetailScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back_cd),
                         tint = TextPrimary
                     )
                 }
@@ -756,7 +784,7 @@ private fun SessionRowItem(
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "Open Session Report",
+                contentDescription = stringResource(R.string.open_session_report_cd),
                 tint = TextSecondary,
                 modifier = Modifier.size(20.dp)
             )

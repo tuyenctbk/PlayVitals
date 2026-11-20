@@ -1,19 +1,30 @@
 package com.example.data.model
 
+import androidx.annotation.StringRes
+import com.example.R
+
 enum class ThemeMode(
-    val displayName: String,
-    val description: String
+    @param:StringRes val displayNameRes: Int,
+    @param:StringRes val descriptionRes: Int,
+    @param:StringRes val shortNameRes: Int,
+    @param:StringRes val subNameRes: Int
 ) {
     SYSTEM(
-        displayName = "System Default",
-        description = "Automatically switch between light and dark modes based on your device's system settings"
+        displayNameRes = R.string.theme_system_name,
+        descriptionRes = R.string.theme_system_desc,
+        shortNameRes = R.string.theme_system_short,
+        subNameRes = R.string.theme_system_sub
     ),
     DARK(
-        displayName = "Dark Mode",
-        description = "Deep obsidian dark theme with high-contrast cyberpunk highlights"
+        displayNameRes = R.string.theme_dark_name,
+        descriptionRes = R.string.theme_dark_desc,
+        shortNameRes = R.string.theme_dark_short,
+        subNameRes = R.string.theme_dark_sub
     ),
     LIGHT(
-        displayName = "Light Mode",
-        description = "Clean crisp light theme with dark typography and vivid accents"
+        displayNameRes = R.string.theme_light_name,
+        descriptionRes = R.string.theme_light_desc,
+        shortNameRes = R.string.theme_light_short,
+        subNameRes = R.string.theme_light_sub
     )
 }

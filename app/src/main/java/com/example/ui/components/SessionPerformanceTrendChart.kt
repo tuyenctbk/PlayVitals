@@ -50,7 +50,7 @@ fun SessionPerformanceTrendChart(
                 sessionLabel = "S${idx + 1}",
                 gameTitle = s.gameTitle,
                 ramUsagePercent = (100 - s.minFreeRamPercent).toFloat().coerceIn(0f, 100f),
-                batteryTempC = s.peakBatteryTempC.coerceIn(15f, 60f),
+                batteryTempC = if (s.peakBatteryTempC > 0f) s.peakBatteryTempC.coerceIn(15f, 60f) else 0f,
                 latencyMs = s.avgLatencyMs
             )
         }
@@ -108,9 +108,9 @@ fun SessionPerformanceTrendChart(
 
                 if (points.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LegendItem(label = "RAM %", color = AccentLavender)
+                        LegendItem(label = stringResource(R.string.trend_legend_ram), color = AccentLavender)
                         Spacer(modifier = Modifier.width(10.dp))
-                        LegendItem(label = "TEMP °C", color = WarningOrange)
+                        LegendItem(label = stringResource(R.string.trend_legend_temp), color = WarningOrange)
                     }
                 }
             }
@@ -133,14 +133,14 @@ fun SessionPerformanceTrendChart(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = "No Session Trends Recorded Yet",
+                            text = stringResource(R.string.no_session_trends),
                             color = TextPrimary,
                             fontFamily = DisplayFontFamily,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Launch a game with PlayVitals HUD enabled to track RAM & thermal performance over time.",
+                            text = stringResource(R.string.no_session_trends_desc),
                             color = TextSecondary,
                             fontSize = 10.sp,
                             textAlign = TextAlign.Center
@@ -208,9 +208,13 @@ fun SessionPerformanceTrendChart(
                             Offset(x, height - (ramNorm * (height * 0.8f) + height * 0.1f))
                         }
                         val tempCoords = points.mapIndexed { index, p ->
-                            val x = if (steps > 1) index * stepX else width / 2f
-                            val tempNorm = ((p.batteryTempC - 20f) / 25f).coerceIn(0f, 1f)
-                            Offset(x, height - (tempNorm * (height * 0.8f) + height * 0.1f))
+                            if (p.batteryTempC > 0f) {
+                                val x = if (steps > 1) index * stepX else width / 2f
+                                val tempNorm = ((p.batteryTempC - 20f) / 25f).coerceIn(0f, 1f)
+                                Offset(x, height - (tempNorm * (height * 0.8f) + height * 0.1f))
+                            } else {
+                                null
+                            }
                         }
 
                         clipRect(right = width * revealProgress.value) {
@@ -224,26 +228,29 @@ fun SessionPerformanceTrendChart(
                                         cubicTo(midX, p0.y, midX, p1.y, p1.x, p1.y)
                                     }
                                 }
-                                val tempPath = Path().apply {
-                                    moveTo(tempCoords.first().x, tempCoords.first().y)
-                                    for (i in 0 until tempCoords.lastIndex) {
-                                        val p0 = tempCoords[i]
-                                        val p1 = tempCoords[i + 1]
-                                        val midX = (p0.x + p1.x) / 2f
-                                        cubicTo(midX, p0.y, midX, p1.y, p1.x, p1.y)
-                                    }
-                                }
-
                                 drawPath(
                                     path = ramPath,
                                     color = AccentLavender,
                                     style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round)
                                 )
-                                drawPath(
-                                    path = tempPath,
-                                    color = WarningOrange,
-                                    style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round)
-                                )
+
+                                val validTempPts = tempCoords.filterNotNull()
+                                if (validTempPts.size > 1) {
+                                    val tempPath = Path().apply {
+                                        moveTo(validTempPts.first().x, validTempPts.first().y)
+                                        for (i in 0 until validTempPts.lastIndex) {
+                                            val p0 = validTempPts[i]
+                                            val p1 = validTempPts[i + 1]
+                                            val midX = (p0.x + p1.x) / 2f
+                                            cubicTo(midX, p0.y, midX, p1.y, p1.x, p1.y)
+                                        }
+                                    }
+                                    drawPath(
+                                        path = tempPath,
+                                        color = WarningOrange,
+                                        style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round)
+                                    )
+                                }
                             }
                         }
 
@@ -266,11 +273,13 @@ fun SessionPerformanceTrendChart(
                                     radius = 8.dp.toPx(),
                                     center = ramPt
                                 )
-                                drawCircle(
-                                    color = WarningOrange.copy(alpha = 0.25f),
-                                    radius = 8.dp.toPx(),
-                                    center = tempPt
-                                )
+                                if (tempPt != null) {
+                                    drawCircle(
+                                        color = WarningOrange.copy(alpha = 0.25f),
+                                        radius = 8.dp.toPx(),
+                                        center = tempPt
+                                    )
+                                }
                             }
 
                             drawCircle(
@@ -278,11 +287,13 @@ fun SessionPerformanceTrendChart(
                                 radius = if (isSelected) 4.5.dp.toPx() else 3.dp.toPx(),
                                 center = ramPt
                             )
-                            drawCircle(
-                                color = WarningOrange,
-                                radius = if (isSelected) 4.5.dp.toPx() else 3.dp.toPx(),
-                                center = tempPt
-                            )
+                            if (tempPt != null) {
+                                drawCircle(
+                                    color = WarningOrange,
+                                    radius = if (isSelected) 4.5.dp.toPx() else 3.dp.toPx(),
+                                    center = tempPt
+                                )
+                            }
                         }
                     }
                 }
@@ -310,7 +321,7 @@ fun SessionPerformanceTrendChart(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "RAM ${selectedPoint.ramUsagePercent.toInt()}%",
+                                text = stringResource(R.string.trend_ram_usage_fmt, selectedPoint.ramUsagePercent.toInt()),
                                 color = AdaptiveAccent,
                                 fontFamily = TelemetryMonoFontFamily,
                                 fontSize = 11.sp,
@@ -318,7 +329,11 @@ fun SessionPerformanceTrendChart(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = String.format("%.1f°C", selectedPoint.batteryTempC),
+                                text = if (selectedPoint.batteryTempC > 0f) {
+                                    String.format(java.util.Locale.getDefault(), "%.1f°C", selectedPoint.batteryTempC)
+                                } else {
+                                    stringResource(R.string.val_unavailable)
+                                },
                                 color = if (selectedPoint.batteryTempC > 38f) CriticalRed else WarningOrange,
                                 fontFamily = TelemetryMonoFontFamily,
                                 fontSize = 11.sp,
@@ -327,7 +342,11 @@ fun SessionPerformanceTrendChart(
                         }
 
                         Text(
-                            text = "${selectedPoint.latencyMs} ms",
+                            text = if (selectedPoint.latencyMs > 0) {
+                                stringResource(R.string.unit_ms_fmt, selectedPoint.latencyMs)
+                            } else {
+                                stringResource(R.string.val_unavailable)
+                            },
                             color = StatusGreen,
                             fontFamily = TelemetryMonoFontFamily,
                             fontSize = 11.sp,
