@@ -20,22 +20,34 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.system.DynamicShortcutsHelper
+import com.example.ui.components.PlayVitalsBottomNavBar
+import com.example.ui.components.PlayVitalsNavRail
 import com.example.ui.components.RateShareDialog
+import com.example.ui.components.TopLevelDestination
 import com.example.ui.screens.*
 import com.example.ui.theme.MyApplicationTheme
 import com.example.viewmodel.ActiveScreen
 import com.example.viewmodel.PlayVitalsViewModel
+import com.example.viewmodel.ReactionState
 
 class MainActivity : ComponentActivity() {
 
@@ -58,19 +70,7 @@ class MainActivity : ComponentActivity() {
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.background)
                 ) {
-                    Scaffold(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        contentWindowInsets = WindowInsets.safeDrawing,
-                        modifier = Modifier.fillMaxSize()
-                    ) { innerPadding ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(innerPadding)
-                        ) {
-                            PlayVitalsAppContent(viewModel)
-                        }
-                    }
+                    PlayVitalsAppShell(viewModel)
 
                     // Full-bleed animated launch splash overlay (plays once on cold start)
                     AnimatedVisibility(
@@ -98,6 +98,86 @@ class MainActivity : ComponentActivity() {
         val reportPkg = intent?.getStringExtra("SHOW_SESSION_REPORT_PKG")
         if (!reportPkg.isNullOrBlank()) {
             viewModel.openSessionReportByPackage(reportPkg)
+            return
+        }
+        val launchPkg = intent?.getStringExtra(DynamicShortcutsHelper.EXTRA_LAUNCH_GAME_PKG)
+        if (!launchPkg.isNullOrBlank()) {
+            viewModel.launchGameByPackage(launchPkg)
+        }
+    }
+}
+
+@Composable
+fun PlayVitalsAppShell(viewModel: PlayVitalsViewModel) {
+    val currentScreen by viewModel.currentScreen.collectAsStateWithLifecycle()
+    val showSplash by viewModel.showSplash.collectAsStateWithLifecycle()
+    val isBlitzActive by viewModel.isBlitzActive.collectAsStateWithLifecycle()
+    val reactionState by viewModel.reactionState.collectAsStateWithLifecycle()
+    val gridshotState by viewModel.gridshotState.collectAsStateWithLifecycle()
+    val trackingState by viewModel.trackingState.collectAsStateWithLifecycle()
+
+    val isReflexDrillInProgress = currentScreen == ActiveScreen.REFLEX_TRAINER && (
+        isBlitzActive ||
+            gridshotState.isActive ||
+            trackingState.isActive ||
+            reactionState == ReactionState.WAITING_FOR_GREEN ||
+            reactionState == ReactionState.READY_TAP_NOW
+    )
+    val showTopLevelNav = !showSplash && TopLevelDestination.isTopLevel(currentScreen) && !isReflexDrillInProgress
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useNavRail = maxWidth >= 600.dp
+
+        if (useNavRail) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
+                AnimatedVisibility(visible = showTopLevelNav) {
+                    PlayVitalsNavRail(
+                        currentScreen = currentScreen,
+                        onSelectDestination = { viewModel.selectTopLevelTab(it) }
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .windowInsetsPadding(
+                            if (showTopLevelNav) {
+                                WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
+                            } else {
+                                WindowInsets.safeDrawing
+                            }
+                        )
+                ) {
+                    PlayVitalsAppContent(viewModel)
+                }
+            }
+        } else {
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
+                contentWindowInsets = WindowInsets.safeDrawing,
+                bottomBar = {
+                    if (showTopLevelNav) {
+                        PlayVitalsBottomNavBar(
+                            currentScreen = currentScreen,
+                            onSelectDestination = { viewModel.selectTopLevelTab(it) }
+                        )
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) {
+                    PlayVitalsAppContent(viewModel)
+                }
+            }
         }
     }
 }
@@ -118,7 +198,7 @@ fun PlayVitalsAppContent(viewModel: PlayVitalsViewModel) {
     val showRateShareDialog by viewModel.showRateShareDialog.collectAsStateWithLifecycle()
     val showSplash by viewModel.showSplash.collectAsStateWithLifecycle()
 
-    // Proper backstack handling on secondary screens
+    // Proper backstack handling on secondary screens and non-home tabs
     BackHandler(enabled = !showSplash && currentScreen != ActiveScreen.DASHBOARD && currentScreen != ActiveScreen.ONBOARDING) {
         viewModel.navigateBack()
     }
@@ -126,12 +206,16 @@ fun PlayVitalsAppContent(viewModel: PlayVitalsViewModel) {
     AnimatedContent(
         targetState = currentScreen,
         transitionSpec = {
+            val isTabSwitch = TopLevelDestination.isTopLevel(initialState) && TopLevelDestination.isTopLevel(targetState)
             val isReturningToDashboard = targetState == ActiveScreen.DASHBOARD && initialState != ActiveScreen.ONBOARDING
             val isOnboarding = targetState == ActiveScreen.ONBOARDING || initialState == ActiveScreen.ONBOARDING
             when {
                 isOnboarding -> {
                     (fadeIn(tween(280)) + scaleIn(initialScale = 0.96f, animationSpec = tween(280))) togetherWith
                         fadeOut(tween(200))
+                }
+                isTabSwitch -> {
+                    fadeIn(tween(190)) togetherWith fadeOut(tween(140))
                 }
                 isReturningToDashboard -> {
                     (slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 5 } + fadeIn(tween(220))) togetherWith
@@ -176,9 +260,15 @@ fun PlayVitalsAppContent(viewModel: PlayVitalsViewModel) {
             ActiveScreen.SESSION_REPORT -> {
                 val session = selectedSession
                 if (session != null) {
+                    val reactiveSession = if (session.id != 0L) {
+                        allSessions.find { it.id == session.id } ?: session
+                    } else {
+                        session
+                    }
                     SessionReportScreen(
                         viewModel = viewModel,
-                        session = session
+                        session = reactiveSession,
+                        allSessions = allSessions
                     )
                 } else {
                     LaunchedEffect(Unit) { viewModel.navigateBack() }

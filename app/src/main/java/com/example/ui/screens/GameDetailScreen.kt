@@ -34,11 +34,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.model.GameItem
 import com.example.data.model.GameSession
 import com.example.system.LiveDeviceStats
+import com.example.ui.components.GameCrosshairOverrideCard
 import com.example.ui.components.GameIconBadge
+import com.example.ui.components.GameProfilePresetCard
 import com.example.ui.theme.*
 import com.example.viewmodel.PlayVitalsViewModel
 import java.text.SimpleDateFormat
@@ -57,6 +60,9 @@ fun GameDetailScreen(
     val gameSessions = remember(allSessions, game.packageName) {
         allSessions.filter { it.packageName == game.packageName }
     }
+    val globalHudSettings by viewModel.hudSettings.collectAsStateWithLifecycle()
+    val globalGameModeState by viewModel.gameModeState.collectAsStateWithLifecycle()
+    val gameCrosshairOverrides by viewModel.gameCrosshairOverrides.collectAsStateWithLifecycle()
 
     val totalMinutes = (game.totalPlaytimeMillis / 60000L).coerceAtLeast(0)
     val displayPlayed = if (totalMinutes >= 60) {
@@ -258,6 +264,33 @@ fun GameDetailScreen(
                     )
                 }
             }
+
+            // Per-Game HUD & Game Mode Preset Card
+            GameProfilePresetCard(
+                game = game,
+                globalHud = globalHudSettings,
+                globalGameMode = globalGameModeState,
+                onSelectPreset = { preset -> viewModel.updateGameProfilePreset(game, preset) },
+                onUpdateCustomProfile = { customStyle, startMinimized, clearRam, dnd, keepAwake ->
+                    viewModel.updateGameCustomProfile(
+                        game = game,
+                        customHudStyle = customStyle,
+                        hudStartMinimized = startMinimized,
+                        clearRamOnLaunch = clearRam,
+                        dndOnLaunch = dnd,
+                        keepScreenAwake = keepAwake
+                    )
+                }
+            )
+
+            // Per-Game Crosshair Style & Color Override Card
+            GameCrosshairOverrideCard(
+                globalHud = globalHudSettings,
+                override = gameCrosshairOverrides[game.packageName],
+                onUpdateOverride = { override ->
+                    viewModel.updateGameCrosshairOverride(game.packageName, override)
+                }
+            )
         }
     }
 

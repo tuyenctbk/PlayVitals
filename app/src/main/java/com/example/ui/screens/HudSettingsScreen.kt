@@ -24,13 +24,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -56,8 +58,10 @@ import com.example.R
 import com.example.data.model.HudSettings
 import com.example.data.model.HudVisualStyle
 import com.example.data.model.ThemeMode
+import com.example.ui.components.CrosshairSettingsSection
 import com.example.service.HudOverlayContent
 import com.example.system.AiEngineMode
+import com.example.system.ExportReportHelper
 import com.example.ui.components.AiEngineConfigDialog
 import com.example.ui.theme.*
 import com.example.viewmodel.PlayVitalsViewModel
@@ -75,7 +79,12 @@ fun HudSettingsScreen(
     val scrollState = rememberScrollState()
     val liveStats by viewModel.liveStats.collectAsStateWithLifecycle()
     val selectedGame by viewModel.selectedGame.collectAsStateWithLifecycle()
+    val allGames by viewModel.allInstalledGames.collectAsStateWithLifecycle()
+    val allSessions by viewModel.allSessions.collectAsStateWithLifecycle()
+    val reflexScoreCount by viewModel.totalReflexScoreCount.collectAsStateWithLifecycle()
     val exportStatus by viewModel.exportStatusMessage.collectAsStateWithLifecycle()
+    val pendingRestoreBundle by viewModel.pendingRestoreBundle.collectAsStateWithLifecycle()
+    val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
     val aiConfig by viewModel.aiEngineConfig.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
@@ -88,6 +97,8 @@ fun HudSettingsScreen(
         )
     }
     var previewMinimized by remember { mutableStateOf(false) }
+    var previewLocked by remember { mutableStateOf(false) }
+    var previewSimulateAlert by remember { mutableStateOf(false) }
     var previewNotice by remember { mutableStateOf<String?>(null) }
     var showAiConfigDialog by remember { mutableStateOf(false) }
 
@@ -95,6 +106,22 @@ fun HudSettingsScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         hasNotificationPermission = granted
+    }
+
+    val createBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            viewModel.saveBackupToUri(context, uri)
+        }
+    }
+
+    val openBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.prepareRestoreFromUri(context, uri)
+        }
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -498,6 +525,65 @@ fun HudSettingsScreen(
                 ),
                 modifier = Modifier.tvFocusHighlight(shape = RoundedCornerShape(12.dp))
             )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.hud_text_size_label),
+                    color = TextSecondary,
+                    fontFamily = DisplayFontFamily,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp
+                )
+                Text(
+                    text = "${(hudSettings.textSizeScale * 100).roundToInt()}%",
+                    color = hudSettings.visualStyle.primaryColor,
+                    fontFamily = TelemetryMonoFontFamily,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(0.85f, 1.0f, 1.15f, 1.3f).forEach { scaleVal ->
+                    val label = "${(scaleVal * 100).roundToInt()}%"
+                    val isCurrent = abs(hudSettings.textSizeScale - scaleVal) < 0.05f
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (isCurrent) hudSettings.visualStyle.primaryColor.copy(alpha = 0.18f) else DarkSurface)
+                            .border(
+                                1.dp,
+                                if (isCurrent) hudSettings.visualStyle.primaryColor else DarkBorder,
+                                RoundedCornerShape(8.dp)
+                            )
+                            .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
+                            .clickable { viewModel.updateHudSettings { s -> s.copy(textSizeScale = scaleVal) } }
+                            .testTag("hud_text_scale_${(scaleVal * 100).roundToInt()}"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            color = if (isCurrent) hudSettings.visualStyle.primaryColor else TextSecondary,
+                            fontFamily = TelemetryMonoFontFamily,
+                            fontSize = 11.sp,
+                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -574,6 +660,44 @@ fun HudSettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                            Text(
+                                text = stringResource(R.string.hud_live_alerts_toggle),
+                                color = TextPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = stringResource(R.string.hud_live_alerts_desc),
+                                color = TextSecondary,
+                                fontSize = 10.5.sp,
+                                lineHeight = 14.sp
+                            )
+                        }
+                        Switch(
+                            checked = hudSettings.isLiveHudAlertsEnabled,
+                            onCheckedChange = { enabled ->
+                                viewModel.updateHudSettings { s -> s.copy(isLiveHudAlertsEnabled = enabled) }
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = CriticalRed,
+                                uncheckedThumbColor = TextSecondary,
+                                uncheckedTrackColor = DarkSurfaceElevated
+                            ),
+                            modifier = Modifier
+                                .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
+                                .testTag("hud_live_alerts_switch")
+                        )
+                    }
+
+                    HorizontalDivider(color = DarkBorder, thickness = 1.dp)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
@@ -633,9 +757,121 @@ fun HudSettingsScreen(
                             inactiveTrackColor = DarkSurfaceElevated
                         )
                     )
+
+                    HorizontalDivider(color = DarkBorder, thickness = 1.dp)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.hud_ping_spike_alert),
+                            color = TextPrimary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = ">= ${hudSettings.warnHighPingThreshold}ms",
+                            color = CriticalRed,
+                            fontFamily = TelemetryMonoFontFamily,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Slider(
+                        value = hudSettings.warnHighPingThreshold.toFloat(),
+                        onValueChange = {
+                            val snapped = ((it / 10f).roundToInt() * 10).coerceIn(50, 180)
+                            viewModel.updateHudSettings { s -> s.copy(warnHighPingThreshold = snapped) }
+                        },
+                        valueRange = 50f..180f,
+                        steps = 12,
+                        colors = SliderDefaults.colors(
+                            thumbColor = CriticalRed,
+                            activeTrackColor = CriticalRed,
+                            inactiveTrackColor = DarkSurfaceElevated
+                        )
+                    )
+
+                    HorizontalDivider(color = DarkBorder, thickness = 1.dp)
+
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.break_reminder_label),
+                                color = TextPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = if (hudSettings.breakReminderMinutes <= 0) {
+                                    stringResource(R.string.break_reminder_off)
+                                } else {
+                                    stringResource(R.string.break_reminder_mins_fmt, hudSettings.breakReminderMinutes)
+                                },
+                                color = AdaptiveCyan,
+                                fontFamily = TelemetryMonoFontFamily,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.break_reminder_desc),
+                            color = TextSecondary,
+                            fontSize = 11.sp,
+                            lineHeight = 14.sp
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            com.example.system.BreakReminderHelper.PRESET_MINUTES.forEach { minutes ->
+                                val selected = hudSettings.breakReminderMinutes == minutes
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .minimumInteractiveComponentSize()
+                                        .clip(RoundedCornerShape(9.dp))
+                                        .background(if (selected) AdaptiveCyan.copy(alpha = 0.16f) else DarkSurface)
+                                        .border(1.dp, if (selected) AdaptiveCyan else DarkBorder, RoundedCornerShape(9.dp))
+                                        .tvFocusHighlight(shape = RoundedCornerShape(9.dp))
+                                        .clickable {
+                                            viewModel.updateHudSettings { s -> s.copy(breakReminderMinutes = minutes) }
+                                        }
+                                        .padding(vertical = 8.dp)
+                                        .testTag("break_reminder_${minutes}"),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = if (minutes == 0) {
+                                            stringResource(R.string.break_reminder_off)
+                                        } else {
+                                            stringResource(R.string.break_reminder_mins_fmt, minutes)
+                                        },
+                                        color = if (selected) AdaptiveCyan else TextSecondary,
+                                        fontFamily = DisplayFontFamily,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+
+    val sectionCrosshair = @Composable {
+        CrosshairSettingsSection(
+            hudSettings = hudSettings,
+            onUpdate = { updater -> viewModel.updateHudSettings(updater) }
+        )
     }
 
     val sectionAiEngine = @Composable {
@@ -723,8 +959,9 @@ fun HudSettingsScreen(
         }
     }
 
-    // Functional Local Telemetry Backup
+    // Local-First JSON Backup & Restore (Zero-Permission SAF)
     val sectionLocalBackup = @Composable {
+        val configuredProfilesCount = remember(allGames) { allGames.count { it.hasCustomProfile } }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -739,7 +976,7 @@ fun HudSettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                         Text(
                             text = stringResource(R.string.telemetry_backup_title),
                             color = AdaptiveCyan,
@@ -750,15 +987,68 @@ fun HudSettingsScreen(
                         )
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
-                            text = stringResource(R.string.telemetry_backup_desc),
+                            text = stringResource(R.string.telemetry_backup_restore_desc),
                             color = TextSecondary,
-                            fontSize = 10.sp,
-                            lineHeight = 14.sp
+                            fontSize = 10.5.sp,
+                            lineHeight = 15.sp
                         )
                     }
 
-                    Button(
+                    IconButton(
                         onClick = { viewModel.exportFullLocalBackup(context) },
+                        enabled = !isBackupBusy,
+                        modifier = Modifier
+                            .tvFocusHighlight(shape = CircleShape)
+                            .testTag("share_backup_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = stringResource(R.string.btn_share_backup_cd),
+                            tint = AdaptiveCyan,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Local Vault Counters
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(HighDensityCardElevated)
+                        .border(1.dp, HighDensityBorder, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    VaultCountChip(
+                        value = "${allGames.size}",
+                        label = stringResource(R.string.backup_count_games)
+                    )
+                    VaultCountChip(
+                        value = "$configuredProfilesCount",
+                        label = stringResource(R.string.backup_count_profiles)
+                    )
+                    VaultCountChip(
+                        value = "${allSessions.size}",
+                        label = stringResource(R.string.backup_count_sessions)
+                    )
+                    VaultCountChip(
+                        value = "$reflexScoreCount",
+                        label = stringResource(R.string.backup_count_reflex)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = { createBackupLauncher.launch(ExportReportHelper.defaultBackupFileName()) },
+                        enabled = !isBackupBusy,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = HighDensityCardElevated,
                             contentColor = AdaptiveCyan
@@ -767,23 +1057,58 @@ fun HudSettingsScreen(
                         border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                             brush = SolidColor(AdaptiveCyan.copy(alpha = 0.55f))
                         ),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         modifier = Modifier
-                            .height(38.dp)
+                            .weight(1f)
+                            .height(48.dp)
                             .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
                             .testTag("export_backup_button")
                     ) {
                         Icon(
                             imageVector = Icons.Default.Download,
                             contentDescription = null,
-                            modifier = Modifier.size(15.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = stringResource(R.string.btn_export),
+                            text = stringResource(R.string.btn_save_json),
                             fontFamily = DisplayFontFamily,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+
+                    Button(
+                        onClick = { openBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                        enabled = !isBackupBusy,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AdaptivePositive.copy(alpha = 0.14f),
+                            contentColor = AdaptivePositive
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
+                            brush = SolidColor(AdaptivePositive.copy(alpha = 0.55f))
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
+                            .testTag("restore_backup_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Restore,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.btn_restore_json),
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
                         )
                     }
                 }
@@ -792,9 +1117,9 @@ fun HudSettingsScreen(
                     Text(
                         text = exportStatus ?: "",
                         color = AdaptivePositive,
-                        fontSize = 10.sp,
+                        fontSize = 10.5.sp,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(top = 8.dp)
+                        modifier = Modifier.padding(top = 10.dp)
                     )
                 }
             }
@@ -803,15 +1128,49 @@ fun HudSettingsScreen(
 
     val sectionLivePreview = @Composable {
         Column {
-            Text(
-                text = stringResource(R.string.live_hud_preview),
-                color = TextSecondary,
-                fontFamily = DisplayFontFamily,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.live_hud_preview),
+                    color = TextSecondary,
+                    fontFamily = DisplayFontFamily,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp
+                )
+                Box(
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            if (previewSimulateAlert) CriticalRed.copy(alpha = 0.18f)
+                            else DarkSurface
+                        )
+                        .border(
+                            1.dp,
+                            if (previewSimulateAlert) CriticalRed else DarkBorder,
+                            RoundedCornerShape(8.dp)
+                        )
+                        .clickable { previewSimulateAlert = !previewSimulateAlert }
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                        .testTag("hud_preview_alert_toggle"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (previewSimulateAlert) R.string.hud_preview_normal else R.string.hud_preview_test_alert
+                        ),
+                        color = if (previewSimulateAlert) CriticalRed else AdaptiveCyan,
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 9.5.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
 
             Box(
                 contentAlignment = Alignment.Center,
@@ -833,23 +1192,27 @@ fun HudSettingsScreen(
                 }
                 val ecoActive = hudSettings.isAutoRefreshRateLimiterEnabled &&
                     liveStats.batteryLevel in 1..hudSettings.lowBatteryRefreshRateThreshold
+                val previewLatency = if (previewSimulateAlert) hudSettings.warnHighPingThreshold + 32 else liveStats.networkLatencyMs
+                val previewTemp = if (previewSimulateAlert) hudSettings.warnHighTempThreshold + 2.5f else liveStats.batteryTempC
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     HudOverlayContent(
                         gameTitle = previewTitle,
                         freeRamPercent = liveStats.freeRamPercent,
                         freeRamGb = freeRamGbFormatted,
-                        latencyMs = liveStats.networkLatencyMs,
+                        latencyMs = previewLatency,
                         refreshRateHz = if (ecoActive) hudSettings.limitedRefreshRateHz else liveStats.screenRefreshRateHz,
-                        batteryTempC = liveStats.batteryTempC,
+                        batteryTempC = previewTemp,
                         batteryLevel = liveStats.batteryLevel,
                         elapsedSeconds = 0L,
                         minRamPercent = liveStats.freeRamPercent,
-                        peakTempC = liveStats.batteryTempC,
+                        peakTempC = previewTemp,
                         isMinimized = previewMinimized,
+                        isLocked = previewLocked,
                         isEcoLimiterActive = ecoActive,
                         hudSettings = hudSettings,
                         onToggleMinimize = { previewMinimized = !previewMinimized },
+                        onToggleLock = { previewLocked = !previewLocked },
                         onFinish = {
                             scope.launch {
                                 previewNotice = context.getString(R.string.preview_finish_notice)
@@ -886,31 +1249,24 @@ fun HudSettingsScreen(
                 .verticalScroll(scrollState)
                 .padding(16.dp)
         ) {
-            // Top Bar
+            // Top Bar (Top-level Settings Tab)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    onClick = { viewModel.navigateBack() },
-                    modifier = Modifier
-                        .size(44.dp)
-                        .tvFocusHighlight(shape = CircleShape)
-                        .testTag("hud_settings_back_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back_cd),
-                        tint = TextPrimary
-                    )
-                }
-                Spacer(modifier = Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = null,
+                    tint = AdaptiveCyan,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = stringResource(R.string.nav_hud_settings),
                     color = TextPrimary,
                     fontFamily = DisplayFontFamily,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Black,
                     letterSpacing = 1.sp
                 )
             }
@@ -994,6 +1350,7 @@ fun HudSettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         sectionVisualStyle()
+                        sectionCrosshair()
                         sectionReadingsShown()
                         sectionAiEngine()
                         sectionLocalBackup()
@@ -1006,6 +1363,7 @@ fun HudSettingsScreen(
                     sectionAutoLimiter()
                     sectionAppTheme()
                     sectionVisualStyle()
+                    sectionCrosshair()
                     sectionBackgroundOpacity()
                     sectionReadingsShown()
                     sectionAlertThresholds()
@@ -1023,6 +1381,77 @@ fun HudSettingsScreen(
         AiEngineConfigDialog(
             viewModel = viewModel,
             onDismiss = { showAiConfigDialog = false }
+        )
+    }
+
+    pendingRestoreBundle?.let { bundle ->
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissPendingRestore() },
+            containerColor = DarkSurface,
+            titleContentColor = TextPrimary,
+            textContentColor = TextSecondary,
+            title = {
+                Text(
+                    text = stringResource(R.string.restore_confirm_title),
+                    fontFamily = DisplayFontFamily,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(
+                        R.string.restore_confirm_body_fmt,
+                        bundle.games.size,
+                        bundle.sessions.size,
+                        bundle.reflexScores.size
+                    ),
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.confirmRestoreBackup(context) },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = NeonGreen,
+                        contentColor = Color(0xFF003816)
+                    ),
+                    modifier = Modifier.testTag("confirm_restore_button")
+                ) {
+                    Text(
+                        text = stringResource(R.string.btn_restore_now),
+                        fontFamily = DisplayFontFamily,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissPendingRestore() }) {
+                    Text(
+                        text = stringResource(R.string.btn_cancel),
+                        color = TextSecondary
+                    )
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun VaultCountChip(value: String, label: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = value,
+            color = TextPrimary,
+            fontFamily = TelemetryMonoFontFamily,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = label,
+            color = TextTertiary,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold
         )
     }
 }

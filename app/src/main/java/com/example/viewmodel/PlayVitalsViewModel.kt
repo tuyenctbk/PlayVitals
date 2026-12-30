@@ -10,7 +10,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.data.db.GameDatabase
+import com.example.data.model.CrosshairColorPreset
+import com.example.data.model.CrosshairStyle
 import com.example.data.model.GameItem
+import com.example.data.model.GameProfilePreset
 import com.example.data.model.GameSession
 import com.example.data.model.HudSettings
 import com.example.data.model.HudVisualStyle
@@ -24,13 +27,24 @@ import com.example.system.AiEngineConfig
 import com.example.system.AiEngineMode
 import com.example.system.ByokKeyTestResult
 import com.example.system.ByokModelTier
+import com.example.system.DailyWarmupEvaluator
+import com.example.system.DailyWarmupState
 import com.example.system.DeviceMonitor
+import com.example.system.DynamicShortcutsHelper
 import com.example.system.ExportReportHelper
+import com.example.system.GameCrosshairOverride
+import com.example.system.GameCrosshairOverrides
 import com.example.system.GameModeManager
+import com.example.system.GamingGoalsEvaluator
 import com.example.system.GeminiHardwareAdvisor
 import com.example.system.LiveDeviceStats
 import com.example.system.OptimizationResult
+import com.example.system.ParsedBackupBundle
 import com.example.system.PlayVitalsHelper
+import com.example.system.PlayVitalsWidgetProvider
+import com.example.system.ReflexAudioFeedback
+import com.example.system.TrackingDrillState
+import com.example.system.TrackingTargetEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -59,7 +73,9 @@ enum class ActiveScreen {
 
 enum class ReflexDrillType {
     REACTION_SPEED,
-    TARGET_BLITZ
+    TARGET_BLITZ,
+    GRIDSHOT_PRECISION,
+    TARGET_TRACKING
 }
 
 enum class ReactionState {
@@ -76,6 +92,25 @@ data class TargetPosition(
     val yPercent: Float,
     val isHit: Boolean = false
 )
+
+data class GridshotState(
+    val isActive: Boolean = false,
+    val activeCells: Set<Int> = emptySet(),
+    val hits: Int = 0,
+    val misses: Int = 0,
+    val timeRemainingMs: Long = 30_000L,
+    val lastResultMsPerHit: Long? = null,
+    val lastAccuracyPercent: Float? = null,
+    val lastTotalHits: Int? = null,
+    val lastMissCell: Int? = null,
+    val lastHitCell: Int? = null
+) {
+    val accuracyPercent: Int
+        get() {
+            val total = hits + misses
+            return if (total <= 0) 100 else ((hits * 100f) / total).roundToInt().coerceIn(0, 100)
+        }
+}
 
 data class GfxRecommendation(
     val graphicsLevel: String = "",
@@ -110,9 +145,15 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     private val _scannedGameCount = MutableStateFlow(0)
     val scannedGameCount: StateFlow<Int> = _scannedGameCount.asStateFlow()
 
-    // Local Backup Export State
+    // Local Backup & Restore State
     private val _exportStatusMessage = MutableStateFlow<String?>(null)
     val exportStatusMessage: StateFlow<String?> = _exportStatusMessage.asStateFlow()
+
+    private val _pendingRestoreBundle = MutableStateFlow<ParsedBackupBundle?>(null)
+    val pendingRestoreBundle: StateFlow<ParsedBackupBundle?> = _pendingRestoreBundle.asStateFlow()
+
+    private val _isBackupBusy = MutableStateFlow(false)
+    val isBackupBusy: StateFlow<Boolean> = _isBackupBusy.asStateFlow()
 
     // Hybrid AI Engine & BYOK Advisor State
     private val _aiEngineConfig = MutableStateFlow(AiEngineConfig())
@@ -179,6 +220,18 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     private val _hudSettings = MutableStateFlow(HudSettings())
     val hudSettings: StateFlow<HudSettings> = _hudSettings.asStateFlow()
 
+    // Starred Favorite Games (persisted in library_prefs to preserve Room schema compatibility)
+    private val _favoritePackages = MutableStateFlow<Set<String>>(emptySet())
+    val favoritePackages: StateFlow<Set<String>> = _favoritePackages.asStateFlow()
+
+    // Per-Game Crosshair Overrides (persisted in game_crosshair_prefs)
+    private val _gameCrosshairOverrides = MutableStateFlow<Map<String, GameCrosshairOverride>>(emptyMap())
+    val gameCrosshairOverrides: StateFlow<Map<String, GameCrosshairOverride>> = _gameCrosshairOverrides.asStateFlow()
+
+    // Weekly Playtime Goal (persisted in goals_prefs)
+    private val _weeklyGoalMinutes = MutableStateFlow(GamingGoalsEvaluator.DEFAULT_WEEKLY_GOAL_MINUTES)
+    val weeklyGoalMinutes: StateFlow<Int> = _weeklyGoalMinutes.asStateFlow()
+
     // GFX Recommendations
     private val _gfxRecommendation = MutableStateFlow(GfxRecommendation())
     val gfxRecommendation: StateFlow<GfxRecommendation> = _gfxRecommendation.asStateFlow()
@@ -213,6 +266,33 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     private var lastTargetX = 0.5f
     private var lastTargetY = 0.5f
 
+    // Gridshot Precision 3x3 Drill State & Haptics Preference
+    private val _gridshotState = MutableStateFlow(GridshotState())
+    val gridshotState: StateFlow<GridshotState> = _gridshotState.asStateFlow()
+    private var gridshotTimerJob: Job? = null
+    private var gridshotStartTimeRealtime: Long = 0L
+
+    private val _isReflexHapticsEnabled = MutableStateFlow(true)
+    val isReflexHapticsEnabled: StateFlow<Boolean> = _isReflexHapticsEnabled.asStateFlow()
+
+    private val _isReflexAudioEnabled = MutableStateFlow(true)
+    val isReflexAudioEnabled: StateFlow<Boolean> = _isReflexAudioEnabled.asStateFlow()
+    private val reflexAudioFeedback = ReflexAudioFeedback()
+
+    private val _trackingState = MutableStateFlow(TrackingDrillState())
+    val trackingState: StateFlow<TrackingDrillState> = _trackingState.asStateFlow()
+    private var trackingTimerJob: Job? = null
+    private var trackingStartTimeRealtime: Long = 0L
+    @Volatile
+    private var trackingPointerDown = false
+    @Volatile
+    private var trackingPointerX = 0.5f
+    @Volatile
+    private var trackingPointerY = 0.5f
+
+    private val _dailyWarmupState = MutableStateFlow(DailyWarmupState())
+    val dailyWarmupState: StateFlow<DailyWarmupState> = _dailyWarmupState.asStateFlow()
+
     // In-App Active Session Tracker (fallback when external package cannot be launched directly)
     private val _isSimulatedGamingSession = MutableStateFlow(false)
     val isSimulatedGamingSession: StateFlow<Boolean> = _isSimulatedGamingSession.asStateFlow()
@@ -232,12 +312,21 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     val allSessions: StateFlow<List<GameSession>>
     val bestReactionScore: StateFlow<Long?>
     val bestBlitzScore: StateFlow<Long?>
+    val bestGridshotScore: StateFlow<Long?>
     val reactionHistory: StateFlow<List<ReflexScore>>
     val blitzHistory: StateFlow<List<ReflexScore>>
+    val gridshotHistory: StateFlow<List<ReflexScore>>
+    val trackingHistory: StateFlow<List<ReflexScore>>
+    val bestTrackingAccuracyPercent: StateFlow<Int?>
+    val averageTrackingAccuracyPercent: StateFlow<Int?>
     val averageReactionScore: StateFlow<Long?>
     val averageBlitzScore: StateFlow<Long?>
+    val averageGridshotScore: StateFlow<Long?>
     val reactionAttemptCount: StateFlow<Int>
     val blitzAttemptCount: StateFlow<Int>
+    val gridshotAttemptCount: StateFlow<Int>
+    val trackingAttemptCount: StateFlow<Int>
+    val totalReflexScoreCount: StateFlow<Int>
 
     init {
         val database = GameDatabase.getInstance(application)
@@ -261,16 +350,34 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         bestBlitzScore = repository.bestBlitzScore.stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5000), null
         )
+        bestGridshotScore = repository.bestGridshotScore.stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), null
+        )
         reactionHistory = repository.getRecentReflexScores("REACTION_SPEED", 30).stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
         )
         blitzHistory = repository.getRecentReflexScores("TARGET_BLITZ", 30).stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
         )
+        gridshotHistory = repository.getRecentReflexScores("GRIDSHOT_PRECISION", 30).stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
+        )
+        trackingHistory = repository.getRecentReflexScores("TARGET_TRACKING", 30).stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
+        )
+        bestTrackingAccuracyPercent = trackingHistory
+            .map { list -> list.maxOfOrNull { it.accuracyPercent.roundToInt() } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+        averageTrackingAccuracyPercent = trackingHistory
+            .map { list -> if (list.isEmpty()) null else list.map { it.accuracyPercent }.average().roundToInt() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
         averageReactionScore = repository.getAverageReflexScore("REACTION_SPEED")
             .map { it?.roundToInt()?.toLong() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
         averageBlitzScore = repository.getAverageReflexScore("TARGET_BLITZ")
+            .map { it?.roundToInt()?.toLong() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+        averageGridshotScore = repository.getAverageReflexScore("GRIDSHOT_PRECISION")
             .map { it?.roundToInt()?.toLong() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
         reactionAttemptCount = repository.getReflexAttemptCount("REACTION_SPEED").stateIn(
@@ -279,15 +386,32 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         blitzAttemptCount = repository.getReflexAttemptCount("TARGET_BLITZ").stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5000), 0
         )
+        gridshotAttemptCount = repository.getReflexAttemptCount("GRIDSHOT_PRECISION").stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), 0
+        )
+        trackingAttemptCount = repository.getReflexAttemptCount("TARGET_TRACKING").stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), 0
+        )
+        totalReflexScoreCount = repository.totalReflexScoreCount.stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), 0
+        )
 
         // Immediately seed initial device stats so UI never starts at all zeros
         _liveStats.value = deviceMonitor.readCurrentStats(0)
 
         loadSavedHudSettings()
+        loadSavedFavoritePackages()
+        _gameCrosshairOverrides.value = GameCrosshairOverrides.loadAll(application)
+        loadWeeklyGoalMinutes()
         loadSavedGameModeState()
         loadSavedAiEngineConfig()
+        val reflexPrefs = application.getSharedPreferences("reflex_prefs", Context.MODE_PRIVATE)
+        _isReflexHapticsEnabled.value = reflexPrefs.getBoolean("haptics_enabled", true)
+        _isReflexAudioEnabled.value = reflexPrefs.getBoolean("audio_cues_enabled", true)
+        loadDailyWarmupState()
         checkInitialOnboardingAndPrompts()
         performBackgroundGameScan()
+        startDynamicShortcutSync()
         startLiveStatsPolling()
         computeGfxRecommendations()
     }
@@ -415,6 +539,9 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         val themeName = prefs.getString("theme_mode", ThemeMode.SYSTEM.name)
         val theme = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.SYSTEM
 
+        val crosshairStyleName = prefs.getString("crosshair_style", CrosshairStyle.CROSS.name)
+        val crosshairStyle = CrosshairStyle.entries.firstOrNull { it.name == crosshairStyleName } ?: CrosshairStyle.CROSS
+
         _hudSettings.value = HudSettings(
             isHudMasterEnabled = prefs.getBoolean("hud_master_enabled", true),
             visualStyle = style,
@@ -431,8 +558,17 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             textSizeScale = prefs.getFloat("text_size_scale", 1.0f),
             warnLowRamThreshold = prefs.getInt("warn_low_ram", 15),
             warnHighTempThreshold = prefs.getFloat("warn_high_temp", 40.0f),
+            warnHighPingThreshold = prefs.getInt("warn_high_ping", 90),
+            isLiveHudAlertsEnabled = prefs.getBoolean("live_hud_alerts_enabled", true),
             hudPositionX = prefs.getInt("hud_x", -1),
-            hudPositionY = prefs.getInt("hud_y", -1)
+            hudPositionY = prefs.getInt("hud_y", -1),
+            isCrosshairEnabled = prefs.getBoolean("crosshair_enabled", false),
+            crosshairStyle = crosshairStyle,
+            crosshairColorHex = prefs.getLong("crosshair_color_hex", CrosshairColorPreset.NEON_GREEN.colorHex),
+            crosshairSizeDp = prefs.getFloat("crosshair_size_dp", 26f).coerceIn(16f, 48f),
+            crosshairOpacity = prefs.getFloat("crosshair_opacity", 0.85f).coerceIn(0.3f, 1.0f),
+            crosshairThicknessDp = prefs.getFloat("crosshair_thickness_dp", 2.0f).coerceIn(1.0f, 4.0f),
+            breakReminderMinutes = prefs.getInt("break_reminder_minutes", 0).coerceIn(0, 180)
         )
     }
 
@@ -454,7 +590,77 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             .putFloat("text_size_scale", settings.textSizeScale)
             .putInt("warn_low_ram", settings.warnLowRamThreshold)
             .putFloat("warn_high_temp", settings.warnHighTempThreshold)
+            .putInt("warn_high_ping", settings.warnHighPingThreshold)
+            .putBoolean("live_hud_alerts_enabled", settings.isLiveHudAlertsEnabled)
+            .putBoolean("crosshair_enabled", settings.isCrosshairEnabled)
+            .putString("crosshair_style", settings.crosshairStyle.name)
+            .putLong("crosshair_color_hex", settings.crosshairColorHex)
+            .putFloat("crosshair_size_dp", settings.crosshairSizeDp)
+            .putFloat("crosshair_opacity", settings.crosshairOpacity)
+            .putFloat("crosshair_thickness_dp", settings.crosshairThicknessDp)
+            .putInt("break_reminder_minutes", settings.breakReminderMinutes)
             .apply()
+    }
+
+    fun updateGameCrosshairOverride(packageName: String, override: GameCrosshairOverride?) {
+        if (packageName.isBlank()) return
+        val updated = _gameCrosshairOverrides.value.toMutableMap()
+        if (override == null || !override.hasAnyOverride) {
+            updated.remove(packageName)
+        } else {
+            updated[packageName] = override
+        }
+        _gameCrosshairOverrides.value = updated
+        GameCrosshairOverrides.saveAll(getApplication(), updated)
+    }
+
+    private fun loadSavedFavoritePackages() {
+        val prefs = getApplication<Application>().getSharedPreferences("library_prefs", Context.MODE_PRIVATE)
+        _favoritePackages.value = prefs.getStringSet("favorite_packages", emptySet())?.toSet() ?: emptySet()
+    }
+
+    private fun saveFavoritePackages(packages: Set<String>) {
+        val prefs = getApplication<Application>().getSharedPreferences("library_prefs", Context.MODE_PRIVATE)
+        prefs.edit().putStringSet("favorite_packages", packages.toSet()).apply()
+    }
+
+    fun toggleFavoriteGame(packageName: String) {
+        if (packageName.isBlank()) return
+        val updated = _favoritePackages.value.toMutableSet()
+        if (!updated.add(packageName)) {
+            updated.remove(packageName)
+        }
+        _favoritePackages.value = updated
+        saveFavoritePackages(updated)
+    }
+
+    private fun loadWeeklyGoalMinutes() {
+        val prefs = getApplication<Application>().getSharedPreferences("goals_prefs", Context.MODE_PRIVATE)
+        val saved = prefs.getInt("weekly_goal_minutes", GamingGoalsEvaluator.DEFAULT_WEEKLY_GOAL_MINUTES)
+        _weeklyGoalMinutes.value = saved.coerceAtLeast(60)
+    }
+
+    fun updateWeeklyGoalMinutes(minutes: Int) {
+        val safe = minutes.coerceAtLeast(60)
+        _weeklyGoalMinutes.value = safe
+        val prefs = getApplication<Application>().getSharedPreferences("goals_prefs", Context.MODE_PRIVATE)
+        prefs.edit().putInt("weekly_goal_minutes", safe).apply()
+    }
+
+    private fun startDynamicShortcutSync() {
+        viewModelScope.launch(Dispatchers.IO) {
+            combine(allInstalledGames, _favoritePackages) { games, favorites ->
+                games to favorites
+            }
+                .distinctUntilChanged()
+                .collect { (games, favorites) ->
+                    DynamicShortcutsHelper.updateFavoriteGameShortcuts(
+                        context = getApplication(),
+                        games = games,
+                        favoritePackages = favorites
+                    )
+                }
+        }
     }
 
     private fun loadSavedGameModeState() {
@@ -626,10 +832,11 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         avgMs: Long?
     ): String {
         val app = getApplication<Application>()
-        val label = if (drillType == ReflexDrillType.REACTION_SPEED) {
-            app.getString(R.string.drill_reaction_label)
-        } else {
-            app.getString(R.string.drill_blitz_label)
+        val label = when (drillType) {
+            ReflexDrillType.REACTION_SPEED -> app.getString(R.string.drill_reaction_label)
+            ReflexDrillType.TARGET_BLITZ -> app.getString(R.string.drill_blitz_label)
+            ReflexDrillType.GRIDSHOT_PRECISION -> app.getString(R.string.drill_gridshot_label)
+            ReflexDrillType.TARGET_TRACKING -> app.getString(R.string.drill_tracking_label)
         }
         return geminiHardwareAdvisor.analyzeReflexProgress(
             drillLabel = label,
@@ -642,16 +849,24 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
 
     fun exportFullLocalBackup(context: Context) {
         viewModelScope.launch {
-            val sessionsSnapshot = allSessions.value
-            val gamesSnapshot = allInstalledGames.value
-            val file = withContext(Dispatchers.IO) {
-                ExportReportHelper.createFullBackupJsonFile(
+            _isBackupBusy.value = true
+            val (file, sessionCount) = withContext(Dispatchers.IO) {
+                val sessionsSnapshot = repository.getAllSessionsSnapshot()
+                val gamesSnapshot = repository.getAllGamesSnapshot()
+                val reflexSnapshot = repository.getAllReflexScoresSnapshot()
+                val created = ExportReportHelper.createFullBackupJsonFile(
                     context = context,
                     sessions = sessionsSnapshot,
                     games = gamesSnapshot,
-                    hudSettings = _hudSettings.value
+                    reflexScores = reflexSnapshot,
+                    hudSettings = _hudSettings.value,
+                    gameModeState = _gameModeState.value,
+                    favoritePackages = _favoritePackages.value,
+                    gameCrosshairOverrides = _gameCrosshairOverrides.value
                 )
+                created to sessionsSnapshot.size
             }
+            _isBackupBusy.value = false
             if (file != null) {
                 ExportReportHelper.shareFile(
                     context = context,
@@ -659,12 +874,123 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
                     mimeType = "application/json",
                     title = context.getString(R.string.export_backup_title)
                 )
-                _exportStatusMessage.value = context.getString(R.string.backup_ready_fmt, sessionsSnapshot.size)
+                showBackupStatus(context.getString(R.string.backup_ready_fmt, sessionCount))
             } else {
-                _exportStatusMessage.value = context.getString(R.string.backup_failed)
+                showBackupStatus(context.getString(R.string.backup_failed))
             }
-            delay(4000)
-            _exportStatusMessage.value = null
+        }
+    }
+
+    fun saveBackupToUri(context: Context, uri: Uri) {
+        viewModelScope.launch {
+            _isBackupBusy.value = true
+            val (success, counts) = withContext(Dispatchers.IO) {
+                val sessionsSnapshot = repository.getAllSessionsSnapshot()
+                val gamesSnapshot = repository.getAllGamesSnapshot()
+                val reflexSnapshot = repository.getAllReflexScoresSnapshot()
+                val json = ExportReportHelper.buildFullBackupJson(
+                    sessions = sessionsSnapshot,
+                    games = gamesSnapshot,
+                    reflexScores = reflexSnapshot,
+                    hudSettings = _hudSettings.value,
+                    gameModeState = _gameModeState.value,
+                    favoritePackages = _favoritePackages.value,
+                    gameCrosshairOverrides = _gameCrosshairOverrides.value
+                )
+                val ok = ExportReportHelper.writeBackupJsonToUri(context, uri, json)
+                ok to Triple(gamesSnapshot.size, sessionsSnapshot.size, reflexSnapshot.size)
+            }
+            _isBackupBusy.value = false
+            if (success) {
+                showBackupStatus(
+                    context.getString(
+                        R.string.backup_saved_summary_fmt,
+                        counts.first,
+                        counts.second,
+                        counts.third
+                    )
+                )
+            } else {
+                showBackupStatus(context.getString(R.string.backup_failed))
+            }
+        }
+    }
+
+    fun prepareRestoreFromUri(context: Context, uri: Uri) {
+        viewModelScope.launch {
+            _isBackupBusy.value = true
+            val parsed = withContext(Dispatchers.IO) {
+                ExportReportHelper.readAndParseBackupUri(context, uri, _hudSettings.value)
+            }
+            _isBackupBusy.value = false
+            if (parsed != null) {
+                _pendingRestoreBundle.value = parsed
+            } else {
+                showBackupStatus(context.getString(R.string.restore_invalid_file))
+            }
+        }
+    }
+
+    fun dismissPendingRestore() {
+        _pendingRestoreBundle.value = null
+    }
+
+    fun confirmRestoreBackup(context: Context) {
+        val bundle = _pendingRestoreBundle.value ?: return
+        _pendingRestoreBundle.value = null
+        viewModelScope.launch {
+            _isBackupBusy.value = true
+            val restoredCounts = withContext(Dispatchers.IO) {
+                repository.restoreBackupData(
+                    games = bundle.games,
+                    sessions = bundle.sessions,
+                    reflexScores = bundle.reflexScores
+                )
+            }
+            bundle.hudSettings?.let { restoredHud ->
+                _hudSettings.value = restoredHud
+                saveHudSettingsToPrefs(restoredHud)
+            }
+            if (bundle.favoritePackages.isNotEmpty()) {
+                val mergedFavorites = _favoritePackages.value + bundle.favoritePackages
+                _favoritePackages.value = mergedFavorites
+                saveFavoritePackages(mergedFavorites)
+            }
+            if (bundle.gameCrosshairOverrides.isNotEmpty()) {
+                val mergedOverrides = _gameCrosshairOverrides.value + bundle.gameCrosshairOverrides
+                _gameCrosshairOverrides.value = mergedOverrides
+                GameCrosshairOverrides.saveAll(getApplication(), mergedOverrides)
+            }
+            val currentGm = _gameModeState.value
+            val hasDnd = gameModeManager.isNotificationPolicyAccessGranted()
+            val updatedGm = currentGm.copy(
+                isGameModeEnabled = bundle.gameModeEnabled ?: currentGm.isGameModeEnabled,
+                clearMemoryEnabled = bundle.gameModeClearMemory ?: currentGm.clearMemoryEnabled,
+                doNotDisturbEnabled = (bundle.gameModeDnd ?: currentGm.doNotDisturbEnabled) && hasDnd,
+                keepScreenAwakeEnabled = bundle.gameModeKeepAwake ?: currentGm.keepScreenAwakeEnabled,
+                hasDndPermission = hasDnd
+            )
+            _gameModeState.value = updatedGm
+            saveGameModeStateToPrefs(updatedGm)
+            _isBackupBusy.value = false
+            showBackupStatus(
+                context.getString(
+                    R.string.restore_success_fmt,
+                    restoredCounts.first,
+                    restoredCounts.second,
+                    restoredCounts.third
+                )
+            )
+        }
+    }
+
+    private fun showBackupStatus(message: String) {
+        viewModelScope.launch {
+            _exportStatusMessage.value = message
+            delay(4500)
+            if (_exportStatusMessage.value == message) {
+                _exportStatusMessage.value = null
+            }
         }
     }
 
@@ -684,11 +1010,28 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    // Navigation methods with proper backstack
+    // Navigation methods with proper backstack & adaptive top-level tab switching
+    fun selectTopLevelTab(tab: ActiveScreen) {
+        val leaving = _backStack.value.lastOrNull()
+        if (leaving == tab) return
+        if (leaving == ActiveScreen.REFLEX_TRAINER) {
+            resetReflexDrills()
+        }
+        _backStack.value = if (tab == ActiveScreen.DASHBOARD) {
+            listOf(ActiveScreen.DASHBOARD)
+        } else {
+            listOf(ActiveScreen.DASHBOARD, tab)
+        }
+    }
+
     fun navigateTo(screen: ActiveScreen) {
+        val leaving = _backStack.value.lastOrNull()
+        if (leaving == ActiveScreen.REFLEX_TRAINER && screen != ActiveScreen.REFLEX_TRAINER) {
+            resetReflexDrills()
+        }
         if (screen == ActiveScreen.DASHBOARD) {
             _backStack.value = listOf(ActiveScreen.DASHBOARD)
-        } else if (_backStack.value.lastOrNull() != screen) {
+        } else if (leaving != screen) {
             _backStack.value = _backStack.value + screen
         }
     }
@@ -731,22 +1074,95 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    // Game Actions
+    fun launchGameByPackage(pkg: String) {
+        if (pkg.isBlank()) return
+        _showSplash.value = false
+        viewModelScope.launch {
+            val game = repository.allGames.first().find { it.packageName == pkg }
+            if (game != null) {
+                launchGame(game)
+            }
+        }
+    }
+
+    fun updateSessionNotes(sessionId: Long, notes: String, matchTagsCsv: String) {
+        if (sessionId == 0L) return
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updateSessionNotes(sessionId, notes, matchTagsCsv)
+            val current = _selectedSession.value
+            if (current != null && current.id == sessionId) {
+                _selectedSession.value = current.copy(notes = notes, matchTagsCsv = matchTagsCsv)
+            }
+        }
+    }
+
+    fun deleteSession(session: GameSession, navigateBackIfSelected: Boolean = false) {
+        if (session.id == 0L) return
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.deleteSession(session)
+            withContext(Dispatchers.Main) {
+                val selected = _selectedSession.value
+                if (selected != null && selected.id == session.id) {
+                    _selectedSession.value = null
+                    _sessionAiAdviceResult.value = null
+                    if (navigateBackIfSelected && _backStack.value.lastOrNull() == ActiveScreen.SESSION_REPORT) {
+                        navigateBack()
+                    }
+                }
+            }
+        }
+    }
+
+    // Game Actions with Per-Game Profile Resolution
     fun launchGame(game: GameItem) {
         val app = getApplication<Application>()
         _selectedGame.value = game
 
-        if (_gameModeState.value.isGameModeEnabled && _gameModeState.value.clearMemoryEnabled) {
+        val gm = _gameModeState.value
+        val profile = game.resolveProfile(
+            globalHud = _hudSettings.value,
+            globalGameModeEnabled = gm.isGameModeEnabled,
+            globalClearRam = gm.clearMemoryEnabled,
+            globalDnd = gm.doNotDisturbEnabled,
+            globalKeepAwake = gm.keepScreenAwakeEnabled
+        )
+
+        if (profile.clearRamOnLaunch) {
             viewModelScope.launch(Dispatchers.IO) {
                 cleanBackgroundProcessesAndReturn()
             }
         }
 
+        val globalHoldingDnd = gm.isGameModeEnabled && gm.doNotDisturbEnabled
+        var temporaryDndActivated = false
+        if (profile.enableDndOnLaunch && !globalHoldingDnd && gameModeManager.isNotificationPolicyAccessGranted()) {
+            gameModeManager.enableDoNotDisturb()
+            temporaryDndActivated = true
+        }
+
         if (game.isHudEnabled && _hudSettings.value.isHudMasterEnabled && Settings.canDrawOverlays(app)) {
             try {
+                val effectiveHud = profile.effectiveHudSettings
+                val crosshairOverride = _gameCrosshairOverrides.value[game.packageName]
                 val serviceIntent = Intent(app, HudOverlayService::class.java).apply {
                     putExtra(HudOverlayService.EXTRA_GAME_PACKAGE, game.packageName)
                     putExtra(HudOverlayService.EXTRA_GAME_TITLE, game.displayName)
+                    putExtra(HudOverlayService.EXTRA_PROFILE_PRESET, profile.preset.name)
+                    putExtra(HudOverlayService.EXTRA_HUD_STYLE, effectiveHud.visualStyle.name)
+                    putExtra(HudOverlayService.EXTRA_HUD_OPACITY, effectiveHud.backgroundOpacity)
+                    putExtra(HudOverlayService.EXTRA_HUD_ECO_LIMITER, effectiveHud.isAutoRefreshRateLimiterEnabled)
+                    putExtra(HudOverlayService.EXTRA_HUD_START_MINIMIZED, profile.startHudMinimized)
+                    putExtra(HudOverlayService.EXTRA_KEEP_SCREEN_AWAKE, profile.keepScreenAwake)
+                    putExtra(HudOverlayService.EXTRA_RESTORE_DND_ON_STOP, temporaryDndActivated)
+                    crosshairOverride?.enabled?.let {
+                        putExtra(HudOverlayService.EXTRA_CROSSHAIR_ENABLED, it)
+                    }
+                    crosshairOverride?.style?.let {
+                        putExtra(HudOverlayService.EXTRA_CROSSHAIR_STYLE, it.name)
+                    }
+                    crosshairOverride?.colorHex?.let {
+                        putExtra(HudOverlayService.EXTRA_CROSSHAIR_COLOR_HEX, it)
+                    }
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     app.startForegroundService(serviceIntent)
@@ -760,6 +1176,40 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         val launched = launcherHelper.launchGame(game.packageName)
         if (!launched) {
             startSimulatedGamingSession(game)
+        }
+    }
+
+    fun updateGameProfilePreset(game: GameItem, preset: GameProfilePreset) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val updated = game.copy(profilePreset = preset.name)
+            repository.insertOrUpdateGame(updated)
+            if (_selectedGame.value?.packageName == game.packageName) {
+                _selectedGame.value = updated
+            }
+        }
+    }
+
+    fun updateGameCustomProfile(
+        game: GameItem,
+        customHudStyle: String? = game.customHudStyle,
+        hudStartMinimized: Boolean = game.hudStartMinimized,
+        clearRamOnLaunch: Boolean? = game.clearRamOnLaunch,
+        dndOnLaunch: Boolean? = game.dndOnLaunch,
+        keepScreenAwake: Boolean? = game.keepScreenAwake
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val updated = game.copy(
+                profilePreset = GameProfilePreset.CUSTOM.name,
+                customHudStyle = customHudStyle,
+                hudStartMinimized = hudStartMinimized,
+                clearRamOnLaunch = clearRamOnLaunch,
+                dndOnLaunch = dndOnLaunch,
+                keepScreenAwake = keepScreenAwake
+            )
+            repository.insertOrUpdateGame(updated)
+            if (_selectedGame.value?.packageName == game.packageName) {
+                _selectedGame.value = updated
+            }
         }
     }
 
@@ -814,6 +1264,10 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             }
         } else {
             gameModeManager.restoreDoNotDisturb()
+        }
+        try {
+            PlayVitalsWidgetProvider.updateAllWidgets(getApplication())
+        } catch (_: Exception) {
         }
     }
 
@@ -1017,9 +1471,99 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun toggleReflexHaptics(enabled: Boolean) {
+        _isReflexHapticsEnabled.value = enabled
+        getApplication<Application>().getSharedPreferences("reflex_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean("haptics_enabled", enabled)
+            .apply()
+    }
+
+    fun toggleReflexAudio(enabled: Boolean) {
+        _isReflexAudioEnabled.value = enabled
+        getApplication<Application>().getSharedPreferences("reflex_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean("audio_cues_enabled", enabled)
+            .apply()
+        if (enabled) {
+            reflexAudioFeedback.playHitCue(true)
+        }
+    }
+
+    private fun loadDailyWarmupState() {
+        val prefs = getApplication<Application>().getSharedPreferences("reflex_prefs", Context.MODE_PRIVATE)
+        val today = DailyWarmupEvaluator.localDayKey()
+        val stored = DailyWarmupState(
+            dayKey = prefs.getLong("warmup_day_key", 0L),
+            reactionDone = prefs.getBoolean("warmup_reaction_done", false),
+            reactionBestTodayMs = prefs.getLong("warmup_reaction_ms", 0L).takeIf { it > 0L },
+            blitzDone = prefs.getBoolean("warmup_blitz_done", false),
+            blitzBestTodayMs = prefs.getLong("warmup_blitz_ms", 0L).takeIf { it > 0L },
+            gridshotDone = prefs.getBoolean("warmup_gridshot_done", false),
+            gridshotBestTodayMs = prefs.getLong("warmup_gridshot_ms", 0L).takeIf { it > 0L },
+            currentStreakDays = prefs.getInt("warmup_streak_days", 0),
+            bestStreakDays = prefs.getInt("warmup_best_streak_days", 0),
+            lastCompletedDayKey = prefs.getLong("warmup_last_completed_day", 0L),
+            isGuidedModeActive = false
+        )
+        val normalized = DailyWarmupEvaluator.normalizeForDay(stored, today)
+        _dailyWarmupState.value = normalized
+        if (normalized != stored) {
+            persistDailyWarmupState(normalized)
+        }
+    }
+
+    private fun persistDailyWarmupState(state: DailyWarmupState) {
+        val prefs = getApplication<Application>().getSharedPreferences("reflex_prefs", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putLong("warmup_day_key", state.dayKey)
+            .putBoolean("warmup_reaction_done", state.reactionDone)
+            .putLong("warmup_reaction_ms", state.reactionBestTodayMs ?: 0L)
+            .putBoolean("warmup_blitz_done", state.blitzDone)
+            .putLong("warmup_blitz_ms", state.blitzBestTodayMs ?: 0L)
+            .putBoolean("warmup_gridshot_done", state.gridshotDone)
+            .putLong("warmup_gridshot_ms", state.gridshotBestTodayMs ?: 0L)
+            .putInt("warmup_streak_days", state.currentStreakDays)
+            .putInt("warmup_best_streak_days", state.bestStreakDays)
+            .putLong("warmup_last_completed_day", state.lastCompletedDayKey)
+            .apply()
+        try {
+            PlayVitalsWidgetProvider.updateAllWidgets(getApplication())
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun recordWarmupDrillCompletion(drillType: ReflexDrillType, scoreMs: Long) {
+        val today = DailyWarmupEvaluator.localDayKey()
+        val updated = DailyWarmupEvaluator.recordDrillCompletion(
+            current = _dailyWarmupState.value,
+            drillType = drillType,
+            scoreMs = scoreMs,
+            todayDayKey = today
+        )
+        _dailyWarmupState.value = updated
+        persistDailyWarmupState(updated)
+    }
+
+    fun startOrAdvanceGuidedWarmup(drillType: ReflexDrillType) {
+        val normalized = DailyWarmupEvaluator.normalizeForDay(
+            _dailyWarmupState.value,
+            DailyWarmupEvaluator.localDayKey()
+        )
+        _dailyWarmupState.value = normalized.copy(isGuidedModeActive = true)
+        setReflexDrillType(drillType)
+    }
+
+    fun exitGuidedWarmup() {
+        _dailyWarmupState.value = _dailyWarmupState.value.copy(isGuidedModeActive = false)
+    }
+
     fun resetReflexDrills() {
         reactionJob?.cancel()
         blitzTimerJob?.cancel()
+        gridshotTimerJob?.cancel()
+        trackingTimerJob?.cancel()
+        trackingPointerDown = false
         _reactionState.value = ReactionState.IDLE
         _reactionTimeResultMs.value = null
         _isNewPersonalBest.value = false
@@ -1028,6 +1572,8 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         _blitzRemainingCount.value = 12
         _blitzTimeElapsedMs.value = 0L
         _blitzTargets.value = emptyList()
+        _gridshotState.value = GridshotState()
+        _trackingState.value = TrackingDrillState()
     }
 
     fun startReactionDrill() {
@@ -1042,6 +1588,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             if (isActive && _reactionState.value == ReactionState.WAITING_FOR_GREEN) {
                 reactionStartTimeNano = SystemClock.elapsedRealtimeNanos()
                 _reactionState.value = ReactionState.READY_TAP_NOW
+                reflexAudioFeedback.playGoCue(_isReflexAudioEnabled.value)
             }
         }
     }
@@ -1051,6 +1598,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             ReactionState.WAITING_FOR_GREEN -> {
                 reactionJob?.cancel()
                 _reactionState.value = ReactionState.EARLY_TAP
+                reflexAudioFeedback.playMissCue(_isReflexAudioEnabled.value)
             }
             ReactionState.READY_TAP_NOW -> {
                 val endNanos = SystemClock.elapsedRealtimeNanos()
@@ -1059,6 +1607,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
                 _isNewPersonalBest.value = previousBest == null || elapsedMs < previousBest
                 _reactionTimeResultMs.value = elapsedMs
                 _reactionState.value = ReactionState.RESULT
+                reflexAudioFeedback.playHitCue(_isReflexAudioEnabled.value)
 
                 val rank = when {
                     elapsedMs < 200 -> "GODLIKE"
@@ -1067,6 +1616,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
                     else -> "CASUAL"
                 }
 
+                recordWarmupDrillCompletion(ReflexDrillType.REACTION_SPEED, elapsedMs)
                 viewModelScope.launch(Dispatchers.IO) {
                     repository.saveReflexScore(
                         ReflexScore(
@@ -1134,7 +1684,9 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             _blitzTimeElapsedMs.value = totalTime
             _blitzFinalScore.value = totalTime
             _blitzTargets.value = emptyList()
+            reflexAudioFeedback.playCompleteCue(_isReflexAudioEnabled.value)
 
+            recordWarmupDrillCompletion(ReflexDrillType.TARGET_BLITZ, totalTime)
             viewModelScope.launch(Dispatchers.IO) {
                 repository.saveReflexScore(
                     ReflexScore(
@@ -1149,7 +1701,214 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
                 )
             }
         } else {
+            reflexAudioFeedback.playHitCue(_isReflexAudioEnabled.value)
             spawnNextTarget()
+        }
+    }
+
+    // Reflex Trainer: Gridshot Precision 3x3 Drill (30s sprint, 3 simultaneous targets)
+    fun startGridshotDrill() {
+        gridshotTimerJob?.cancel()
+        _isNewPersonalBest.value = false
+        val initialTargets = (0 until 9).shuffled().take(3).toSet()
+        _gridshotState.value = GridshotState(
+            isActive = true,
+            activeCells = initialTargets,
+            hits = 0,
+            misses = 0,
+            timeRemainingMs = GRIDSHOT_DURATION_MS,
+            lastResultMsPerHit = null,
+            lastAccuracyPercent = null,
+            lastTotalHits = null,
+            lastMissCell = null,
+            lastHitCell = null
+        )
+        gridshotStartTimeRealtime = SystemClock.elapsedRealtime()
+        gridshotTimerJob = viewModelScope.launch {
+            while (isActive && _gridshotState.value.isActive) {
+                delay(25)
+                val elapsed = SystemClock.elapsedRealtime() - gridshotStartTimeRealtime
+                val remaining = (GRIDSHOT_DURATION_MS - elapsed).coerceAtLeast(0L)
+                if (remaining <= 0L) {
+                    finishGridshotDrill()
+                    break
+                } else {
+                    _gridshotState.value = _gridshotState.value.copy(timeRemainingMs = remaining)
+                }
+            }
+        }
+    }
+
+    fun tapGridshotCell(cellIndex: Int): Boolean {
+        val current = _gridshotState.value
+        if (!current.isActive || cellIndex !in 0 until 9) return false
+
+        return if (cellIndex in current.activeCells) {
+            val remainingActive = current.activeCells - cellIndex
+            val availablePool = (0 until 9).filter { it !in remainingActive && it != cellIndex }
+            val nextCell = availablePool.randomOrNull() ?: cellIndex
+            _gridshotState.value = current.copy(
+                activeCells = remainingActive + nextCell,
+                hits = current.hits + 1,
+                lastHitCell = cellIndex,
+                lastMissCell = null
+            )
+            reflexAudioFeedback.playHitCue(_isReflexAudioEnabled.value)
+            true
+        } else {
+            _gridshotState.value = current.copy(
+                misses = current.misses + 1,
+                lastMissCell = cellIndex
+            )
+            reflexAudioFeedback.playMissCue(_isReflexAudioEnabled.value)
+            false
+        }
+    }
+
+    private fun finishGridshotDrill() {
+        gridshotTimerJob?.cancel()
+        val current = _gridshotState.value
+        if (!current.isActive) return
+        val totalHits = current.hits
+        val totalAttempts = (current.hits + current.misses).coerceAtLeast(1)
+        val accuracy = (totalHits * 100f / totalAttempts).coerceIn(0f, 100f)
+        val msPerHit = if (totalHits > 0) {
+            (GRIDSHOT_DURATION_MS / totalHits).coerceAtLeast(50L)
+        } else {
+            GRIDSHOT_DURATION_MS
+        }
+
+        val previousBest = bestGridshotScore.value
+        val isPb = totalHits > 0 && (previousBest == null || msPerHit < previousBest)
+        _isNewPersonalBest.value = isPb
+
+        _gridshotState.value = current.copy(
+            isActive = false,
+            activeCells = emptySet(),
+            timeRemainingMs = 0L,
+            lastResultMsPerHit = msPerHit,
+            lastAccuracyPercent = accuracy,
+            lastTotalHits = totalHits,
+            lastMissCell = null
+        )
+
+        if (totalHits > 0) {
+            val rank = when {
+                totalHits >= 60 && accuracy >= 90f -> "GODLIKE"
+                totalHits >= 45 && accuracy >= 80f -> "PRO"
+                totalHits >= 30 -> "SOLID"
+                else -> "CASUAL"
+            }
+            reflexAudioFeedback.playCompleteCue(_isReflexAudioEnabled.value)
+            recordWarmupDrillCompletion(ReflexDrillType.GRIDSHOT_PRECISION, msPerHit)
+            viewModelScope.launch(Dispatchers.IO) {
+                repository.saveReflexScore(
+                    ReflexScore(
+                        drillType = "GRIDSHOT_PRECISION",
+                        scoreValueMs = msPerHit,
+                        accuracyPercent = accuracy,
+                        rankBadge = rank
+                    )
+                )
+            }
+        }
+    }
+
+    // Reflex Trainer: Moving Target Tracking Drill (20s continuous follow)
+    fun startTrackingDrill() {
+        trackingTimerJob?.cancel()
+        _isNewPersonalBest.value = false
+        trackingPointerDown = false
+        val phaseOffset = Random.nextDouble(0.0, 6.28318)
+        val (initX, initY) = TrackingTargetEngine.computeTargetPosition(0L, phaseOffset)
+        _trackingState.value = TrackingDrillState(
+            isActive = true,
+            targetX = initX,
+            targetY = initY,
+            timeRemainingMs = TrackingTargetEngine.DRILL_DURATION_MS
+        )
+        trackingStartTimeRealtime = SystemClock.elapsedRealtime()
+        reflexAudioFeedback.playGoCue(_isReflexAudioEnabled.value)
+
+        trackingTimerJob = viewModelScope.launch {
+            val tickMs = 33L
+            var wasOnTarget = false
+            while (isActive && _trackingState.value.isActive) {
+                delay(tickMs)
+                val elapsed = SystemClock.elapsedRealtime() - trackingStartTimeRealtime
+                val remaining = (TrackingTargetEngine.DRILL_DURATION_MS - elapsed).coerceAtLeast(0L)
+                if (remaining <= 0L) {
+                    finishTrackingDrill()
+                    break
+                }
+                val (tx, ty) = TrackingTargetEngine.computeTargetPosition(elapsed, phaseOffset)
+                val onTarget = trackingPointerDown && TrackingTargetEngine.isPointOnTarget(
+                    pointerXNorm = trackingPointerX,
+                    pointerYNorm = trackingPointerY,
+                    targetXNorm = tx,
+                    targetYNorm = ty
+                )
+                if (onTarget && !wasOnTarget) {
+                    reflexAudioFeedback.playHitCue(_isReflexAudioEnabled.value)
+                }
+                wasOnTarget = onTarget
+
+                val cur = _trackingState.value
+                val nextStreak = if (onTarget) cur.currentHoldStreakMs + tickMs else 0L
+                val bestStreak = maxOf(cur.bestHoldStreakMs, nextStreak)
+                _trackingState.value = cur.copy(
+                    targetX = tx,
+                    targetY = ty,
+                    isPointerActive = trackingPointerDown,
+                    isOnTarget = onTarget,
+                    onTargetTicks = cur.onTargetTicks + if (onTarget) 1 else 0,
+                    totalTicks = cur.totalTicks + 1,
+                    currentHoldStreakMs = nextStreak,
+                    bestHoldStreakMs = bestStreak,
+                    timeRemainingMs = remaining
+                )
+            }
+        }
+    }
+
+    fun updateTrackingPointer(isDown: Boolean, normX: Float, normY: Float) {
+        trackingPointerDown = isDown
+        trackingPointerX = normX.coerceIn(0f, 1f)
+        trackingPointerY = normY.coerceIn(0f, 1f)
+    }
+
+    private fun finishTrackingDrill() {
+        trackingTimerJob?.cancel()
+        val cur = _trackingState.value
+        if (!cur.isActive) return
+        val acc = cur.liveAccuracyPercent
+        val prevBest = bestTrackingAccuracyPercent.value
+        _isNewPersonalBest.value = cur.totalTicks > 0 && (prevBest == null || acc > prevBest)
+        val rank = when {
+            acc >= 85 -> "GODLIKE"
+            acc >= 70 -> "PRO"
+            acc >= 50 -> "SOLID"
+            else -> "CASUAL"
+        }
+        reflexAudioFeedback.playCompleteCue(_isReflexAudioEnabled.value)
+        _trackingState.value = cur.copy(
+            isActive = false,
+            isPointerActive = false,
+            isOnTarget = false,
+            timeRemainingMs = 0L,
+            lastAccuracyPercent = acc,
+            lastBestStreakMs = cur.bestHoldStreakMs,
+            lastRankBadge = rank
+        )
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.saveReflexScore(
+                ReflexScore(
+                    drillType = "TARGET_TRACKING",
+                    scoreValueMs = cur.bestHoldStreakMs.coerceAtLeast(100L),
+                    accuracyPercent = acc.toFloat(),
+                    rankBadge = rank
+                )
+            )
         }
     }
 
@@ -1163,9 +1922,20 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         val key = when (drillType) {
             ReflexDrillType.REACTION_SPEED -> "REACTION_SPEED"
             ReflexDrillType.TARGET_BLITZ -> "TARGET_BLITZ"
+            ReflexDrillType.GRIDSHOT_PRECISION -> "GRIDSHOT_PRECISION"
+            ReflexDrillType.TARGET_TRACKING -> "TARGET_TRACKING"
         }
         viewModelScope.launch(Dispatchers.IO) {
             repository.clearReflexScores(key)
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        reflexAudioFeedback.release()
+    }
+
+    companion object {
+        const val GRIDSHOT_DURATION_MS = 30_000L
     }
 }

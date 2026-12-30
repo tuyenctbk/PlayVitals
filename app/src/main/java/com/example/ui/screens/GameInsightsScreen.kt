@@ -9,19 +9,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,19 +27,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.model.GameItem
 import com.example.data.model.GameSession
+import com.example.system.ExportReportHelper
+import com.example.system.GamingGoalsEvaluator
+import com.example.system.InsightsAnalytics
 import com.example.system.LiveDeviceStats
+import com.example.system.WeeklyRecapImageGenerator
+import com.example.ui.components.InsightsAggregateStrip
+import com.example.ui.components.InsightsGameFilterBar
+import com.example.ui.components.NetworkPingDiagnosticsDialog
+import com.example.ui.components.PerGameLeaderboardCard
+import com.example.ui.components.SessionHistoryBrowserCard
+import com.example.ui.components.SessionPerformanceTrendChart
+import com.example.ui.components.ThermalCooldownCard
+import com.example.ui.components.WeeklyGoalsBadgesCard
 import com.example.ui.theme.*
 import com.example.viewmodel.PlayVitalsViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 @Composable
@@ -54,6 +68,34 @@ fun GameInsightsScreen(
 ) {
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
+
+    var selectedGamePackage by remember { mutableStateOf<String?>(null) }
+
+    val gameRankings = remember(allGames, allSessions) {
+        InsightsAnalytics.computeGameRankings(allGames, allSessions)
+    }
+
+    LaunchedEffect(gameRankings) {
+        if (selectedGamePackage != null && gameRankings.none { it.packageName == selectedGamePackage }) {
+            selectedGamePackage = null
+        }
+    }
+
+    val filteredSessions = remember(allSessions, selectedGamePackage) {
+        InsightsAnalytics.filterSessions(allSessions, selectedGamePackage)
+    }
+    val aggregateSummary = remember(filteredSessions) {
+        InsightsAnalytics.computeAggregateSummary(filteredSessions)
+    }
+    val weeklyGoalMinutes by viewModel.weeklyGoalMinutes.collectAsStateWithLifecycle()
+    val dailyWarmupState by viewModel.dailyWarmupState.collectAsStateWithLifecycle()
+    val weeklyGoalsSummary = remember(allSessions, weeklyGoalMinutes, dailyWarmupState.bestStreakDays) {
+        GamingGoalsEvaluator.evaluate(
+            allSessions = allSessions,
+            weeklyGoalMinutes = weeklyGoalMinutes,
+            bestWarmupStreakDays = dailyWarmupState.bestStreakDays
+        )
+    }
 
     val totalPlaytimeMinutes = (allGames.sumOf { it.totalPlaytimeMillis } / 60000L).coerceAtLeast(0)
     val formattedTotalPlaytime = if (totalPlaytimeMinutes >= 60) {
@@ -69,9 +111,70 @@ fun GameInsightsScreen(
 
     var isCleaningMemory by remember { mutableStateOf(false) }
     var memoryFeedback by remember { mutableStateOf<String?>(null) }
+    var showPingDiagnostics by remember { mutableStateOf(false) }
+    var isSharingRecap by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val recapShareTitle = stringResource(R.string.goals_share_recap_title)
 
-    val sessionStatsColumn: @Composable () -> Unit = {
+    val analyticsAndHistoryColumn: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (gameRankings.isNotEmpty()) {
+                InsightsGameFilterBar(
+                    rankings = gameRankings,
+                    selectedPackage = selectedGamePackage,
+                    onSelectPackage = { selectedGamePackage = it }
+                )
+            }
+
+            InsightsAggregateStrip(summary = aggregateSummary)
+
+            WeeklyGoalsBadgesCard(
+                summary = weeklyGoalsSummary,
+                onSelectGoalMinutes = { viewModel.updateWeeklyGoalMinutes(it) },
+                isSharingRecap = isSharingRecap,
+                onShareRecap = {
+                    if (!isSharingRecap) {
+                        isSharingRecap = true
+                        scope.launch {
+                            val file = withContext(Dispatchers.IO) {
+                                WeeklyRecapImageGenerator.createWeeklyRecapPngFile(context, weeklyGoalsSummary)
+                            }
+                            isSharingRecap = false
+                            if (file != null) {
+                                ExportReportHelper.shareFile(context, file, "image/png", recapShareTitle)
+                            }
+                        }
+                    }
+                }
+            )
+
+            SessionPerformanceTrendChart(sessions = filteredSessions)
+
+            PerGameLeaderboardCard(
+                rankings = gameRankings,
+                allGames = allGames,
+                onOpenGame = { viewModel.openGameDetail(it) }
+            )
+
+            SessionHistoryBrowserCard(
+                sessions = filteredSessions,
+                onOpenSession = { viewModel.openSessionReport(it) },
+                onDeleteSession = { viewModel.deleteSession(it) }
+            )
+        }
+    }
+
+    val deviceHealthColumn: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = stringResource(R.string.insights_device_health_title),
+                color = TextTertiary,
+                fontFamily = DisplayFontFamily,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp
+            )
+
             InsightCard(
                 icon = Icons.Default.Schedule,
                 title = stringResource(R.string.total_tracked_playtime),
@@ -112,13 +215,39 @@ fun GameInsightsScreen(
                     R.string.latency_desc_fmt,
                     String.format(Locale.getDefault(), "%.0f", liveStats.packetLossPercent)
                 ),
-                valueColor = if (isLatencyHigh) WarningAmber else AdaptivePositive
+                valueColor = if (isLatencyHigh) WarningAmber else AdaptivePositive,
+                actionButton = {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Button(
+                        onClick = { showPingDiagnostics = true },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AdaptiveCyan.copy(alpha = 0.14f),
+                            contentColor = AdaptiveCyan
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, AdaptiveCyan.copy(alpha = 0.6f)),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .bounceClickScale()
+                            .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
+                            .testTag("insights_ping_diag_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.NetworkCheck,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.insights_ping_diag_cta),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             )
-        }
-    }
 
-    val hardwareHealthColumn: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val isRamHealthy = liveStats.freeRamPercent > 25
             InsightCard(
                 icon = Icons.Default.Memory,
@@ -151,9 +280,9 @@ fun GameInsightsScreen(
                             ),
                             shape = RoundedCornerShape(10.dp),
                             border = BorderStroke(1.dp, AdaptivePositive.copy(alpha = 0.7f)),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                             modifier = Modifier
-                                .height(42.dp)
+                                .heightIn(min = 48.dp)
                                 .bounceClickScale()
                                 .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
                                 .testTag("insights_clear_memory_button")
@@ -199,25 +328,7 @@ fun GameInsightsScreen(
                 }
             )
 
-            val hasTempReading = liveStats.batteryTempC > 0f
-            val isTempHigh = liveStats.batteryTempC > 38f
-            InsightCard(
-                icon = Icons.Default.Thermostat,
-                title = stringResource(R.string.battery_temp),
-                value = if (hasTempReading) {
-                    String.format(Locale.getDefault(), "%.1f°C", liveStats.batteryTempC)
-                } else {
-                    stringResource(R.string.val_unavailable)
-                },
-                description = stringResource(
-                    when {
-                        !hasTempReading -> R.string.temp_unavailable_desc
-                        isTempHigh -> R.string.temp_warm_desc
-                        else -> R.string.temp_cool_desc
-                    }
-                ),
-                valueColor = if (isTempHigh) WarningAmber else AdaptivePositive
-            )
+            ThermalCooldownCard(liveStats = liveStats)
 
             val isStorageLow = freeStoragePercent <= 15
             InsightCard(
@@ -237,7 +348,7 @@ fun GameInsightsScreen(
             .fillMaxSize()
             .background(DarkCanvas)
     ) {
-        val isWide = maxWidth >= 720.dp
+        val isWide = maxWidth >= 760.dp
 
         Column(
             modifier = Modifier
@@ -245,36 +356,28 @@ fun GameInsightsScreen(
                 .verticalScroll(scrollState)
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
-            // Top Bar
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    onClick = { viewModel.navigateBack() },
-                    modifier = Modifier
-                        .size(44.dp)
-                        .tvFocusHighlight(shape = CircleShape)
-                        .testTag("insights_back_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back_cd),
-                        tint = TextPrimary
-                    )
-                }
-                Spacer(modifier = Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.Default.Insights,
+                    contentDescription = null,
+                    tint = AdaptivePositive,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = stringResource(R.string.game_insights),
                     color = TextPrimary,
                     fontFamily = DisplayFontFamily,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Black,
                     letterSpacing = 0.8.sp
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = stringResource(R.string.insights_subtitle),
@@ -283,25 +386,31 @@ fun GameInsightsScreen(
                 lineHeight = 18.sp
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             if (isWide) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Box(modifier = Modifier.weight(1f)) { sessionStatsColumn() }
-                    Box(modifier = Modifier.weight(1f)) { hardwareHealthColumn() }
+                    Box(modifier = Modifier.weight(1.15f)) { analyticsAndHistoryColumn() }
+                    Box(modifier = Modifier.weight(0.85f)) { deviceHealthColumn() }
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    sessionStatsColumn()
-                    hardwareHealthColumn()
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    analyticsAndHistoryColumn()
+                    deviceHealthColumn()
                 }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+
+    if (showPingDiagnostics) {
+        NetworkPingDiagnosticsDialog(
+            onDismiss = { showPingDiagnostics = false }
+        )
     }
 }
 

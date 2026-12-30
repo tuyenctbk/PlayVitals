@@ -59,6 +59,15 @@ interface GameDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSession(session: GameSession): Long
 
+    @Query("UPDATE sessions SET notes = :notes, matchTagsCsv = :matchTagsCsv WHERE id = :sessionId")
+    suspend fun updateSessionNotes(sessionId: Long, notes: String, matchTagsCsv: String)
+
+    @Query("DELETE FROM sessions WHERE id = :sessionId")
+    suspend fun deleteSessionById(sessionId: Long)
+
+    @Query("SELECT * FROM sessions WHERE packageName = :packageName ORDER BY startTime DESC")
+    suspend fun getSessionsForGameOnce(packageName: String): List<GameSession>
+
     // Reflex Scores & Progress Tracking
     @Query("SELECT * FROM reflex_scores WHERE drillType = :drillType ORDER BY scoreValueMs ASC LIMIT 10")
     fun getTopScoresForDrill(drillType: String): Flow<List<ReflexScore>>
@@ -78,6 +87,9 @@ interface GameDao {
     @Query("SELECT MIN(scoreValueMs) FROM reflex_scores WHERE drillType = 'TARGET_BLITZ'")
     fun getBestBlitzScore(): Flow<Long?>
 
+    @Query("SELECT MIN(scoreValueMs) FROM reflex_scores WHERE drillType = 'GRIDSHOT_PRECISION'")
+    fun getBestGridshotScore(): Flow<Long?>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertReflexScore(score: ReflexScore)
 
@@ -86,4 +98,23 @@ interface GameDao {
 
     @Query("DELETE FROM reflex_scores WHERE drillType = :drillType")
     suspend fun clearScoresForDrill(drillType: String)
+
+    // Local Backup & Restore Snapshot Queries
+    @Query("SELECT * FROM games ORDER BY title ASC")
+    suspend fun getAllGamesOnce(): List<GameItem>
+
+    @Query("SELECT * FROM sessions ORDER BY startTime DESC")
+    suspend fun getAllSessionsOnce(): List<GameSession>
+
+    @Query("SELECT * FROM reflex_scores ORDER BY timestamp DESC")
+    suspend fun getAllReflexScoresOnce(): List<ReflexScore>
+
+    @Query("SELECT COUNT(*) FROM reflex_scores")
+    fun getTotalReflexScoreCount(): Flow<Int>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSessions(sessions: List<GameSession>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertReflexScores(scores: List<ReflexScore>)
 }

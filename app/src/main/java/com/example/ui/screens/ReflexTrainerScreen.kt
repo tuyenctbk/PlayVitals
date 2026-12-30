@@ -19,15 +19,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -36,6 +39,7 @@ import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Timeline
+import androidx.compose.material.icons.filled.Vibration
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -47,12 +51,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,7 +68,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.model.ReflexScore
+import com.example.ui.components.DailyWarmupCard
+import com.example.ui.components.GridshotDrillContent
 import com.example.ui.components.ReflexProgressChart
+import com.example.ui.components.SensitivityConverterCard
+import com.example.ui.components.TrackingDrillContent
 import com.example.ui.theme.*
 import com.example.viewmodel.PlayVitalsViewModel
 import com.example.viewmodel.ReactionState
@@ -77,6 +87,8 @@ import kotlin.math.roundToInt
 private enum class ReflexScreenTab {
     REACTION_SPEED,
     TARGET_BLITZ,
+    GRIDSHOT_PRECISION,
+    TARGET_TRACKING,
     PROGRESS
 }
 
@@ -85,19 +97,28 @@ fun ReflexTrainerScreen(
     viewModel: PlayVitalsViewModel,
     modifier: Modifier = Modifier
 ) {
+    val haptics = LocalHapticFeedback.current
     val drillType by viewModel.reflexDrillType.collectAsStateWithLifecycle()
     val reactionState by viewModel.reactionState.collectAsStateWithLifecycle()
     val reactionResultMs by viewModel.reactionTimeResultMs.collectAsStateWithLifecycle()
     val isNewPersonalBest by viewModel.isNewPersonalBest.collectAsStateWithLifecycle()
     val bestReactionMs by viewModel.bestReactionScore.collectAsStateWithLifecycle()
     val bestBlitzMs by viewModel.bestBlitzScore.collectAsStateWithLifecycle()
+    val bestGridshotMs by viewModel.bestGridshotScore.collectAsStateWithLifecycle()
 
     val avgReactionMs by viewModel.averageReactionScore.collectAsStateWithLifecycle()
     val avgBlitzMs by viewModel.averageBlitzScore.collectAsStateWithLifecycle()
+    val avgGridshotMs by viewModel.averageGridshotScore.collectAsStateWithLifecycle()
+    val bestTrackingAcc by viewModel.bestTrackingAccuracyPercent.collectAsStateWithLifecycle()
+    val avgTrackingAcc by viewModel.averageTrackingAccuracyPercent.collectAsStateWithLifecycle()
     val reactionCount by viewModel.reactionAttemptCount.collectAsStateWithLifecycle()
     val blitzCount by viewModel.blitzAttemptCount.collectAsStateWithLifecycle()
+    val gridshotCount by viewModel.gridshotAttemptCount.collectAsStateWithLifecycle()
+    val trackingCount by viewModel.trackingAttemptCount.collectAsStateWithLifecycle()
     val reactionHistory by viewModel.reactionHistory.collectAsStateWithLifecycle()
     val blitzHistory by viewModel.blitzHistory.collectAsStateWithLifecycle()
+    val gridshotHistory by viewModel.gridshotHistory.collectAsStateWithLifecycle()
+    val trackingHistory by viewModel.trackingHistory.collectAsStateWithLifecycle()
 
     val blitzTargets by viewModel.blitzTargets.collectAsStateWithLifecycle()
     val blitzRemaining by viewModel.blitzRemainingCount.collectAsStateWithLifecycle()
@@ -105,10 +126,20 @@ fun ReflexTrainerScreen(
     val isBlitzActive by viewModel.isBlitzActive.collectAsStateWithLifecycle()
     val blitzFinalScore by viewModel.blitzFinalScore.collectAsStateWithLifecycle()
 
+    val gridshotState by viewModel.gridshotState.collectAsStateWithLifecycle()
+    val trackingState by viewModel.trackingState.collectAsStateWithLifecycle()
+    val hapticsEnabled by viewModel.isReflexHapticsEnabled.collectAsStateWithLifecycle()
+    val audioEnabled by viewModel.isReflexAudioEnabled.collectAsStateWithLifecycle()
+    val dailyWarmupState by viewModel.dailyWarmupState.collectAsStateWithLifecycle()
+
     var activeTab by remember {
         mutableStateOf(
-            if (drillType == ReflexDrillType.REACTION_SPEED) ReflexScreenTab.REACTION_SPEED
-            else ReflexScreenTab.TARGET_BLITZ
+            when (drillType) {
+                ReflexDrillType.REACTION_SPEED -> ReflexScreenTab.REACTION_SPEED
+                ReflexDrillType.TARGET_BLITZ -> ReflexScreenTab.TARGET_BLITZ
+                ReflexDrillType.GRIDSHOT_PRECISION -> ReflexScreenTab.GRIDSHOT_PRECISION
+                ReflexDrillType.TARGET_TRACKING -> ReflexScreenTab.TARGET_TRACKING
+            }
         )
     }
     var progressDrillFilter by remember { mutableStateOf(ReflexDrillType.REACTION_SPEED) }
@@ -128,10 +159,30 @@ fun ReflexTrainerScreen(
         }
     }
 
-    val progressScores = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) reactionHistory else blitzHistory
-    val progressBest = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) bestReactionMs else bestBlitzMs
-    val progressAvg = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) avgReactionMs else avgBlitzMs
-    val progressCount = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) reactionCount else blitzCount
+    val progressScores = when (progressDrillFilter) {
+        ReflexDrillType.REACTION_SPEED -> reactionHistory
+        ReflexDrillType.TARGET_BLITZ -> blitzHistory
+        ReflexDrillType.GRIDSHOT_PRECISION -> gridshotHistory
+        ReflexDrillType.TARGET_TRACKING -> trackingHistory
+    }
+    val progressBest = when (progressDrillFilter) {
+        ReflexDrillType.REACTION_SPEED -> bestReactionMs
+        ReflexDrillType.TARGET_BLITZ -> bestBlitzMs
+        ReflexDrillType.GRIDSHOT_PRECISION -> bestGridshotMs
+        ReflexDrillType.TARGET_TRACKING -> bestTrackingAcc?.toLong()
+    }
+    val progressAvg = when (progressDrillFilter) {
+        ReflexDrillType.REACTION_SPEED -> avgReactionMs
+        ReflexDrillType.TARGET_BLITZ -> avgBlitzMs
+        ReflexDrillType.GRIDSHOT_PRECISION -> avgGridshotMs
+        ReflexDrillType.TARGET_TRACKING -> avgTrackingAcc?.toLong()
+    }
+    val progressCount = when (progressDrillFilter) {
+        ReflexDrillType.REACTION_SPEED -> reactionCount
+        ReflexDrillType.TARGET_BLITZ -> blitzCount
+        ReflexDrillType.GRIDSHOT_PRECISION -> gridshotCount
+        ReflexDrillType.TARGET_TRACKING -> trackingCount
+    }
     val reflexCoachSummary = remember(progressDrillFilter, progressScores, progressBest, progressAvg) {
         viewModel.getReflexCoachSummary(
             drillType = progressDrillFilter,
@@ -149,10 +200,11 @@ fun ReflexTrainerScreen(
         val isWide = maxWidth >= 760.dp
         LaunchedEffect(isWide) {
             if (isWide && activeTab == ReflexScreenTab.PROGRESS) {
-                activeTab = if (drillType == ReflexDrillType.TARGET_BLITZ) {
-                    ReflexScreenTab.TARGET_BLITZ
-                } else {
-                    ReflexScreenTab.REACTION_SPEED
+                activeTab = when (drillType) {
+                    ReflexDrillType.TARGET_BLITZ -> ReflexScreenTab.TARGET_BLITZ
+                    ReflexDrillType.GRIDSHOT_PRECISION -> ReflexScreenTab.GRIDSHOT_PRECISION
+                    ReflexDrillType.TARGET_TRACKING -> ReflexScreenTab.TARGET_TRACKING
+                    ReflexDrillType.REACTION_SPEED -> ReflexScreenTab.REACTION_SPEED
                 }
             }
         }
@@ -169,64 +221,98 @@ fun ReflexTrainerScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = { viewModel.navigateBack() },
-                        modifier = Modifier
-                            .size(44.dp)
-                            .tvFocusHighlight(shape = CircleShape)
-                            .testTag("reflex_back_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back_cd),
-                            tint = TextPrimary
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Icon(
+                        imageVector = Icons.Default.Bolt,
+                        contentDescription = null,
+                        tint = AdaptivePositive,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.reflex_trainer_title),
                         color = TextPrimary,
                         fontFamily = DisplayFontFamily,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Black,
                         letterSpacing = 1.sp
                     )
                 }
 
-                // Quick Room History count badge
-                val totalSaved = reactionCount + blitzCount
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = HighDensityCard,
-                    border = BorderStroke(1.dp, HighDensityBorder),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable {
-                            if (!isWide) {
-                                viewModel.resetReflexDrills()
-                                activeTab = ReflexScreenTab.PROGRESS
-                            }
-                        }
-                        .testTag("reflex_saved_count_chip")
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = { viewModel.toggleReflexAudio(!audioEnabled) },
+                        modifier = Modifier
+                            .tvFocusHighlight(shape = CircleShape)
+                            .testTag("reflex_audio_toggle")
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Timeline,
-                            contentDescription = null,
-                            tint = AdaptivePositive,
-                            modifier = Modifier.size(14.dp)
+                            imageVector = if (audioEnabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                            contentDescription = stringResource(
+                                if (audioEnabled) R.string.reflex_audio_on_cd else R.string.reflex_audio_off_cd
+                            ),
+                            tint = if (audioEnabled) AdaptivePositive else TextTertiary,
+                            modifier = Modifier.size(20.dp)
                         )
-                        Spacer(modifier = Modifier.width(5.dp))
-                        Text(
-                            text = stringResource(R.string.reflex_logs_fmt, totalSaved),
-                            color = TextPrimary,
-                            fontFamily = TelemetryMonoFontFamily,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
+                    }
+
+                    IconButton(
+                        onClick = {
+                            val next = !hapticsEnabled
+                            viewModel.toggleReflexHaptics(next)
+                            if (next) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                        },
+                        modifier = Modifier
+                            .tvFocusHighlight(shape = CircleShape)
+                            .testTag("reflex_haptics_toggle")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Vibration,
+                            contentDescription = stringResource(
+                                if (hapticsEnabled) R.string.reflex_haptics_on_cd else R.string.reflex_haptics_off_cd
+                            ),
+                            tint = if (hapticsEnabled) AdaptiveCyan else TextTertiary,
+                            modifier = Modifier.size(20.dp)
                         )
+                    }
+
+                    // Quick Room History count badge
+                    val totalSaved = reactionCount + blitzCount + gridshotCount + trackingCount
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = HighDensityCard,
+                        border = BorderStroke(1.dp, HighDensityBorder),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable {
+                                if (!isWide) {
+                                    viewModel.resetReflexDrills()
+                                    activeTab = ReflexScreenTab.PROGRESS
+                                }
+                            }
+                            .testTag("reflex_saved_count_chip")
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Timeline,
+                                contentDescription = null,
+                                tint = AdaptivePositive,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = stringResource(R.string.reflex_logs_fmt, totalSaved),
+                                color = TextPrimary,
+                                fontFamily = TelemetryMonoFontFamily,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }
@@ -240,11 +326,12 @@ fun ReflexTrainerScreen(
                     .clip(RoundedCornerShape(12.dp))
                     .background(HighDensityCard)
                     .border(1.dp, HighDensityBorder, RoundedCornerShape(12.dp))
+                    .horizontalScroll(rememberScrollState())
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 DrillTabButton(
-                    title = stringResource(R.string.reaction_speed),
+                    title = stringResource(R.string.reflex_tab_reaction_short),
                     isSelected = activeTab == ReflexScreenTab.REACTION_SPEED,
                     onClick = {
                         activeTab = ReflexScreenTab.REACTION_SPEED
@@ -252,11 +339,11 @@ fun ReflexTrainerScreen(
                         viewModel.setReflexDrillType(ReflexDrillType.REACTION_SPEED)
                     },
                     modifier = Modifier
-                        .weight(1f)
+                        .widthIn(min = 76.dp)
                         .testTag("tab_reaction_speed")
                 )
                 DrillTabButton(
-                    title = stringResource(R.string.targets_blitz_12),
+                    title = stringResource(R.string.reflex_tab_blitz_short),
                     isSelected = activeTab == ReflexScreenTab.TARGET_BLITZ,
                     onClick = {
                         activeTab = ReflexScreenTab.TARGET_BLITZ
@@ -264,8 +351,32 @@ fun ReflexTrainerScreen(
                         viewModel.setReflexDrillType(ReflexDrillType.TARGET_BLITZ)
                     },
                     modifier = Modifier
-                        .weight(1f)
+                        .widthIn(min = 66.dp)
                         .testTag("tab_target_blitz")
+                )
+                DrillTabButton(
+                    title = stringResource(R.string.drill_gridshot_tab),
+                    isSelected = activeTab == ReflexScreenTab.GRIDSHOT_PRECISION,
+                    onClick = {
+                        activeTab = ReflexScreenTab.GRIDSHOT_PRECISION
+                        progressDrillFilter = ReflexDrillType.GRIDSHOT_PRECISION
+                        viewModel.setReflexDrillType(ReflexDrillType.GRIDSHOT_PRECISION)
+                    },
+                    modifier = Modifier
+                        .widthIn(min = 78.dp)
+                        .testTag("tab_gridshot_precision")
+                )
+                DrillTabButton(
+                    title = stringResource(R.string.drill_tracking_tab),
+                    isSelected = activeTab == ReflexScreenTab.TARGET_TRACKING,
+                    onClick = {
+                        activeTab = ReflexScreenTab.TARGET_TRACKING
+                        progressDrillFilter = ReflexDrillType.TARGET_TRACKING
+                        viewModel.setReflexDrillType(ReflexDrillType.TARGET_TRACKING)
+                    },
+                    modifier = Modifier
+                        .widthIn(min = 78.dp)
+                        .testTag("tab_target_tracking")
                 )
                 if (!isWide) {
                     DrillTabButton(
@@ -276,13 +387,70 @@ fun ReflexTrainerScreen(
                             activeTab = ReflexScreenTab.PROGRESS
                         },
                         modifier = Modifier
-                            .weight(0.85f)
+                            .widthIn(min = 78.dp)
                             .testTag("tab_reflex_progress")
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+
+            val isDrillInProgress = reactionState == ReactionState.WAITING_FOR_GREEN ||
+                reactionState == ReactionState.READY_TAP_NOW ||
+                isBlitzActive ||
+                gridshotState.isActive ||
+                trackingState.isActive
+            if (isWide || activeTab != ReflexScreenTab.PROGRESS) {
+                DailyWarmupCard(
+                    state = dailyWarmupState,
+                    activeDrill = drillType,
+                    isDrillInProgress = isDrillInProgress,
+                    onStartOrAdvanceWarmup = { targetDrill ->
+                        viewModel.startOrAdvanceGuidedWarmup(targetDrill)
+                        progressDrillFilter = targetDrill
+                        activeTab = when (targetDrill) {
+                            ReflexDrillType.REACTION_SPEED -> ReflexScreenTab.REACTION_SPEED
+                            ReflexDrillType.TARGET_BLITZ -> ReflexScreenTab.TARGET_BLITZ
+                            ReflexDrillType.GRIDSHOT_PRECISION -> ReflexScreenTab.GRIDSHOT_PRECISION
+                            ReflexDrillType.TARGET_TRACKING -> ReflexScreenTab.TARGET_TRACKING
+                        }
+                    },
+                    onSelectDrillStep = { targetDrill ->
+                        viewModel.setReflexDrillType(targetDrill)
+                        progressDrillFilter = targetDrill
+                        activeTab = when (targetDrill) {
+                            ReflexDrillType.REACTION_SPEED -> ReflexScreenTab.REACTION_SPEED
+                            ReflexDrillType.TARGET_BLITZ -> ReflexScreenTab.TARGET_BLITZ
+                            ReflexDrillType.GRIDSHOT_PRECISION -> ReflexScreenTab.GRIDSHOT_PRECISION
+                            ReflexDrillType.TARGET_TRACKING -> ReflexScreenTab.TARGET_TRACKING
+                        }
+                    },
+                    onExitGuidedMode = { viewModel.exitGuidedWarmup() }
+                )
+                if (!isDrillInProgress) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    SensitivityConverterCard()
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+
+            val handleReactionTapWithHaptics: () -> Unit = {
+                if (hapticsEnabled) {
+                    when (reactionState) {
+                        ReactionState.READY_TAP_NOW -> haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        ReactionState.WAITING_FOR_GREEN -> haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        else -> Unit
+                    }
+                }
+                viewModel.handleReactionTap()
+            }
+
+            val handleBlitzHitWithHaptics: () -> Unit = {
+                if (hapticsEnabled) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                }
+                viewModel.hitBlitzTarget()
+            }
 
             if (isWide) {
                 // Wide screen: Tap-to-test arena on the left, live Room Progress panel on the right
@@ -293,32 +461,68 @@ fun ReflexTrainerScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Box(modifier = Modifier.weight(1.1f).fillMaxHeight()) {
-                        if (activeTab == ReflexScreenTab.TARGET_BLITZ) {
-                            TargetBlitzDrillContent(
-                                targets = blitzTargets,
-                                remaining = blitzRemaining,
-                                elapsedMs = blitzElapsedMs,
-                                isActive = isBlitzActive,
-                                finalScore = blitzFinalScore,
-                                isNewPersonalBest = isNewPersonalBest,
-                                bestBlitzScore = bestBlitzMs,
-                                avgBlitzScore = avgBlitzMs,
-                                attemptCount = blitzCount,
-                                onStart = { viewModel.startTargetBlitzDrill() },
-                                onHitTarget = { viewModel.hitBlitzTarget() },
-                                onOpenProgress = { progressDrillFilter = ReflexDrillType.TARGET_BLITZ }
-                            )
-                        } else {
-                            ReactionSpeedDrillContent(
-                                state = reactionState,
-                                resultMs = reactionResultMs,
-                                isNewPersonalBest = isNewPersonalBest,
-                                bestScore = bestReactionMs,
-                                avgScore = avgReactionMs,
-                                attemptCount = reactionCount,
-                                onTapDown = { viewModel.handleReactionTap() },
-                                onOpenProgress = { progressDrillFilter = ReflexDrillType.REACTION_SPEED }
-                            )
+                        when (activeTab) {
+                            ReflexScreenTab.TARGET_BLITZ -> {
+                                TargetBlitzDrillContent(
+                                    targets = blitzTargets,
+                                    remaining = blitzRemaining,
+                                    elapsedMs = blitzElapsedMs,
+                                    isActive = isBlitzActive,
+                                    finalScore = blitzFinalScore,
+                                    isNewPersonalBest = isNewPersonalBest,
+                                    bestBlitzScore = bestBlitzMs,
+                                    avgBlitzScore = avgBlitzMs,
+                                    attemptCount = blitzCount,
+                                    onStart = { viewModel.startTargetBlitzDrill() },
+                                    onHitTarget = handleBlitzHitWithHaptics,
+                                    onOpenProgress = { progressDrillFilter = ReflexDrillType.TARGET_BLITZ }
+                                )
+                            }
+                            ReflexScreenTab.GRIDSHOT_PRECISION -> {
+                                GridshotDrillContent(
+                                    state = gridshotState,
+                                    isNewPersonalBest = isNewPersonalBest,
+                                    bestMsPerHit = bestGridshotMs,
+                                    avgMsPerHit = avgGridshotMs,
+                                    attemptCount = gridshotCount,
+                                    hapticsEnabled = hapticsEnabled,
+                                    onStart = { viewModel.startGridshotDrill() },
+                                    onTapCell = { viewModel.tapGridshotCell(it) },
+                                    onOpenProgress = { progressDrillFilter = ReflexDrillType.GRIDSHOT_PRECISION },
+                                    footerStatsContent = { best, avg, runs, onClick ->
+                                        ReflexCompactStatsStrip(best, avg, runs, onClick)
+                                    }
+                                )
+                            }
+                            ReflexScreenTab.TARGET_TRACKING -> {
+                                TrackingDrillContent(
+                                    state = trackingState,
+                                    isNewPersonalBest = isNewPersonalBest,
+                                    bestAccuracyPercent = bestTrackingAcc,
+                                    avgAccuracyPercent = avgTrackingAcc,
+                                    attemptCount = trackingCount,
+                                    onStart = { viewModel.startTrackingDrill() },
+                                    onPointerUpdate = { isDown, nx, ny ->
+                                        viewModel.updateTrackingPointer(isDown, nx, ny)
+                                    },
+                                    onOpenProgress = { progressDrillFilter = ReflexDrillType.TARGET_TRACKING },
+                                    footerStatsContent = { best, avg, runs, onClick ->
+                                        ReflexCompactStatsStrip(best, avg, runs, onClick)
+                                    }
+                                )
+                            }
+                            else -> {
+                                ReactionSpeedDrillContent(
+                                    state = reactionState,
+                                    resultMs = reactionResultMs,
+                                    isNewPersonalBest = isNewPersonalBest,
+                                    bestScore = bestReactionMs,
+                                    avgScore = avgReactionMs,
+                                    attemptCount = reactionCount,
+                                    onTapDown = handleReactionTapWithHaptics,
+                                    onOpenProgress = { progressDrillFilter = ReflexDrillType.REACTION_SPEED }
+                                )
+                            }
                         }
                     }
 
@@ -334,10 +538,11 @@ fun ReflexTrainerScreen(
                             onDeleteScore = { viewModel.deleteReflexScore(it) },
                             onRequestClearAll = { showClearConfirmDialog = true },
                             onStartFirstTest = {
-                                activeTab = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) {
-                                    ReflexScreenTab.REACTION_SPEED
-                                } else {
-                                    ReflexScreenTab.TARGET_BLITZ
+                                activeTab = when (progressDrillFilter) {
+                                    ReflexDrillType.REACTION_SPEED -> ReflexScreenTab.REACTION_SPEED
+                                    ReflexDrillType.TARGET_BLITZ -> ReflexScreenTab.TARGET_BLITZ
+                                    ReflexDrillType.GRIDSHOT_PRECISION -> ReflexScreenTab.GRIDSHOT_PRECISION
+                                    ReflexDrillType.TARGET_TRACKING -> ReflexScreenTab.TARGET_TRACKING
                                 }
                                 viewModel.setReflexDrillType(progressDrillFilter)
                             }
@@ -356,7 +561,7 @@ fun ReflexTrainerScreen(
                                 bestScore = bestReactionMs,
                                 avgScore = avgReactionMs,
                                 attemptCount = reactionCount,
-                                onTapDown = { viewModel.handleReactionTap() },
+                                onTapDown = handleReactionTapWithHaptics,
                                 onOpenProgress = {
                                     viewModel.resetReflexDrills()
                                     progressDrillFilter = ReflexDrillType.REACTION_SPEED
@@ -376,11 +581,52 @@ fun ReflexTrainerScreen(
                                 avgBlitzScore = avgBlitzMs,
                                 attemptCount = blitzCount,
                                 onStart = { viewModel.startTargetBlitzDrill() },
-                                onHitTarget = { viewModel.hitBlitzTarget() },
+                                onHitTarget = handleBlitzHitWithHaptics,
                                 onOpenProgress = {
                                     viewModel.resetReflexDrills()
                                     progressDrillFilter = ReflexDrillType.TARGET_BLITZ
                                     activeTab = ReflexScreenTab.PROGRESS
+                                }
+                            )
+                        }
+                        ReflexScreenTab.GRIDSHOT_PRECISION -> {
+                            GridshotDrillContent(
+                                state = gridshotState,
+                                isNewPersonalBest = isNewPersonalBest,
+                                bestMsPerHit = bestGridshotMs,
+                                avgMsPerHit = avgGridshotMs,
+                                attemptCount = gridshotCount,
+                                hapticsEnabled = hapticsEnabled,
+                                onStart = { viewModel.startGridshotDrill() },
+                                onTapCell = { viewModel.tapGridshotCell(it) },
+                                onOpenProgress = {
+                                    viewModel.resetReflexDrills()
+                                    progressDrillFilter = ReflexDrillType.GRIDSHOT_PRECISION
+                                    activeTab = ReflexScreenTab.PROGRESS
+                                },
+                                footerStatsContent = { best, avg, runs, onClick ->
+                                    ReflexCompactStatsStrip(best, avg, runs, onClick)
+                                }
+                            )
+                        }
+                        ReflexScreenTab.TARGET_TRACKING -> {
+                            TrackingDrillContent(
+                                state = trackingState,
+                                isNewPersonalBest = isNewPersonalBest,
+                                bestAccuracyPercent = bestTrackingAcc,
+                                avgAccuracyPercent = avgTrackingAcc,
+                                attemptCount = trackingCount,
+                                onStart = { viewModel.startTrackingDrill() },
+                                onPointerUpdate = { isDown, nx, ny ->
+                                    viewModel.updateTrackingPointer(isDown, nx, ny)
+                                },
+                                onOpenProgress = {
+                                    viewModel.resetReflexDrills()
+                                    progressDrillFilter = ReflexDrillType.TARGET_TRACKING
+                                    activeTab = ReflexScreenTab.PROGRESS
+                                },
+                                footerStatsContent = { best, avg, runs, onClick ->
+                                    ReflexCompactStatsStrip(best, avg, runs, onClick)
                                 }
                             )
                         }
@@ -396,10 +642,11 @@ fun ReflexTrainerScreen(
                                 onDeleteScore = { viewModel.deleteReflexScore(it) },
                                 onRequestClearAll = { showClearConfirmDialog = true },
                                 onStartFirstTest = {
-                                    activeTab = if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) {
-                                        ReflexScreenTab.REACTION_SPEED
-                                    } else {
-                                        ReflexScreenTab.TARGET_BLITZ
+                                    activeTab = when (progressDrillFilter) {
+                                        ReflexDrillType.REACTION_SPEED -> ReflexScreenTab.REACTION_SPEED
+                                        ReflexDrillType.TARGET_BLITZ -> ReflexScreenTab.TARGET_BLITZ
+                                        ReflexDrillType.GRIDSHOT_PRECISION -> ReflexScreenTab.GRIDSHOT_PRECISION
+                                        ReflexDrillType.TARGET_TRACKING -> ReflexScreenTab.TARGET_TRACKING
                                     }
                                     viewModel.setReflexDrillType(progressDrillFilter)
                                 }
@@ -413,8 +660,12 @@ fun ReflexTrainerScreen(
 
     if (showClearConfirmDialog) {
         val label = stringResource(
-            if (progressDrillFilter == ReflexDrillType.REACTION_SPEED) R.string.drill_reaction_label
-            else R.string.drill_blitz_label
+            when (progressDrillFilter) {
+                ReflexDrillType.REACTION_SPEED -> R.string.drill_reaction_label
+                ReflexDrillType.TARGET_BLITZ -> R.string.drill_blitz_label
+                ReflexDrillType.GRIDSHOT_PRECISION -> R.string.drill_gridshot_label
+                ReflexDrillType.TARGET_TRACKING -> R.string.drill_tracking_label
+            }
         )
         AlertDialog(
             onDismissRequest = { showClearConfirmDialog = false },
@@ -1187,21 +1438,30 @@ private fun ReflexProgressContent(
     onStartFirstTest: () -> Unit
 ) {
     val isSeconds = selectedFilter == ReflexDrillType.TARGET_BLITZ
+    val isTrackingPct = selectedFilter == ReflexDrillType.TARGET_TRACKING
     val secondsFmt = stringResource(R.string.unit_seconds_compact_fmt)
     val msFmt = stringResource(R.string.unit_ms_fmt)
+    val pctFmt = stringResource(R.string.tracking_result_pct_fmt)
     val formatMs: (Long) -> String = { ms ->
-        if (isSeconds) String.format(Locale.getDefault(), secondsFmt, String.format(Locale.getDefault(), "%.2f", ms / 1000f))
-        else String.format(Locale.getDefault(), msFmt, ms.toInt())
+        when {
+            isTrackingPct -> String.format(Locale.getDefault(), pctFmt, ms.toInt())
+            isSeconds -> String.format(Locale.getDefault(), secondsFmt, String.format(Locale.getDefault(), "%.2f", ms / 1000f))
+            else -> String.format(Locale.getDefault(), msFmt, ms.toInt())
+        }
     }
 
     // Compute progress trend comparing latest 5 attempts vs earlier attempts
-    val improvementDeltaMs = remember(scores) {
+    val improvementDeltaMs = remember(scores, isTrackingPct) {
         if (scores.size >= 4) {
             val recentWindow = scores.take(minOf(5, scores.size / 2))
             val earlierWindow = scores.drop(recentWindow.size)
             if (earlierWindow.isNotEmpty()) {
-                val recentAvg = recentWindow.map { it.scoreValueMs }.average()
-                val earlierAvg = earlierWindow.map { it.scoreValueMs }.average()
+                val recentAvg = recentWindow.map {
+                    if (isTrackingPct) it.accuracyPercent.toDouble() else it.scoreValueMs.toDouble()
+                }.average()
+                val earlierAvg = earlierWindow.map {
+                    if (isTrackingPct) it.accuracyPercent.toDouble() else it.scoreValueMs.toDouble()
+                }.average()
                 (recentAvg - earlierAvg).roundToInt()
             } else null
         } else null
@@ -1221,7 +1481,12 @@ private fun ReflexProgressContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     ProgressFilterPill(
                         label = stringResource(R.string.filter_reaction_short),
                         selected = selectedFilter == ReflexDrillType.REACTION_SPEED,
@@ -1231,6 +1496,16 @@ private fun ReflexProgressContent(
                         label = stringResource(R.string.drill_blitz_label),
                         selected = selectedFilter == ReflexDrillType.TARGET_BLITZ,
                         onClick = { onFilterChanged(ReflexDrillType.TARGET_BLITZ) }
+                    )
+                    ProgressFilterPill(
+                        label = stringResource(R.string.drill_gridshot_tab),
+                        selected = selectedFilter == ReflexDrillType.GRIDSHOT_PRECISION,
+                        onClick = { onFilterChanged(ReflexDrillType.GRIDSHOT_PRECISION) }
+                    )
+                    ProgressFilterPill(
+                        label = stringResource(R.string.drill_tracking_tab),
+                        selected = selectedFilter == ReflexDrillType.TARGET_TRACKING,
+                        onClick = { onFilterChanged(ReflexDrillType.TARGET_TRACKING) }
                     )
                 }
 
@@ -1328,12 +1603,29 @@ private fun ReflexProgressContent(
         // Improvement Trend Banner (when enough Room attempts exist)
         if (improvementDeltaMs != null) {
             item(key = "improvement_trend_banner") {
-                val isFaster = improvementDeltaMs <= 0
-                val trendColor = if (isFaster) AdaptivePositive else WarningAmber
-                val deltaDisplay = if (isSeconds) {
-                    stringResource(R.string.unit_seconds_compact_fmt, String.format(Locale.getDefault(), "%.2f", abs(improvementDeltaMs) / 1000f))
+                val isImproved = if (isTrackingPct) improvementDeltaMs >= 0 else improvementDeltaMs <= 0
+                val trendColor = if (isImproved) AdaptivePositive else WarningAmber
+                val deltaDisplay = when {
+                    isTrackingPct -> stringResource(R.string.tracking_result_pct_fmt, abs(improvementDeltaMs))
+                    isSeconds -> stringResource(R.string.unit_seconds_compact_fmt, String.format(Locale.getDefault(), "%.2f", abs(improvementDeltaMs) / 1000f))
+                    else -> stringResource(R.string.unit_ms_fmt, abs(improvementDeltaMs))
+                }
+                val trendIcon = when {
+                    isTrackingPct && isImproved -> Icons.AutoMirrored.Filled.TrendingUp
+                    isTrackingPct && !isImproved -> Icons.AutoMirrored.Filled.TrendingDown
+                    isImproved -> Icons.AutoMirrored.Filled.TrendingDown
+                    else -> Icons.AutoMirrored.Filled.TrendingUp
+                }
+                val trendText = if (isTrackingPct) {
+                    stringResource(
+                        if (isImproved) R.string.trending_acc_up_fmt else R.string.trending_acc_down_fmt,
+                        deltaDisplay
+                    )
                 } else {
-                    stringResource(R.string.unit_ms_fmt, abs(improvementDeltaMs))
+                    stringResource(
+                        if (isImproved) R.string.trending_faster_fmt else R.string.trending_slower_fmt,
+                        deltaDisplay
+                    )
                 }
 
                 Surface(
@@ -1347,17 +1639,14 @@ private fun ReflexProgressContent(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                     ) {
                         Icon(
-                            imageVector = if (isFaster) Icons.AutoMirrored.Filled.TrendingDown else Icons.AutoMirrored.Filled.TrendingUp,
+                            imageVector = trendIcon,
                             contentDescription = null,
                             tint = trendColor,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = stringResource(
-                                if (isFaster) R.string.trending_faster_fmt else R.string.trending_slower_fmt,
-                                deltaDisplay
-                            ),
+                            text = trendText,
                             color = trendColor,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold
@@ -1371,7 +1660,8 @@ private fun ReflexProgressContent(
         item(key = "reflex_progress_chart") {
             ReflexProgressChart(
                 scores = scores,
-                isSecondsFormat = isSeconds
+                isSecondsFormat = isSeconds,
+                isTrackingPct = isTrackingPct
             )
         }
 
@@ -1456,7 +1746,11 @@ private fun ReflexProgressContent(
             }
         } else {
             itemsIndexed(scores, key = { _, item -> item.id }) { index, score ->
-                val isBest = bestScore != null && score.scoreValueMs == bestScore
+                val isBest = bestScore != null && if (isTrackingPct) {
+                    score.accuracyPercent.roundToInt().toLong() == bestScore
+                } else {
+                    score.scoreValueMs == bestScore
+                }
                 val formattedDate = remember(score.timestamp) {
                     SimpleDateFormat("MMM d • h:mm:ss a", Locale.getDefault()).format(Date(score.timestamp))
                 }
@@ -1529,7 +1823,11 @@ private fun ReflexProgressContent(
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = formatMs(score.scoreValueMs),
+                                        text = if (selectedFilter == ReflexDrillType.TARGET_TRACKING) {
+                                            stringResource(R.string.tracking_result_pct_fmt, score.accuracyPercent.roundToInt())
+                                        } else {
+                                            formatMs(score.scoreValueMs)
+                                        },
                                         color = if (isBest) WarningOrange else TextPrimary,
                                         fontFamily = TelemetryMonoFontFamily,
                                         fontSize = 14.sp,
@@ -1549,6 +1847,28 @@ private fun ReflexProgressContent(
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
+                                    if (selectedFilter == ReflexDrillType.GRIDSHOT_PRECISION) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = stringResource(R.string.gridshot_accuracy_fmt, score.accuracyPercent.roundToInt()),
+                                            color = AdaptiveCyan,
+                                            fontFamily = TelemetryMonoFontFamily,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    } else if (selectedFilter == ReflexDrillType.TARGET_TRACKING) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = stringResource(
+                                                R.string.tracking_streak_best_fmt,
+                                                String.format(Locale.getDefault(), "%.1f", score.scoreValueMs / 1000f)
+                                            ),
+                                            color = AdaptiveCyan,
+                                            fontFamily = TelemetryMonoFontFamily,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
                                 }
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
@@ -1560,8 +1880,7 @@ private fun ReflexProgressContent(
                         }
 
                         IconButton(
-                            onClick = { onDeleteScore(score.id) },
-                            modifier = Modifier.size(40.dp)
+                            onClick = { onDeleteScore(score.id) }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DeleteOutline,
@@ -1588,6 +1907,7 @@ private fun ProgressFilterPill(
         color = if (selected) AdaptivePositive.copy(alpha = 0.16f) else HighDensityCard,
         border = BorderStroke(1.dp, if (selected) AdaptivePositive else HighDensityBorder),
         modifier = Modifier
+            .minimumInteractiveComponentSize()
             .clip(RoundedCornerShape(18.dp))
             .clickable { onClick() }
     ) {

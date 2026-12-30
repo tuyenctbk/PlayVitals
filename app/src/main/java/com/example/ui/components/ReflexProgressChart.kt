@@ -48,6 +48,7 @@ import kotlin.math.roundToInt
 fun ReflexProgressChart(
     scores: List<ReflexScore>,
     isSecondsFormat: Boolean = false,
+    isTrackingPct: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     // Chronological order (oldest -> newest) for intuitive progression left-to-right
@@ -68,11 +69,15 @@ fun ReflexProgressChart(
 
     val secUnitFmt = stringResource(R.string.unit_seconds_compact_fmt)
     val msUnitFmt = stringResource(R.string.unit_ms_compact_fmt)
-    val formatValue: (Long) -> String = { ms ->
-        if (isSecondsFormat) {
-            String.format(Locale.getDefault(), secUnitFmt, String.format(Locale.getDefault(), "%.2f", ms / 1000f))
-        } else {
-            String.format(Locale.getDefault(), msUnitFmt, ms)
+    val pctUnitFmt = stringResource(R.string.tracking_result_pct_fmt)
+    val metricValue: (ReflexScore) -> Long = { score ->
+        if (isTrackingPct) score.accuracyPercent.roundToInt().coerceIn(0, 100).toLong() else score.scoreValueMs
+    }
+    val formatValue: (Long) -> String = { v ->
+        when {
+            isTrackingPct -> String.format(Locale.getDefault(), pctUnitFmt, v.toInt())
+            isSecondsFormat -> String.format(Locale.getDefault(), secUnitFmt, String.format(Locale.getDefault(), "%.2f", v / 1000f))
+            else -> String.format(Locale.getDefault(), msUnitFmt, v)
         }
     }
 
@@ -104,7 +109,7 @@ fun ReflexProgressChart(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = formatValue(inspected.scoreValueMs),
+                            text = formatValue(metricValue(inspected)),
                             color = lineColor,
                             fontFamily = TelemetryMonoFontFamily,
                             fontSize = 12.sp,
@@ -138,12 +143,20 @@ fun ReflexProgressChart(
                     )
                 }
             } else {
-                val minMs = orderedScores.minOf { it.scoreValueMs }
-                val maxMs = orderedScores.maxOf { it.scoreValueMs }
-                val avgMs = orderedScores.map { it.scoreValueMs }.average().roundToInt().toLong()
-                val paddingRange = ((maxMs - minMs) * 0.18f).coerceAtLeast(if (isSecondsFormat) 200f else 20f)
+                val values = orderedScores.map(metricValue)
+                val minMs = values.min()
+                val maxMs = values.max()
+                val avgMs = values.average().roundToInt().toLong()
+                val bestVal = if (isTrackingPct) maxMs else minMs
+                val paddingRange = ((maxMs - minMs) * 0.18f).coerceAtLeast(
+                    when {
+                        isTrackingPct -> 8f
+                        isSecondsFormat -> 200f
+                        else -> 20f
+                    }
+                )
                 val yMin = (minMs - paddingRange).coerceAtLeast(0f)
-                val yMax = (maxMs + paddingRange).coerceAtLeast(yMin + 10f)
+                val yMax = (maxMs + paddingRange).let { if (isTrackingPct) it.coerceAtMost(100f) else it }.coerceAtLeast(yMin + 10f)
                 val ySpan = (yMax - yMin).coerceAtLeast(1f)
 
                 Box(modifier = Modifier.fillMaxWidth()) {
@@ -204,7 +217,7 @@ fun ReflexProgressChart(
                         // Compute data points
                         val stepX = w / (orderedScores.size - 1).coerceAtLeast(1)
                         val points = orderedScores.mapIndexed { i, score ->
-                            Offset(i * stepX, yFor(score.scoreValueMs.toFloat()))
+                            Offset(i * stepX, yFor(metricValue(score).toFloat()))
                         }
 
                         // Build smooth cubic Bézier path
@@ -249,7 +262,7 @@ fun ReflexProgressChart(
                             )
 
                             points.forEachIndexed { idx, pt ->
-                                val isBest = orderedScores[idx].scoreValueMs == minMs
+                                val isBest = metricValue(orderedScores[idx]) == bestVal
                                 val isSelected = idx == selectedIndex
                                 if (isSelected) {
                                     drawLine(
@@ -298,7 +311,7 @@ fun ReflexProgressChart(
                         )
                         Spacer(modifier = Modifier.width(5.dp))
                         Text(
-                            text = stringResource(R.string.chart_best_fmt, formatValue(minMs)),
+                            text = stringResource(R.string.chart_best_fmt, formatValue(bestVal)),
                             color = TextSecondary,
                             fontFamily = TelemetryMonoFontFamily,
                             fontSize = 10.sp
@@ -320,7 +333,10 @@ fun ReflexProgressChart(
                         )
                     }
                     Text(
-                        text = stringResource(R.string.chart_peak_fmt, formatValue(maxMs)),
+                        text = stringResource(
+                            R.string.chart_peak_fmt,
+                            formatValue(if (isTrackingPct) minMs else maxMs)
+                        ),
                         color = TextTertiary,
                         fontFamily = TelemetryMonoFontFamily,
                         fontSize = 10.sp

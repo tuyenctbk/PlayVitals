@@ -94,7 +94,6 @@ fun ManageGamesScreen(
                 IconButton(
                     onClick = { viewModel.navigateBack() },
                     modifier = Modifier
-                        .size(44.dp)
                         .tvFocusHighlight(shape = CircleShape)
                         .testTag("manage_games_back_button")
                 ) {
@@ -132,7 +131,6 @@ fun ManageGamesScreen(
                 onClick = { viewModel.performBackgroundGameScan() },
                 enabled = !isScanning,
                 modifier = Modifier
-                    .size(44.dp)
                     .tvFocusHighlight(shape = CircleShape)
                     .testTag("rescan_apps_button")
             ) {

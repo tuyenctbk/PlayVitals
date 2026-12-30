@@ -32,14 +32,29 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.Opacity
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -69,13 +84,22 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.example.MainActivity
 import com.example.R
+import android.content.SharedPreferences
 import com.example.data.db.GameDatabase
+import com.example.data.model.CrosshairColorPreset
+import com.example.data.model.CrosshairStyle
+import com.example.data.model.GameProfilePreset
 import com.example.data.model.GameSession
 import com.example.data.model.HudSettings
 import com.example.data.model.HudVisualStyle
 import com.example.data.model.ThemeMode
 import com.example.data.repository.GameRepository
+import com.example.system.BreakReminderHelper
 import com.example.system.DeviceMonitor
+import com.example.system.GameCrosshairOverride
+import com.example.system.GameCrosshairOverrides
+import com.example.system.GameModeManager
+import com.example.ui.components.CrosshairReticle
 import com.example.ui.theme.CriticalRed
 import com.example.ui.theme.DisplayFontFamily
 import com.example.ui.theme.NeonGreen
@@ -90,17 +114,33 @@ class HudOverlayService : Service() {
 
     private var windowManager: WindowManager? = null
     private var overlayView: View? = null
+    private var crosshairView: View? = null
     private var serviceLifecycleOwner: ServiceLifecycleOwner? = null
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var pollingJob: Job? = null
 
     private var deviceMonitor: DeviceMonitor? = null
     private var gameRepository: GameRepository? = null
+    private var gameModeManager: GameModeManager? = null
+    private var overlayLayoutParams: WindowManager.LayoutParams? = null
+    private val hudPrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key != null && (key.startsWith("crosshair_") || key == "bg_opacity" || key == "text_size_scale" || key == "visual_style" || key == "live_hud_alerts_enabled" || key == "break_reminder_minutes")) {
+            serviceScope.launch {
+                loadSavedHudSettings()
+                _currentHudSettings.value = GameCrosshairOverrides.resolve(_currentHudSettings.value, activeCrosshairOverride)
+                updateCrosshairWindow()
+            }
+        }
+    }
 
     // Active session tracking state
     private var activeGamePackage: String = ""
     private val _activeGameTitle = mutableStateOf("")
+    private val _activeProfilePreset = mutableStateOf(GameProfilePreset.GLOBAL_DEFAULT)
     private var sessionStartTime: Long = 0L
+    private var perGameKeepScreenAwake: Boolean? = null
+    private var restoreDndOnDestroy: Boolean = false
+    private var activeCrosshairOverride: GameCrosshairOverride? = null
 
     private val _freeRamPercent = mutableStateOf(0)
     private val _freeRamGb = mutableStateOf("--")
@@ -111,9 +151,14 @@ class HudOverlayService : Service() {
     private val _minRamPercent = mutableStateOf(100)
     private val _peakTempC = mutableStateOf(0f)
     private val _isMinimized = mutableStateOf(false)
+    private val _isLocked = mutableStateOf(false)
     private val _batteryLevel = mutableStateOf(0)
     private val _isEcoLimiterActive = mutableStateOf(false)
     private val _currentHudSettings = mutableStateOf(HudSettings())
+    private val _isQuickControlsExpanded = mutableStateOf(false)
+    private val _isQuickDndActive = mutableStateOf(false)
+    private val _quickBoostStatus = mutableStateOf<String?>(null)
+    private var quickBoostJob: Job? = null
 
     private val sessionPingSamples = mutableListOf<Int>()
     private var hasRecordedRamSample = false
@@ -123,6 +168,9 @@ class HudOverlayService : Service() {
         super.onCreate()
         deviceMonitor = DeviceMonitor(this)
         gameRepository = GameRepository(GameDatabase.getInstance(this).gameDao())
+        gameModeManager = GameModeManager(this)
+        getSharedPreferences("hud_prefs", Context.MODE_PRIVATE)
+            .registerOnSharedPreferenceChangeListener(hudPrefsListener)
         createNotificationChannel()
     }
 
@@ -132,9 +180,14 @@ class HudOverlayService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (action == ACTION_TOGGLE_LOCK) {
+            setHudLocked(!_isLocked.value)
+            return START_NOT_STICKY
+        }
 
         activeGamePackage = intent?.getStringExtra(EXTRA_GAME_PACKAGE) ?: ""
         _activeGameTitle.value = intent?.getStringExtra(EXTRA_GAME_TITLE) ?: getString(R.string.active_game_default)
+        _activeProfilePreset.value = GameProfilePreset.fromName(intent?.getStringExtra(EXTRA_PROFILE_PRESET))
         _freeRamGb.value = getString(R.string.val_unavailable)
         sessionStartTime = System.currentTimeMillis()
         _minRamPercent.value = 100
@@ -145,6 +198,7 @@ class HudOverlayService : Service() {
         sessionPingSamples.clear()
 
         loadSavedHudSettings()
+        applyPerGameProfileExtras(intent)
 
         ServiceCompat.startForeground(
             this,
@@ -163,9 +217,65 @@ class HudOverlayService : Service() {
         }
 
         showOverlayWindow()
+        updateCrosshairWindow()
         startStatsPolling()
 
         return START_NOT_STICKY
+    }
+
+    private fun applyPerGameProfileExtras(intent: Intent?) {
+        if (intent == null) return
+        val base = _currentHudSettings.value
+        val styleOverride = intent.getStringExtra(EXTRA_HUD_STYLE)?.let { name ->
+            HudVisualStyle.entries.firstOrNull { it.name == name }
+        }
+        val opacityOverride = if (intent.hasExtra(EXTRA_HUD_OPACITY)) {
+            intent.getFloatExtra(EXTRA_HUD_OPACITY, base.backgroundOpacity).coerceIn(0.2f, 1.0f)
+        } else {
+            base.backgroundOpacity
+        }
+        val ecoOverride = if (intent.hasExtra(EXTRA_HUD_ECO_LIMITER)) {
+            intent.getBooleanExtra(EXTRA_HUD_ECO_LIMITER, base.isAutoRefreshRateLimiterEnabled)
+        } else {
+            base.isAutoRefreshRateLimiterEnabled
+        }
+        val crosshairEnabledOverride = if (intent.hasExtra(EXTRA_CROSSHAIR_ENABLED)) {
+            intent.getBooleanExtra(EXTRA_CROSSHAIR_ENABLED, base.isCrosshairEnabled)
+        } else {
+            null
+        }
+        val crosshairStyleOverride = intent.getStringExtra(EXTRA_CROSSHAIR_STYLE)?.let { name ->
+            CrosshairStyle.entries.firstOrNull { it.name == name }
+        }
+        val crosshairColorOverride = if (intent.hasExtra(EXTRA_CROSSHAIR_COLOR_HEX)) {
+            intent.getLongExtra(EXTRA_CROSSHAIR_COLOR_HEX, base.crosshairColorHex).takeIf { it != 0L }
+        } else {
+            null
+        }
+        activeCrosshairOverride = GameCrosshairOverride(
+            enabled = crosshairEnabledOverride,
+            style = crosshairStyleOverride,
+            colorHex = crosshairColorOverride
+        ).takeIf { it.hasAnyOverride }
+
+        _currentHudSettings.value = GameCrosshairOverrides.resolve(
+            base.copy(
+                visualStyle = styleOverride ?: base.visualStyle,
+                backgroundOpacity = opacityOverride,
+                isAutoRefreshRateLimiterEnabled = ecoOverride
+            ),
+            activeCrosshairOverride
+        )
+        _isMinimized.value = intent.getBooleanExtra(EXTRA_HUD_START_MINIMIZED, false)
+        perGameKeepScreenAwake = if (intent.hasExtra(EXTRA_KEEP_SCREEN_AWAKE)) {
+            intent.getBooleanExtra(EXTRA_KEEP_SCREEN_AWAKE, false)
+        } else {
+            null
+        }
+        restoreDndOnDestroy = intent.getBooleanExtra(EXTRA_RESTORE_DND_ON_STOP, false)
+        _isQuickDndActive.value = restoreDndOnDestroy
+        _isQuickControlsExpanded.value = false
+        _quickBoostStatus.value = null
     }
 
     private fun loadSavedHudSettings() {
@@ -175,6 +285,10 @@ class HudOverlayService : Service() {
         val themeName = prefs.getString("theme_mode", ThemeMode.SYSTEM.name)
         val theme = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.SYSTEM
 
+        val crosshairStyleName = prefs.getString("crosshair_style", CrosshairStyle.CROSS.name)
+        val crosshairStyle = CrosshairStyle.entries.firstOrNull { it.name == crosshairStyleName } ?: CrosshairStyle.CROSS
+
+        _isLocked.value = prefs.getBoolean("hud_locked", false)
         _currentHudSettings.value = HudSettings(
             isHudMasterEnabled = prefs.getBoolean("hud_master_enabled", true),
             visualStyle = style,
@@ -191,12 +305,106 @@ class HudOverlayService : Service() {
             textSizeScale = prefs.getFloat("text_size_scale", 1.0f),
             warnLowRamThreshold = prefs.getInt("warn_low_ram", 15),
             warnHighTempThreshold = prefs.getFloat("warn_high_temp", 40.0f),
+            warnHighPingThreshold = prefs.getInt("warn_high_ping", 90),
+            isLiveHudAlertsEnabled = prefs.getBoolean("live_hud_alerts_enabled", true),
             hudPositionX = prefs.getInt("hud_x", -1),
-            hudPositionY = prefs.getInt("hud_y", -1)
+            hudPositionY = prefs.getInt("hud_y", -1),
+            isCrosshairEnabled = prefs.getBoolean("crosshair_enabled", false),
+            crosshairStyle = crosshairStyle,
+            crosshairColorHex = prefs.getLong("crosshair_color_hex", CrosshairColorPreset.NEON_GREEN.colorHex),
+            crosshairSizeDp = prefs.getFloat("crosshair_size_dp", 26f).coerceIn(16f, 48f),
+            crosshairOpacity = prefs.getFloat("crosshair_opacity", 0.85f).coerceIn(0.3f, 1.0f),
+            crosshairThicknessDp = prefs.getFloat("crosshair_thickness_dp", 2.0f).coerceIn(1.0f, 4.0f),
+            breakReminderMinutes = prefs.getInt("break_reminder_minutes", 0).coerceIn(0, 180)
         )
     }
 
+    private fun setHudLocked(locked: Boolean) {
+        _isLocked.value = locked
+        getSharedPreferences("hud_prefs", Context.MODE_PRIVATE).edit()
+            .putBoolean("hud_locked", locked)
+            .apply()
+        val manager = getSystemService(NotificationManager::class.java)
+        try {
+            manager?.notify(NOTIFICATION_ID, buildNotification())
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun triggerQuickRamBoost() {
+        quickBoostJob?.cancel()
+        quickBoostJob = serviceScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                deviceMonitor?.optimizeBackgroundProcesses()
+            }
+            val refreshed = withContext(Dispatchers.IO) {
+                deviceMonitor?.readCurrentStats(_latencyMs.value)
+            }
+            if (refreshed != null) {
+                _freeRamPercent.value = refreshed.freeRamPercent
+                val freeGb = refreshed.freeRamBytes / (1024.0 * 1024.0 * 1024.0)
+                if (refreshed.totalRamBytes > 0) {
+                    _freeRamGb.value = getString(R.string.unit_gb_fmt, String.format(Locale.getDefault(), "%.1f", freeGb))
+                }
+            }
+            _quickBoostStatus.value = result?.message ?: getString(R.string.opt_cache_trimmed)
+            delay(2600L)
+            _quickBoostStatus.value = null
+        }
+    }
+
+    private fun toggleQuickCrosshair() {
+        val next = !_currentHudSettings.value.isCrosshairEnabled
+        if (activeCrosshairOverride != null) {
+            activeCrosshairOverride = activeCrosshairOverride?.copy(enabled = next)
+        } else {
+            getSharedPreferences("hud_prefs", Context.MODE_PRIVATE).edit()
+                .putBoolean("crosshair_enabled", next)
+                .apply()
+        }
+        _currentHudSettings.value = _currentHudSettings.value.copy(isCrosshairEnabled = next)
+        updateCrosshairWindow()
+    }
+
+    private fun toggleQuickAlerts() {
+        val next = !_currentHudSettings.value.isLiveHudAlertsEnabled
+        getSharedPreferences("hud_prefs", Context.MODE_PRIVATE).edit()
+            .putBoolean("live_hud_alerts_enabled", next)
+            .apply()
+        _currentHudSettings.value = _currentHudSettings.value.copy(isLiveHudAlertsEnabled = next)
+    }
+
+    private fun cycleQuickOpacity() {
+        val cur = _currentHudSettings.value.backgroundOpacity
+        val next = when {
+            cur >= 0.90f -> 0.65f
+            cur >= 0.60f -> 0.45f
+            else -> 0.92f
+        }
+        getSharedPreferences("hud_prefs", Context.MODE_PRIVATE).edit()
+            .putFloat("bg_opacity", next)
+            .apply()
+        _currentHudSettings.value = _currentHudSettings.value.copy(backgroundOpacity = next)
+    }
+
+    private fun toggleQuickDnd() {
+        val gm = gameModeManager ?: return
+        if (!gm.isNotificationPolicyAccessGranted()) {
+            gm.openNotificationPolicySettings()
+            return
+        }
+        if (_isQuickDndActive.value) {
+            gm.restoreDoNotDisturb()
+            _isQuickDndActive.value = false
+            restoreDndOnDestroy = false
+        } else if (gm.enableDoNotDisturb()) {
+            _isQuickDndActive.value = true
+            restoreDndOnDestroy = true
+        }
+    }
+
     private fun shouldKeepScreenAwake(): Boolean {
+        perGameKeepScreenAwake?.let { return it }
         val prefs = getSharedPreferences("game_mode_prefs", Context.MODE_PRIVATE)
         val isGameModeOn = prefs.getBoolean("is_game_mode_enabled", false)
         val keepAwake = prefs.getBoolean("keep_screen_awake", true)
@@ -226,6 +434,14 @@ class HudOverlayService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val lockIntent = Intent(this, HudOverlayService::class.java).apply {
+            action = ACTION_TOGGLE_LOCK
+        }
+        val lockPendingIntent = PendingIntent.getService(
+            this, 2, lockIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val mainIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
@@ -234,11 +450,16 @@ class HudOverlayService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val lockLabel = getString(
+            if (_isLocked.value) R.string.hud_notif_unlock_action else R.string.hud_notif_lock_action
+        )
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.hud_notif_title_fmt, _activeGameTitle.value))
             .setContentText(getString(R.string.hud_notif_text))
             .setSmallIcon(R.drawable.ic_hud_notification)
             .setContentIntent(mainPendingIntent)
+            .addAction(android.R.drawable.ic_lock_lock, lockLabel, lockPendingIntent)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, getString(R.string.hud_stop_action), stopPendingIntent)
             .setOngoing(true)
             .build()
@@ -250,7 +471,21 @@ class HudOverlayService : Service() {
             return
         }
 
-        if (overlayView != null) return
+        if (overlayView != null) {
+            overlayLayoutParams?.let { params ->
+                var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                if (shouldKeepScreenAwake()) {
+                    flags = flags or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                }
+                params.flags = flags
+                try {
+                    windowManager?.updateViewLayout(overlayView, params)
+                } catch (_: Exception) {
+                }
+            }
+            return
+        }
 
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
@@ -279,6 +514,7 @@ class HudOverlayService : Service() {
             x = savedX.coerceAtLeast(0)
             y = savedY.coerceAtLeast(0)
         }
+        overlayLayoutParams = layoutParams
 
         val owner = ServiceLifecycleOwner().apply { onCreate() }
         serviceLifecycleOwner = owner
@@ -300,26 +536,59 @@ class HudOverlayService : Service() {
                     minRamPercent = if (hasRecordedRamSample) _minRamPercent.value else _freeRamPercent.value,
                     peakTempC = _peakTempC.value,
                     isMinimized = _isMinimized.value,
+                    isLocked = _isLocked.value,
                     isEcoLimiterActive = _isEcoLimiterActive.value,
+                    activePreset = _activeProfilePreset.value,
                     hudSettings = _currentHudSettings.value,
+                    isQuickControlsExpanded = _isQuickControlsExpanded.value,
+                    isQuickDndActive = _isQuickDndActive.value,
+                    quickBoostStatus = _quickBoostStatus.value,
                     onToggleMinimize = { _isMinimized.value = !_isMinimized.value },
+                    onToggleLock = { setHudLocked(!_isLocked.value) },
+                    onToggleQuickControls = { _isQuickControlsExpanded.value = !_isQuickControlsExpanded.value },
+                    onQuickRamBoost = { triggerQuickRamBoost() },
+                    onQuickToggleCrosshair = { toggleQuickCrosshair() },
+                    onQuickToggleDnd = { toggleQuickDnd() },
+                    onQuickToggleAlerts = { toggleQuickAlerts() },
+                    onQuickCycleOpacity = { cycleQuickOpacity() },
                     onFinish = { finishAndRecordSession() },
                     onDrag = { dx, dy ->
-                        val currentMetrics = resources.displayMetrics
-                        val viewW = width.takeIf { it > 0 } ?: 120
-                        val viewH = height.takeIf { it > 0 } ?: 120
-                        val maxX = (currentMetrics.widthPixels - viewW).coerceAtLeast(0)
-                        val maxY = (currentMetrics.heightPixels - viewH).coerceAtLeast(0)
-                        layoutParams.x = (layoutParams.x + dx.toInt()).coerceIn(0, maxX)
-                        layoutParams.y = (layoutParams.y + dy.toInt()).coerceIn(0, maxY)
-                        try {
-                            windowManager?.updateViewLayout(this@apply, layoutParams)
-                        } catch (_: Exception) {
+                        if (!_isLocked.value) {
+                            val currentMetrics = resources.displayMetrics
+                            val viewW = width.takeIf { it > 0 } ?: 120
+                            val viewH = height.takeIf { it > 0 } ?: 120
+                            val maxX = (currentMetrics.widthPixels - viewW).coerceAtLeast(0)
+                            val maxY = (currentMetrics.heightPixels - viewH).coerceAtLeast(0)
+                            layoutParams.x = (layoutParams.x + dx.toInt()).coerceIn(0, maxX)
+                            layoutParams.y = (layoutParams.y + dy.toInt()).coerceIn(0, maxY)
+                            try {
+                                windowManager?.updateViewLayout(this@apply, layoutParams)
+                            } catch (_: Exception) {
+                            }
+                            getSharedPreferences("hud_prefs", Context.MODE_PRIVATE).edit()
+                                .putInt("hud_x", layoutParams.x)
+                                .putInt("hud_y", layoutParams.y)
+                                .apply()
                         }
-                        getSharedPreferences("hud_prefs", Context.MODE_PRIVATE).edit()
-                            .putInt("hud_x", layoutParams.x)
-                            .putInt("hud_y", layoutParams.y)
-                            .apply()
+                    },
+                    onDragEnd = {
+                        if (!_isLocked.value) {
+                            val currentMetrics = resources.displayMetrics
+                            val viewW = width.takeIf { it > 0 } ?: 120
+                            val edgeMargin = (10 * currentMetrics.density).toInt()
+                            val maxX = (currentMetrics.widthPixels - viewW - edgeMargin).coerceAtLeast(edgeMargin)
+                            val centerX = layoutParams.x + viewW / 2
+                            val snappedX = if (centerX < currentMetrics.widthPixels / 2) edgeMargin else maxX
+                            layoutParams.x = snappedX
+                            try {
+                                windowManager?.updateViewLayout(this@apply, layoutParams)
+                            } catch (_: Exception) {
+                            }
+                            getSharedPreferences("hud_prefs", Context.MODE_PRIVATE).edit()
+                                .putInt("hud_x", layoutParams.x)
+                                .putInt("hud_y", layoutParams.y)
+                                .apply()
+                        }
                     }
                 )
             }
@@ -331,6 +600,69 @@ class HudOverlayService : Service() {
             windowManager?.addView(composeView, layoutParams)
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+    private fun updateCrosshairWindow() {
+        val shouldShow = Settings.canDrawOverlays(this) && _currentHudSettings.value.isCrosshairEnabled
+        if (!shouldShow) {
+            removeCrosshairWindow()
+            return
+        }
+        if (crosshairView != null) return
+
+        val wm = windowManager ?: (getSystemService(Context.WINDOW_SERVICE) as WindowManager).also { windowManager = it }
+        val owner = serviceLifecycleOwner ?: ServiceLifecycleOwner().apply { onCreate() }.also { serviceLifecycleOwner = it }
+
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            } else {
+                @Suppress("DEPRECATION")
+                WindowManager.LayoutParams.TYPE_PHONE
+            },
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.CENTER
+        }
+
+        val view = ComposeView(this).apply {
+            setViewTreeLifecycleOwner(owner)
+            setViewTreeSavedStateRegistryOwner(owner)
+            setViewTreeViewModelStoreOwner(owner)
+            setContent {
+                val settings = _currentHudSettings.value
+                CrosshairReticle(
+                    style = settings.crosshairStyle,
+                    colorHex = settings.crosshairColorHex,
+                    sizeDp = settings.crosshairSizeDp,
+                    opacity = settings.crosshairOpacity,
+                    thicknessDp = settings.crosshairThicknessDp
+                )
+            }
+        }
+        crosshairView = view
+        try {
+            wm.addView(view, params)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            crosshairView = null
+        }
+    }
+
+    private fun removeCrosshairWindow() {
+        crosshairView?.let { view ->
+            try {
+                windowManager?.removeView(view)
+            } catch (_: Exception) {
+            }
+            crosshairView = null
         }
     }
 
@@ -468,10 +800,21 @@ class HudOverlayService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        try {
+            getSharedPreferences("hud_prefs", Context.MODE_PRIVATE)
+                .unregisterOnSharedPreferenceChangeListener(hudPrefsListener)
+        } catch (_: Exception) {
+        }
+        if (restoreDndOnDestroy) {
+            restoreDndOnDestroy = false
+            gameModeManager?.restoreDoNotDisturb()
+        }
         pollingJob?.cancel()
         serviceScope.cancel()
+        removeCrosshairWindow()
         serviceLifecycleOwner?.onDestroy()
         serviceLifecycleOwner = null
+        overlayLayoutParams = null
         if (overlayView != null) {
             try {
                 windowManager?.removeView(overlayView)
@@ -487,8 +830,19 @@ class HudOverlayService : Service() {
         const val CHANNEL_ID = "game_hud_channel"
         const val NOTIFICATION_ID = 2026
         const val ACTION_STOP_HUD = "ACTION_STOP_HUD"
+        const val ACTION_TOGGLE_LOCK = "ACTION_TOGGLE_LOCK"
         const val EXTRA_GAME_PACKAGE = "EXTRA_GAME_PACKAGE"
         const val EXTRA_GAME_TITLE = "EXTRA_GAME_TITLE"
+        const val EXTRA_PROFILE_PRESET = "EXTRA_PROFILE_PRESET"
+        const val EXTRA_HUD_STYLE = "EXTRA_HUD_STYLE"
+        const val EXTRA_HUD_OPACITY = "EXTRA_HUD_OPACITY"
+        const val EXTRA_HUD_ECO_LIMITER = "EXTRA_HUD_ECO_LIMITER"
+        const val EXTRA_HUD_START_MINIMIZED = "EXTRA_HUD_START_MINIMIZED"
+        const val EXTRA_KEEP_SCREEN_AWAKE = "EXTRA_KEEP_SCREEN_AWAKE"
+        const val EXTRA_RESTORE_DND_ON_STOP = "EXTRA_RESTORE_DND_ON_STOP"
+        const val EXTRA_CROSSHAIR_ENABLED = "EXTRA_CROSSHAIR_ENABLED"
+        const val EXTRA_CROSSHAIR_STYLE = "EXTRA_CROSSHAIR_STYLE"
+        const val EXTRA_CROSSHAIR_COLOR_HEX = "EXTRA_CROSSHAIR_COLOR_HEX"
     }
 }
 
@@ -529,22 +883,78 @@ fun HudOverlayContent(
     minRamPercent: Int,
     peakTempC: Float,
     isMinimized: Boolean,
+    isLocked: Boolean = false,
     isEcoLimiterActive: Boolean = false,
+    activePreset: GameProfilePreset = GameProfilePreset.GLOBAL_DEFAULT,
     hudSettings: HudSettings = HudSettings(),
+    isQuickControlsExpanded: Boolean = false,
+    isQuickDndActive: Boolean = false,
+    quickBoostStatus: String? = null,
     onToggleMinimize: () -> Unit,
+    onToggleLock: () -> Unit = {},
+    onToggleQuickControls: () -> Unit = {},
+    onQuickRamBoost: () -> Unit = {},
+    onQuickToggleCrosshair: () -> Unit = {},
+    onQuickToggleDnd: () -> Unit = {},
+    onQuickToggleAlerts: () -> Unit = {},
+    onQuickCycleOpacity: () -> Unit = {},
     onFinish: () -> Unit,
-    onDrag: (Float, Float) -> Unit
+    onDrag: (Float, Float) -> Unit,
+    onDragEnd: () -> Unit = {}
 ) {
     val style = hudSettings.visualStyle
     val opacity = hudSettings.backgroundOpacity.coerceIn(0.2f, 1.0f)
+    val textScale = hudSettings.textSizeScale.coerceIn(0.75f, 1.4f)
     val accentColor = style.primaryColor
     val backgroundColor = style.backgroundColor.copy(alpha = opacity)
     val borderColor = style.borderColor.copy(alpha = (opacity + 0.15f).coerceAtMost(1.0f))
 
     val isLowRam = freeRamPercent in 1 until hudSettings.warnLowRamThreshold
-    val isHighTemp = batteryTempC > hudSettings.warnHighTempThreshold
+    val isHighTemp = batteryTempC >= hudSettings.warnHighTempThreshold
+    val isPingSpike = latencyMs >= hudSettings.warnHighPingThreshold
     val ramRingColor = if (isLowRam) WarningAmber else accentColor
     val unavailableText = stringResource(R.string.val_unavailable)
+
+    val activeAlertKey: String? = if (hudSettings.isLiveHudAlertsEnabled) {
+        when {
+            isHighTemp -> "TEMP"
+            isPingSpike -> "PING"
+            isLowRam -> "RAM"
+            else -> null
+        }
+    } else {
+        null
+    }
+
+    var dismissedAlertKey by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(activeAlertKey) {
+        if (activeAlertKey == null || activeAlertKey != dismissedAlertKey) {
+            if (activeAlertKey == null) dismissedAlertKey = null
+        }
+    }
+
+    val isAlertBannerVisible = activeAlertKey != null && activeAlertKey != dismissedAlertKey
+    val alertAccentColor = when (activeAlertKey) {
+        "TEMP", "PING" -> CriticalRed
+        "RAM" -> WarningAmber
+        else -> borderColor
+    }
+    val alertBannerText = when (activeAlertKey) {
+        "TEMP" -> stringResource(
+            R.string.hud_alert_high_temp_fmt,
+            String.format(Locale.getDefault(), "%.1f", batteryTempC)
+        )
+        "PING" -> stringResource(R.string.hud_alert_ping_spike_fmt, latencyMs)
+        "RAM" -> stringResource(R.string.hud_alert_low_ram_fmt, freeRamPercent)
+        else -> null
+    }
+
+    var breakSnoozedUntilSec by remember(hudSettings.breakReminderMinutes) { mutableStateOf(0L) }
+    val showBreakReminder = BreakReminderHelper.shouldShowReminder(
+        elapsedSeconds = elapsedSeconds,
+        intervalMinutes = hudSettings.breakReminderMinutes,
+        snoozedUntilSeconds = breakSnoozedUntilSec
+    )
 
     val animatedRamProgress by animateFloatAsState(
         targetValue = (freeRamPercent / 100f).coerceIn(0f, 1f),
@@ -562,14 +972,58 @@ fun HudOverlayContent(
         ),
         label = "hud_dot_alpha"
     )
+    val alertPulseAlpha by pulseTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.42f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(550, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "hud_alert_pulse"
+    )
 
     val minutes = elapsedSeconds / 60
     val seconds = elapsedSeconds % 60
     val timeFormatted = String.format(Locale.getDefault(), "%02d:%02d:%02d", elapsedSeconds / 3600, minutes % 60, seconds)
 
+    var roundTimerSeconds by remember { mutableStateOf(0L) }
+    var isRoundTimerRunning by remember { mutableStateOf(false) }
+    LaunchedEffect(isRoundTimerRunning) {
+        while (isRoundTimerRunning) {
+            delay(1000L)
+            roundTimerSeconds += 1L
+        }
+    }
+
     var isVisible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         isVisible = true
+    }
+
+    val latestOnDrag by rememberUpdatedState(onDrag)
+    val latestOnDragEnd by rememberUpdatedState(onDragEnd)
+    val latestIsLocked by rememberUpdatedState(isLocked)
+
+    val dragModifier = Modifier.pointerInput(Unit) {
+        detectDragGestures(
+            onDragEnd = {
+                if (!latestIsLocked) {
+                    latestOnDragEnd()
+                }
+            },
+            onDrag = { change, dragAmount ->
+                if (!latestIsLocked) {
+                    change.consume()
+                    latestOnDrag(dragAmount.x, dragAmount.y)
+                }
+            }
+        )
+    }
+
+    val effectiveBorderColor = if (isAlertBannerVisible) {
+        alertAccentColor.copy(alpha = alertPulseAlpha)
+    } else {
+        borderColor
     }
 
     AnimatedVisibility(
@@ -577,188 +1031,483 @@ fun HudOverlayContent(
         enter = fadeIn(tween(260)) + scaleIn(initialScale = 0.90f),
         exit = fadeOut(tween(180))
     ) {
-        Box(
-            modifier = Modifier
-                .pointerInput(Unit) {
-                    detectDragGestures { change, dragAmount ->
-                        change.consume()
-                        onDrag(dragAmount.x, dragAmount.y)
-                    }
-                }
-                .clip(RoundedCornerShape(14.dp))
-                .background(backgroundColor)
-                .border(1.5.dp, borderColor, RoundedCornerShape(14.dp))
-                .padding(11.dp)
-                .widthIn(min = 240.dp, max = 285.dp)
-        ) {
-            Column {
-                // Header Bar
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .alpha(dotAlpha)
-                                .clip(CircleShape)
-                                .background(accentColor)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.hud_title_header),
-                            color = Color.White,
-                            fontFamily = DisplayFontFamily,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        IconButton(
-                            onClick = onToggleMinimize,
-                            modifier = Modifier.size(26.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isMinimized) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
-                                contentDescription = stringResource(
-                                    if (isMinimized) R.string.hud_expand_cd else R.string.hud_minimize_cd
-                                ),
-                                tint = Color.White,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                        IconButton(
-                            onClick = onFinish,
-                            modifier = Modifier.size(26.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(R.string.hud_close_cd),
-                                tint = CriticalRed,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
+        if (isMinimized) {
+            // Ultra-Compact Edge Pill showing live Ping, Temp & Free RAM at a glance
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                modifier = dragModifier
+                    .clip(RoundedCornerShape(50))
+                    .background(backgroundColor)
+                    .border(
+                        width = if (isAlertBannerVisible) 2.dp else 1.5.dp,
+                        color = effectiveBorderColor,
+                        shape = RoundedCornerShape(50)
+                    )
+                    .clickable { onToggleMinimize() }
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                if (isAlertBannerVisible) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = alertBannerText,
+                        tint = alertAccentColor,
+                        modifier = Modifier
+                            .size((13f * textScale.coerceAtMost(1.2f)).dp)
+                            .alpha(alertPulseAlpha)
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .alpha(dotAlpha)
+                            .clip(CircleShape)
+                            .background(if (isHighTemp || isLowRam || isPingSpike) WarningAmber else accentColor)
+                    )
                 }
 
-                AnimatedVisibility(
-                    visible = !isMinimized,
-                    enter = fadeIn(tween(220)) + expandVertically(expandFrom = Alignment.Top),
-                    exit = fadeOut(tween(180)) + shrinkVertically(shrinkTowards = Alignment.Top)
-                ) {
-                    Column {
-                        Spacer(modifier = Modifier.height(8.dp))
+                if (hudSettings.showNetworkLatency) {
+                    Text(
+                        text = if (latencyMs > 0) stringResource(R.string.unit_ms_fmt, latencyMs) else unavailableText,
+                        color = when {
+                            latencyMs <= 0 -> Color(0xFF94A3B8)
+                            isPingSpike -> CriticalRed
+                            latencyMs > (hudSettings.warnHighPingThreshold * 0.75f) -> WarningAmber
+                            else -> NeonGreen
+                        },
+                        fontFamily = TelemetryMonoFontFamily,
+                        fontSize = (10f * textScale).sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                }
 
-                        // Stats Row
+                if (hudSettings.showBatteryTemp) {
+                    Text(
+                        text = if (batteryTempC > 0f) String.format(Locale.getDefault(), "%.0f°C", batteryTempC) else unavailableText,
+                        color = if (isHighTemp) WarningAmber else Color.White,
+                        fontFamily = TelemetryMonoFontFamily,
+                        fontSize = (10f * textScale).sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                }
+
+                if (hudSettings.showFreeRam) {
+                    Text(
+                        text = stringResource(R.string.hud_pill_ram_fmt, freeRamPercent),
+                        color = if (isLowRam) WarningAmber else accentColor,
+                        fontFamily = TelemetryMonoFontFamily,
+                        fontSize = (10f * textScale).sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                }
+
+                if (isLocked) {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = stringResource(R.string.hud_locked_badge),
+                        tint = WarningAmber,
+                        modifier = Modifier.size((12f * textScale.coerceAtMost(1.2f)).dp)
+                    )
+                }
+
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = stringResource(R.string.hud_expand_cd),
+                    tint = Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.size((14f * textScale.coerceAtMost(1.2f)).dp)
+                )
+            }
+        } else {
+            val minWidthDp = (242f * textScale.coerceAtLeast(0.92f)).dp
+            val maxWidthDp = (292f * textScale.coerceAtLeast(0.95f)).dp
+
+            Box(
+                modifier = dragModifier
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(backgroundColor)
+                    .border(
+                        width = if (isAlertBannerVisible) 2.dp else 1.5.dp,
+                        color = effectiveBorderColor,
+                        shape = RoundedCornerShape(14.dp)
+                    )
+                    .padding(11.dp)
+                    .widthIn(min = minWidthDp, max = maxWidthDp)
+            ) {
+                Column {
+                    // Header Bar
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            modifier = Modifier.weight(1f)
                         ) {
-                            // RAM Gauge
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .alpha(dotAlpha)
+                                    .clip(CircleShape)
+                                    .background(accentColor)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.hud_title_header),
+                                color = Color.White,
+                                fontFamily = DisplayFontFamily,
+                                fontSize = (11f * textScale).sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.8.sp,
+                                maxLines = 1
+                            )
+                            if (activePreset != GameProfilePreset.GLOBAL_DEFAULT) {
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(accentColor.copy(alpha = 0.2f))
+                                        .border(0.75.dp, accentColor.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+                                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(activePreset.displayNameRes).uppercase(Locale.getDefault()),
+                                        color = accentColor,
+                                        fontFamily = DisplayFontFamily,
+                                        fontSize = (7.5f * textScale).sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             Box(
                                 contentAlignment = Alignment.Center,
-                                modifier = Modifier.size(62.dp)
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .background(if (isQuickControlsExpanded) accentColor.copy(alpha = 0.24f) else Color.Transparent)
+                                    .clickable { onToggleQuickControls() }
                             ) {
-                                CircularProgressIndicator(
-                                    progress = { animatedRamProgress },
-                                    modifier = Modifier.fillMaxSize(),
-                                    color = ramRingColor,
-                                    trackColor = Color(0xFF21262D),
-                                    strokeWidth = 5.dp
+                                Icon(
+                                    imageVector = Icons.Default.Tune,
+                                    contentDescription = stringResource(R.string.hud_quick_controls_cd),
+                                    tint = if (isQuickControlsExpanded) accentColor else Color.White.copy(alpha = 0.85f),
+                                    modifier = Modifier.size(15.dp)
                                 )
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(
-                                        text = "$freeRamPercent%",
-                                        color = if (isLowRam) WarningAmber else Color.White,
-                                        fontFamily = TelemetryMonoFontFamily,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.hud_free_ram_cap),
-                                        color = Color(0xFF94A3B8),
-                                        fontSize = 7.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
                             }
-
-                            Spacer(modifier = Modifier.width(10.dp))
-
-                            // Metrics List
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .background(if (isLocked) WarningAmber.copy(alpha = 0.2f) else Color.Transparent)
+                                    .clickable { onToggleLock() }
                             ) {
-                                if (hudSettings.showFreeRam) {
-                                    HudMetricRow(
-                                        label = stringResource(R.string.free_ram),
-                                        value = freeRamGb,
-                                        valueColor = if (isLowRam) WarningAmber else Color.White
-                                    )
-                                }
-                                if (hudSettings.showNetworkLatency) {
-                                    HudMetricRow(
-                                        label = stringResource(R.string.hud_ping_label),
-                                        value = if (latencyMs > 0) stringResource(R.string.unit_ms_fmt, latencyMs) else unavailableText,
-                                        valueColor = when {
-                                            latencyMs <= 0 -> Color(0xFF94A3B8)
-                                            latencyMs > 120 -> CriticalRed
-                                            latencyMs > 80 -> WarningAmber
-                                            else -> NeonGreen
-                                        }
-                                    )
-                                }
-                                if (hudSettings.showScreenRefreshRate) {
-                                    HudMetricRow(
-                                        label = stringResource(
-                                            if (isEcoLimiterActive) R.string.hud_refresh_eco else R.string.hud_refresh_label
-                                        ),
-                                        value = if (refreshRateHz > 0) stringResource(R.string.unit_hz_fmt, refreshRateHz) else unavailableText,
-                                        valueColor = if (isEcoLimiterActive) NeonGreen else Color.White
-                                    )
-                                }
-                                if (hudSettings.showBatteryTemp) {
-                                    HudMetricRow(
-                                        label = stringResource(R.string.battery_temp),
-                                        value = if (batteryTempC > 0f) String.format(Locale.getDefault(), "%.1f°C", batteryTempC) else unavailableText,
-                                        valueColor = if (isHighTemp) WarningAmber else Color.White
-                                    )
-                                }
-                                if (hudSettings.showBatteryLevel) {
-                                    HudMetricRow(
-                                        label = stringResource(R.string.hud_battery_label),
-                                        value = if (batteryLevel > 0) "$batteryLevel%" else unavailableText,
-                                        valueColor = if (batteryLevel in 1..20) WarningAmber else Color.White
-                                    )
-                                }
+                                Icon(
+                                    imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
+                                    contentDescription = stringResource(
+                                        if (isLocked) R.string.hud_unlock_cd else R.string.hud_lock_cd
+                                    ),
+                                    tint = if (isLocked) WarningAmber else Color.White.copy(alpha = 0.78f),
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .clickable { onToggleMinimize() }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.KeyboardArrowUp,
+                                    contentDescription = stringResource(R.string.hud_minimize_cd),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .clickable { onFinish() }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.hud_close_cd),
+                                    tint = CriticalRed,
+                                    modifier = Modifier.size(16.dp)
+                                )
                             }
                         }
+                    }
 
-                        Spacer(modifier = Modifier.height(8.dp))
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.12f), thickness = 1.dp)
-                        Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                        // Session Info
+                    AnimatedVisibility(
+                        visible = isAlertBannerVisible && alertBannerText != null,
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(alertAccentColor.copy(alpha = 0.22f))
+                                .border(1.dp, alertAccentColor.copy(alpha = alertPulseAlpha), RoundedCornerShape(8.dp))
+                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f).padding(end = 6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Warning,
+                                    contentDescription = null,
+                                    tint = alertAccentColor,
+                                    modifier = Modifier.size((13f * textScale.coerceAtMost(1.2f)).dp)
+                                )
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text(
+                                    text = alertBannerText ?: "",
+                                    color = Color.White,
+                                    fontFamily = TelemetryMonoFontFamily,
+                                    fontSize = (9f * textScale).sp,
+                                    fontWeight = FontWeight.Black,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .clip(CircleShape)
+                                    .clickable { dismissedAlertKey = activeAlertKey }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.hud_alert_dismiss_cd),
+                                    tint = Color.White.copy(alpha = 0.85f),
+                                    modifier = Modifier.size(12.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = showBreakReminder,
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        val breakMinutes = (elapsedSeconds / 60L).toInt().coerceAtLeast(hudSettings.breakReminderMinutes)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0xFF00E5FF).copy(alpha = 0.16f))
+                                .border(1.dp, Color(0xFF00E5FF).copy(alpha = 0.65f), RoundedCornerShape(8.dp))
+                                .padding(horizontal = 8.dp, vertical = 5.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = gameTitle.ifBlank { stringResource(R.string.active_game_default) },
+                                text = stringResource(R.string.hud_break_banner_fmt, breakMinutes),
                                 color = Color.White,
-                                fontFamily = DisplayFontFamily,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontFamily = TelemetryMonoFontFamily,
+                                fontSize = (8.8f * textScale).sp,
+                                fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f).padding(end = 6.dp)
                             )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(Color(0xFF00E5FF).copy(alpha = 0.25f))
+                                        .clickable {
+                                            breakSnoozedUntilSec = BreakReminderHelper.nextSnoozeSeconds(elapsedSeconds)
+                                        }
+                                        .padding(horizontal = 6.dp, vertical = 3.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.hud_break_snooze),
+                                        color = Color(0xFF00E5FF),
+                                        fontFamily = DisplayFontFamily,
+                                        fontSize = (8f * textScale).sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .clip(CircleShape)
+                                        .clickable {
+                                            breakSnoozedUntilSec = BreakReminderHelper.nextCycleSeconds(
+                                                elapsedSeconds,
+                                                hudSettings.breakReminderMinutes
+                                            )
+                                        }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = stringResource(R.string.hud_break_dismiss_cd),
+                                        tint = Color.White.copy(alpha = 0.85f),
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Stats Row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        // RAM Gauge
+                        val gaugeSize = (62f * textScale.coerceIn(0.88f, 1.2f)).dp
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.size(gaugeSize)
+                        ) {
+                            CircularProgressIndicator(
+                                progress = { animatedRamProgress },
+                                modifier = Modifier.fillMaxSize(),
+                                color = ramRingColor,
+                                trackColor = Color(0xFF21262D),
+                                strokeWidth = 5.dp
+                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = "$freeRamPercent%",
+                                    color = if (isLowRam) WarningAmber else Color.White,
+                                    fontFamily = TelemetryMonoFontFamily,
+                                    fontSize = (13f * textScale).sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = stringResource(R.string.hud_free_ram_cap),
+                                    color = Color(0xFF94A3B8),
+                                    fontSize = (7f * textScale).sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(10.dp))
+
+                        // Metrics List
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            if (hudSettings.showFreeRam) {
+                                HudMetricRow(
+                                    label = stringResource(R.string.free_ram),
+                                    value = freeRamGb,
+                                    valueColor = if (isLowRam) WarningAmber else Color.White,
+                                    textScale = textScale
+                                )
+                            }
+                            if (hudSettings.showNetworkLatency) {
+                                HudMetricRow(
+                                    label = stringResource(R.string.hud_ping_label),
+                                    value = if (latencyMs > 0) stringResource(R.string.unit_ms_fmt, latencyMs) else unavailableText,
+                                    valueColor = when {
+                                        latencyMs <= 0 -> Color(0xFF94A3B8)
+                                        isPingSpike -> CriticalRed
+                                        latencyMs > (hudSettings.warnHighPingThreshold * 0.75f) -> WarningAmber
+                                        else -> NeonGreen
+                                    },
+                                    textScale = textScale
+                                )
+                            }
+                            if (hudSettings.showScreenRefreshRate) {
+                                HudMetricRow(
+                                    label = stringResource(
+                                        if (isEcoLimiterActive) R.string.hud_refresh_eco else R.string.hud_refresh_label
+                                    ),
+                                    value = if (refreshRateHz > 0) stringResource(R.string.unit_hz_fmt, refreshRateHz) else unavailableText,
+                                    valueColor = if (isEcoLimiterActive) NeonGreen else Color.White,
+                                    textScale = textScale
+                                )
+                            }
+                            if (hudSettings.showBatteryTemp) {
+                                HudMetricRow(
+                                    label = stringResource(R.string.battery_temp),
+                                    value = if (batteryTempC > 0f) String.format(Locale.getDefault(), "%.1f°C", batteryTempC) else unavailableText,
+                                    valueColor = if (isHighTemp) CriticalRed else Color.White,
+                                    textScale = textScale
+                                )
+                            }
+                            if (hudSettings.showBatteryLevel) {
+                                HudMetricRow(
+                                    label = stringResource(R.string.hud_battery_label),
+                                    value = if (batteryLevel > 0) "$batteryLevel%" else unavailableText,
+                                    valueColor = if (batteryLevel in 1..20) WarningAmber else Color.White,
+                                    textScale = textScale
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.12f), thickness = 1.dp)
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    // Session Info
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = gameTitle.ifBlank { stringResource(R.string.active_game_default) },
+                            color = Color.White,
+                            fontFamily = DisplayFontFamily,
+                            fontSize = (11f * textScale).sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f).padding(end = 6.dp)
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (isLocked) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(WarningAmber.copy(alpha = 0.16f))
+                                        .border(1.dp, WarningAmber.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+                                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.hud_locked_badge),
+                                        color = WarningAmber,
+                                        fontFamily = TelemetryMonoFontFamily,
+                                        fontSize = (7.5f * textScale).sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(4.dp))
@@ -771,75 +1520,261 @@ fun HudOverlayContent(
                                     ),
                                     color = accentColor,
                                     fontFamily = TelemetryMonoFontFamily,
-                                    fontSize = 8.sp,
+                                    fontSize = (8f * textScale).sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                         }
+                    }
 
-                        Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column {
-                                Text(text = stringResource(R.string.hud_playing_time), color = Color(0xFF94A3B8), fontSize = 8.sp)
-                                Text(
-                                    text = timeFormatted,
-                                    color = Color.White,
-                                    fontFamily = TelemetryMonoFontFamily,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(text = stringResource(R.string.hud_min_ram), color = Color(0xFF94A3B8), fontSize = 8.sp)
-                                Text(
-                                    text = "$minRamPercent%",
-                                    color = Color.White,
-                                    fontFamily = TelemetryMonoFontFamily,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(text = stringResource(R.string.hud_peak_temp), color = Color(0xFF94A3B8), fontSize = 8.sp)
-                                Text(
-                                    text = if (peakTempC > 0f) String.format(Locale.getDefault(), "%.1f°C", peakTempC) else unavailableText,
-                                    color = if (peakTempC > hudSettings.warnHighTempThreshold) WarningAmber else Color.White,
-                                    fontFamily = TelemetryMonoFontFamily,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Button(
-                            onClick = onFinish,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(32.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = accentColor.copy(alpha = 0.14f),
-                                contentColor = accentColor
-                            ),
-                            shape = RoundedCornerShape(8.dp),
-                            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
-                                brush = SolidColor(accentColor.copy(alpha = 0.8f))
-                            ),
-                            contentPadding = PaddingValues(0.dp)
-                        ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text(text = stringResource(R.string.hud_playing_time), color = Color(0xFF94A3B8), fontSize = (8f * textScale).sp)
                             Text(
-                                text = stringResource(R.string.hud_finish_session),
-                                fontFamily = DisplayFontFamily,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp
+                                text = timeFormatted,
+                                color = Color.White,
+                                fontFamily = TelemetryMonoFontFamily,
+                                fontSize = (10f * textScale).sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(text = stringResource(R.string.hud_min_ram), color = Color(0xFF94A3B8), fontSize = (8f * textScale).sp)
+                            Text(
+                                text = "$minRamPercent%",
+                                color = Color.White,
+                                fontFamily = TelemetryMonoFontFamily,
+                                fontSize = (10f * textScale).sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(text = stringResource(R.string.hud_peak_temp), color = Color(0xFF94A3B8), fontSize = (8f * textScale).sp)
+                            Text(
+                                text = if (peakTempC > 0f) String.format(Locale.getDefault(), "%.1f°C", peakTempC) else unavailableText,
+                                color = if (peakTempC > hudSettings.warnHighTempThreshold) WarningAmber else Color.White,
+                                fontFamily = TelemetryMonoFontFamily,
+                                fontSize = (10f * textScale).sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = isQuickControlsExpanded,
+                        enter = expandVertically(
+                            animationSpec = androidx.compose.animation.core.spring(
+                                dampingRatio = 0.78f,
+                                stiffness = androidx.compose.animation.core.Spring.StiffnessMedium
+                            )
+                        ) + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color.White.copy(alpha = 0.06f))
+                                .border(1.dp, borderColor.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+                                .padding(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.hud_quick_controls_title),
+                                color = accentColor,
+                                fontFamily = DisplayFontFamily,
+                                fontSize = (8.5f * textScale).sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 0.7.sp
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                HudQuickControlChip(
+                                    icon = Icons.Default.Bolt,
+                                    label = stringResource(R.string.hud_qc_boost),
+                                    isActive = quickBoostStatus != null,
+                                    accentColor = NeonGreen,
+                                    textScale = textScale,
+                                    onClick = onQuickRamBoost,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                HudQuickControlChip(
+                                    icon = Icons.Default.CenterFocusStrong,
+                                    label = stringResource(
+                                        if (hudSettings.isCrosshairEnabled) R.string.hud_qc_reticle_on else R.string.hud_qc_reticle_off
+                                    ),
+                                    isActive = hudSettings.isCrosshairEnabled,
+                                    accentColor = accentColor,
+                                    textScale = textScale,
+                                    onClick = onQuickToggleCrosshair,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                HudQuickControlChip(
+                                    icon = Icons.Default.DoNotDisturbOn,
+                                    label = stringResource(
+                                        if (isQuickDndActive) R.string.hud_qc_dnd_on else R.string.hud_qc_dnd_off
+                                    ),
+                                    isActive = isQuickDndActive,
+                                    accentColor = WarningAmber,
+                                    textScale = textScale,
+                                    onClick = onQuickToggleDnd,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                HudQuickControlChip(
+                                    icon = if (hudSettings.isLiveHudAlertsEnabled) {
+                                        Icons.Default.NotificationsActive
+                                    } else {
+                                        Icons.Default.NotificationsOff
+                                    },
+                                    label = stringResource(
+                                        if (hudSettings.isLiveHudAlertsEnabled) R.string.hud_qc_alerts_on else R.string.hud_qc_alerts_off
+                                    ),
+                                    isActive = hudSettings.isLiveHudAlertsEnabled,
+                                    accentColor = accentColor,
+                                    textScale = textScale,
+                                    onClick = onQuickToggleAlerts,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+
+                            // Round Timer + Opacity strip
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                val roundFormatted = String.format(
+                                    Locale.getDefault(),
+                                    "%02d:%02d",
+                                    roundTimerSeconds / 60L,
+                                    roundTimerSeconds % 60L
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    modifier = Modifier
+                                        .weight(1.35f)
+                                        .clip(RoundedCornerShape(7.dp))
+                                        .background(Color.White.copy(alpha = 0.06f))
+                                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Default.Timer,
+                                            contentDescription = null,
+                                            tint = if (isRoundTimerRunning) NeonGreen else Color(0xFF94A3B8),
+                                            modifier = Modifier.size(12.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = roundFormatted,
+                                            color = Color.White,
+                                            fontFamily = TelemetryMonoFontFamily,
+                                            fontSize = (9f * textScale).sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Box(
+                                            contentAlignment = Alignment.Center,
+                                            modifier = Modifier
+                                                .size(28.dp)
+                                                .clip(CircleShape)
+                                                .background(accentColor.copy(alpha = 0.22f))
+                                                .clickable { isRoundTimerRunning = !isRoundTimerRunning }
+                                        ) {
+                                            Icon(
+                                                imageVector = if (isRoundTimerRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                                contentDescription = stringResource(R.string.hud_qc_timer_toggle_cd),
+                                                tint = accentColor,
+                                                modifier = Modifier.size(15.dp)
+                                            )
+                                        }
+                                        Box(
+                                            contentAlignment = Alignment.Center,
+                                            modifier = Modifier
+                                                .size(28.dp)
+                                                .clip(CircleShape)
+                                                .background(Color.White.copy(alpha = 0.10f))
+                                                .clickable {
+                                                    isRoundTimerRunning = false
+                                                    roundTimerSeconds = 0L
+                                                }
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Refresh,
+                                                contentDescription = stringResource(R.string.hud_qc_timer_reset_cd),
+                                                tint = Color.White.copy(alpha = 0.85f),
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                HudQuickControlChip(
+                                    icon = Icons.Default.Opacity,
+                                    label = "${(opacity * 100f).roundToInt()}%",
+                                    isActive = true,
+                                    accentColor = Color(0xFF94A3B8),
+                                    textScale = textScale,
+                                    onClick = onQuickCycleOpacity,
+                                    modifier = Modifier.weight(0.75f)
+                                )
+                            }
+
+                            if (!quickBoostStatus.isNullOrBlank()) {
+                                Text(
+                                    text = quickBoostStatus,
+                                    color = NeonGreen,
+                                    fontFamily = TelemetryMonoFontFamily,
+                                    fontSize = (8.5f * textScale).sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Button(
+                        onClick = onFinish,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height((32f * textScale.coerceIn(0.95f, 1.25f)).dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = accentColor.copy(alpha = 0.14f),
+                            contentColor = accentColor
+                        ),
+                        shape = RoundedCornerShape(8.dp),
+                        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
+                            brush = SolidColor(accentColor.copy(alpha = 0.8f))
+                        ),
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.hud_finish_session),
+                            fontFamily = DisplayFontFamily,
+                            fontSize = (10f * textScale).sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp
+                        )
                     }
                 }
             }
@@ -848,7 +1783,55 @@ fun HudOverlayContent(
 }
 
 @Composable
-private fun HudMetricRow(label: String, value: String, valueColor: Color = Color.White) {
+private fun HudQuickControlChip(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    isActive: Boolean,
+    accentColor: Color,
+    textScale: Float,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier = modifier
+            .clip(RoundedCornerShape(7.dp))
+            .background(if (isActive) accentColor.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.06f))
+            .border(
+                width = 0.8.dp,
+                color = if (isActive) accentColor.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.14f),
+                shape = RoundedCornerShape(7.dp)
+            )
+            .clickable { onClick() }
+            .padding(horizontal = 6.dp, vertical = 5.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (isActive) accentColor else Color.White.copy(alpha = 0.7f),
+            modifier = Modifier.size(12.dp)
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            text = label,
+            color = if (isActive) Color.White else Color.White.copy(alpha = 0.78f),
+            fontFamily = DisplayFontFamily,
+            fontSize = (8.5f * textScale).sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun HudMetricRow(
+    label: String,
+    value: String,
+    valueColor: Color = Color.White,
+    textScale: Float = 1.0f
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -857,14 +1840,14 @@ private fun HudMetricRow(label: String, value: String, valueColor: Color = Color
         Text(
             text = label,
             color = Color(0xFF94A3B8),
-            fontSize = 9.sp,
+            fontSize = (9f * textScale).sp,
             maxLines = 1
         )
         Text(
             text = value,
             color = valueColor,
             fontFamily = TelemetryMonoFontFamily,
-            fontSize = 9.sp,
+            fontSize = (9f * textScale).sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1
         )

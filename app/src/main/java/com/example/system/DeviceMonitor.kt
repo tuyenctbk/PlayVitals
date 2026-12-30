@@ -36,7 +36,8 @@ data class LiveDeviceStats(
     val storageUsedPercent: Int = 0,
     val cpuCores: Int = 0,
     val screenResolution: String = "",
-    val gpuRenderer: String = ""
+    val gpuRenderer: String = "",
+    val thermalSamples: List<ThermalSample> = emptyList()
 )
 
 class DeviceMonitor(private val context: Context) {
@@ -52,7 +53,10 @@ class DeviceMonitor(private val context: Context) {
 
     private val pingHistoryBuffer = mutableListOf<Int>()
     private val pingOutcomesBuffer = mutableListOf<Boolean>()
+    private val thermalSamplesBuffer = mutableListOf<ThermalSample>()
     private val maxPingBufferSize = 60
+    private val maxThermalSampleSize = 90
+    private var lastThermalSampleTimeMs = 0L
 
     init {
         refreshBatteryStatus()
@@ -75,10 +79,39 @@ class DeviceMonitor(private val context: Context) {
                 val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
                 cachedIsCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                     status == BatteryManager.BATTERY_STATUS_FULL
+                recordThermalSample(cachedBatteryTemp, cachedBatteryLevel, cachedIsCharging)
             }
         } catch (_: Exception) {
         }
     }
+
+    @Synchronized
+    private fun recordThermalSample(tempC: Float, batteryLevel: Int, isCharging: Boolean) {
+        if (tempC <= 0f && batteryLevel <= 0) return
+        val now = System.currentTimeMillis()
+        val last = thermalSamplesBuffer.lastOrNull()
+        val changed = last == null ||
+            kotlin.math.abs(last.tempC - tempC) >= 0.1f ||
+            last.batteryLevel != batteryLevel ||
+            last.isCharging != isCharging
+        if (changed || now - lastThermalSampleTimeMs >= 5_000L) {
+            thermalSamplesBuffer.add(
+                ThermalSample(
+                    timestampMs = now,
+                    tempC = tempC,
+                    batteryLevel = batteryLevel,
+                    isCharging = isCharging
+                )
+            )
+            lastThermalSampleTimeMs = now
+            if (thermalSamplesBuffer.size > maxThermalSampleSize) {
+                thermalSamplesBuffer.removeAt(0)
+            }
+        }
+    }
+
+    @Synchronized
+    fun getThermalSamples(): List<ThermalSample> = thermalSamplesBuffer.toList()
 
     fun getMemoryInfo(): Pair<Long, Long> {
         val memoryInfo = ActivityManager.MemoryInfo()
@@ -222,7 +255,8 @@ class DeviceMonitor(private val context: Context) {
             storageUsedPercent = storagePercent,
             cpuCores = getCpuCores(),
             screenResolution = getScreenResolution(),
-            gpuRenderer = getGpuInfo()
+            gpuRenderer = getGpuInfo(),
+            thermalSamples = getThermalSamples()
         )
     }
 

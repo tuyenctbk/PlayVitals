@@ -6,10 +6,10 @@
     android:viewportWidth="320"
     android:viewportHeight="180">
 
-    <!-- Deep Cyber Obsidian Canvas (#0B1225 aligned with app icon) -->
+    <!-- Deep Cyber Obsidian Canvas (#0A1227 aligned with app icon) -->
     <path
         android:pathData="M0,0h320v180h-320z"
-        android:fillColor="#080B14" />
+        android:fillColor="#0A1227" />
 
     <!-- Ambient Cyber Gradient Wash -->
     <path android:pathData="M0,0h320v180h-320z">
@@ -72,6 +72,12 @@
         android:pathData="M32,120 A44,44 0 0,0 112,90"
         android:strokeColor="#00E676"
         android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <!-- Precision Crosshair Ticks around Emblem -->
+    <path
+        android:pathData="M68,38 v8 M68,134 v8 M16,90 h8 M112,90 h8"
+        android:strokeColor="#8000E5FF"
+        android:strokeWidth="1.8"
         android:strokeLineCap="round" />
 
     <!-- Protective Telemetry Shield Crest behind Controller -->

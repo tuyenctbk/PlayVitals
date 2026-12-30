@@ -17,7 +17,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
@@ -40,9 +42,12 @@ import com.example.R
 import com.example.data.model.GameSession
 import com.example.system.AiEngineMode
 import com.example.system.ExportReportHelper
+import com.example.system.ScorecardImageGenerator
 import com.example.ui.components.AiEngineConfigDialog
 import com.example.ui.components.GameIconBadge
+import com.example.ui.components.MatchNotesCard
 import com.example.ui.components.NeonCircularGauge
+import com.example.ui.components.SessionComparisonCard
 import com.example.ui.theme.*
 import com.example.viewmodel.PlayVitalsViewModel
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +62,7 @@ import java.util.Locale
 fun SessionReportScreen(
     viewModel: PlayVitalsViewModel,
     session: GameSession,
+    allSessions: List<GameSession> = emptyList(),
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -69,6 +75,7 @@ fun SessionReportScreen(
 
     var exportFeedback by remember { mutableStateOf<String?>(null) }
     var showAiConfigDialog by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
     val sessionAiResult by viewModel.sessionAiAdviceResult.collectAsStateWithLifecycle()
     val isGeneratingSessionAi by viewModel.isGeneratingSessionAdvice.collectAsStateWithLifecycle()
     val aiConfig by viewModel.aiEngineConfig.collectAsStateWithLifecycle()
@@ -418,6 +425,55 @@ fun SessionReportScreen(
                 }
             }
 
+            Button(
+                onClick = {
+                    scope.launch {
+                        val file = withContext(Dispatchers.IO) {
+                            ScorecardImageGenerator.createScorecardPngFile(context, session)
+                        }
+                        if (file != null) {
+                            ExportReportHelper.shareFile(
+                                context,
+                                file,
+                                "image/png",
+                                context.getString(R.string.scorecard_share_title)
+                            )
+                            exportFeedback = context.getString(R.string.scorecard_png_ready)
+                        } else {
+                            exportFeedback = context.getString(R.string.backup_failed)
+                        }
+                        delay(3500)
+                        exportFeedback = null
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .bounceClickScale()
+                    .tvFocusHighlight(shape = RoundedCornerShape(12.dp))
+                    .testTag("share_scorecard_png_button"),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AdaptiveCyan.copy(alpha = 0.16f),
+                    contentColor = AdaptiveCyan
+                ),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, AdaptiveCyan.copy(alpha = 0.65f))
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Image,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.share_scorecard_png),
+                    fontFamily = DisplayFontFamily,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.8.sp
+                )
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -559,30 +615,47 @@ fun SessionReportScreen(
             // Top App Bar
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                IconButton(
-                    onClick = { viewModel.navigateBack() },
-                    modifier = Modifier
-                        .size(44.dp)
-                        .tvFocusHighlight(shape = CircleShape)
-                        .testTag("session_report_back_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back_cd),
-                        tint = TextPrimary
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = { viewModel.navigateBack() },
+                        modifier = Modifier
+                            .tvFocusHighlight(shape = CircleShape)
+                            .testTag("session_report_back_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back_cd),
+                            tint = TextPrimary
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.session_title),
+                        color = TextPrimary,
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp
                     )
                 }
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.session_title),
-                    color = TextPrimary,
-                    fontFamily = DisplayFontFamily,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                )
+
+                if (session.id != 0L) {
+                    IconButton(
+                        onClick = { showDeleteConfirm = true },
+                        modifier = Modifier
+                            .tvFocusHighlight(shape = CircleShape)
+                            .testTag("session_report_delete_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DeleteOutline,
+                            contentDescription = stringResource(R.string.session_delete_cd),
+                            tint = CriticalRed
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -643,17 +716,42 @@ fun SessionReportScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         verdictSection()
+                        SessionComparisonCard(
+                            currentSession = session,
+                            allSessions = allSessions
+                        )
                         buttonsSection()
                     }
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
                         scoreSection()
+                        MatchNotesCard(
+                            session = session,
+                            onSaveNotes = { notes, tagsCsv ->
+                                viewModel.updateSessionNotes(session.id, notes, tagsCsv)
+                            }
+                        )
                     }
                 }
             } else {
                 scoreSection()
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(18.dp))
                 verdictSection()
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(18.dp))
+                SessionComparisonCard(
+                    currentSession = session,
+                    allSessions = allSessions
+                )
+                Spacer(modifier = Modifier.height(18.dp))
+                MatchNotesCard(
+                    session = session,
+                    onSaveNotes = { notes, tagsCsv ->
+                        viewModel.updateSessionNotes(session.id, notes, tagsCsv)
+                    }
+                )
+                Spacer(modifier = Modifier.height(18.dp))
                 buttonsSection()
             }
 
@@ -665,6 +763,45 @@ fun SessionReportScreen(
         AiEngineConfigDialog(
             viewModel = viewModel,
             onDismiss = { showAiConfigDialog = false }
+        )
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            containerColor = HighDensityCard,
+            titleContentColor = TextPrimary,
+            textContentColor = TextSecondary,
+            title = {
+                Text(
+                    text = stringResource(R.string.session_delete_confirm_title),
+                    fontFamily = DisplayFontFamily,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(stringResource(R.string.session_delete_confirm_body_fmt, session.gameTitle))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirm = false
+                        viewModel.deleteSession(session, navigateBackIfSelected = true)
+                    },
+                    modifier = Modifier.testTag("session_report_confirm_delete_button")
+                ) {
+                    Text(
+                        text = stringResource(R.string.session_delete_action),
+                        color = CriticalRed,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(stringResource(R.string.btn_cancel), color = TextSecondary)
+                }
+            }
         )
     }
 }

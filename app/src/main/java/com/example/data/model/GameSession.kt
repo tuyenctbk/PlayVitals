@@ -18,5 +18,12 @@ data class GameSession(
     val pingScore: Int,
     val memoryScore: Int,
     val tempScore: Int,
-    val summaryText: String
-)
+    val summaryText: String,
+    val notes: String = "",
+    val matchTagsCsv: String = ""
+) {
+    val matchTagList: List<String>
+        get() = matchTagsCsv.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+}

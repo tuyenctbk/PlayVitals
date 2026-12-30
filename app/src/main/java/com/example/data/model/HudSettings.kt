@@ -52,6 +52,28 @@ enum class HudVisualStyle(
     val borderColor: Color get() = Color(borderColorHex)
 }
 
+enum class CrosshairStyle(
+    @param:StringRes val displayNameRes: Int
+) {
+    DOT(R.string.crosshair_style_dot),
+    CROSS(R.string.crosshair_style_cross),
+    CIRCLE_DOT(R.string.crosshair_style_circle_dot),
+    CHEVRON(R.string.crosshair_style_chevron)
+}
+
+enum class CrosshairColorPreset(
+    @param:StringRes val labelRes: Int,
+    val colorHex: Long
+) {
+    NEON_GREEN(R.string.crosshair_color_green, 0xFF00E676),
+    CYAN(R.string.crosshair_color_cyan, 0xFF00E5FF),
+    RED(R.string.crosshair_color_red, 0xFFFF1744),
+    AMBER(R.string.crosshair_color_amber, 0xFFFFAB00),
+    WHITE(R.string.crosshair_color_white, 0xFFFFFFFF);
+
+    val color: Color get() = Color(colorHex)
+}
+
 data class HudSettings(
     val isHudMasterEnabled: Boolean = true,
     val visualStyle: HudVisualStyle = HudVisualStyle.CYBERPUNK_NEON,
@@ -61,13 +83,23 @@ data class HudSettings(
     val showBatteryLevel: Boolean = true,
     val showNetworkLatency: Boolean = true,
     val showScreenRefreshRate: Boolean = true,
+    val showFpsMeter: Boolean = true,
     val backgroundOpacity: Float = 0.85f,
     val textSizeScale: Float = 1.0f,
     val warnLowRamThreshold: Int = 15, // Warning when Free RAM < 15%
     val warnHighTempThreshold: Float = 40.0f, // Warning when Battery Temp > 40°C
+    val warnHighPingThreshold: Int = 90, // Warning when Ping >= 90ms
+    val isLiveHudAlertsEnabled: Boolean = true, // Show animated warning banner & border in floating HUD
     val isAutoRefreshRateLimiterEnabled: Boolean = false,
     val lowBatteryRefreshRateThreshold: Int = 20, // Battery % limit trigger
     val limitedRefreshRateHz: Int = 60, // Target eco refresh rate
     val hudPositionX: Int = -1, // Persistent HUD screen position X
-    val hudPositionY: Int = -1  // Persistent HUD screen position Y
+    val hudPositionY: Int = -1, // Persistent HUD screen position Y
+    val isCrosshairEnabled: Boolean = false,
+    val crosshairStyle: CrosshairStyle = CrosshairStyle.CROSS,
+    val crosshairColorHex: Long = CrosshairColorPreset.NEON_GREEN.colorHex,
+    val crosshairSizeDp: Float = 26f,
+    val crosshairOpacity: Float = 0.85f,
+    val crosshairThicknessDp: Float = 2.0f,
+    val breakReminderMinutes: Int = 0 // 0 = Off; presets: 30, 45, 60, 90
 )

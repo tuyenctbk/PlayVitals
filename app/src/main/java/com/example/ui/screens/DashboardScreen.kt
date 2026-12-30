@@ -53,10 +53,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.model.GameItem
 import com.example.data.model.GameSession
+import com.example.system.GameLibraryFilter
+import com.example.system.GameSortMode
 import com.example.system.LiveDeviceStats
 import com.example.ui.components.GameIconBadge
 import com.example.ui.components.LivePingWaveform
 import com.example.ui.components.NeonCircularGauge
+import com.example.ui.components.NetworkPingDiagnosticsDialog
+import com.example.ui.components.PreMatchReadinessCard
 import com.example.ui.components.SessionPerformanceTrendChart
 import com.example.ui.theme.*
 import com.example.viewmodel.ActiveScreen
@@ -87,11 +91,35 @@ fun DashboardScreen(
     val simElapsed by viewModel.simulatedElapsedSeconds.collectAsStateWithLifecycle()
     val selectedGame by viewModel.selectedGame.collectAsStateWithLifecycle()
     val hudSettings by viewModel.hudSettings.collectAsStateWithLifecycle()
+    val favoritePackages by viewModel.favoritePackages.collectAsStateWithLifecycle()
 
     var isBoosting by remember { mutableStateOf(false) }
     var boostFeedback by remember { mutableStateOf<String?>(null) }
     var selectedFilterKey by remember { mutableStateOf("ALL") }
+    var isSearchExpanded by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var sortMode by remember { mutableStateOf(GameSortMode.RECENT) }
+    var showSortMenu by remember { mutableStateOf(false) }
+    var showPingDiagnostics by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
+
+    fun triggerQuickBoost() {
+        if (isBoosting) return
+        isBoosting = true
+        viewModel.recordBoostAction()
+        coroutineScope.launch {
+            val optResult = viewModel.cleanBackgroundProcessesAndReturn()
+            delay(500)
+            isBoosting = false
+            boostFeedback = if (optResult.freedMemoryMb > 0) {
+                context.getString(R.string.memory_optimized_fmt, optResult.freedMemoryMb)
+            } else {
+                optResult.message
+            }
+            delay(3500)
+            boostFeedback = null
+        }
+    }
 
     val pulseTransition = rememberInfiniteTransition(label = "dash_live_pulse")
     val liveDotAlpha by pulseTransition.animateFloat(
@@ -139,12 +167,15 @@ fun DashboardScreen(
         }
     }
 
-    val displayedGames = remember(launcherGames, selectedFilterKey) {
-        when (selectedFilterKey) {
-            "ALL" -> launcherGames
-            "FAVORITES" -> launcherGames.filter { it.isFavorite }
-            else -> launcherGames.filter { game -> game.tagList.contains(selectedFilterKey) }
-        }
+    val displayedGames = remember(launcherGames, selectedFilterKey, searchQuery, sortMode, favoritePackages, allSessions) {
+        GameLibraryFilter.filterAndSort(
+            games = launcherGames,
+            filterKey = selectedFilterKey,
+            searchQuery = searchQuery,
+            sortMode = sortMode,
+            favoritePackages = favoritePackages,
+            sessions = allSessions
+        )
     }
 
     BoxWithConstraints(
@@ -342,7 +373,7 @@ fun DashboardScreen(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("game_insights_card"),
-                        onClick = { viewModel.navigateTo(ActiveScreen.GAME_INSIGHTS) }
+                        onClick = { viewModel.selectTopLevelTab(ActiveScreen.GAME_INSIGHTS) }
                     )
                 }
 
@@ -368,7 +399,7 @@ fun DashboardScreen(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("game_hud_card"),
-                        onClick = { viewModel.navigateTo(ActiveScreen.HUD_SETTINGS) }
+                        onClick = { viewModel.selectTopLevelTab(ActiveScreen.HUD_SETTINGS) }
                     )
                 }
             }
@@ -402,7 +433,7 @@ fun DashboardScreen(
                     )
                     .border(1.dp, AccentPurple.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
                     .tvFocusHighlight(shape = RoundedCornerShape(16.dp))
-                    .clickable { viewModel.navigateTo(ActiveScreen.REFLEX_TRAINER) }
+                    .clickable { viewModel.selectTopLevelTab(ActiveScreen.REFLEX_TRAINER) }
                     .padding(horizontal = 14.dp, vertical = 14.dp)
                     .testTag("reflex_trainer_banner")
             ) {
@@ -565,20 +596,25 @@ fun DashboardScreen(
                         },
                         modifier = Modifier
                             .testTag("turbo_boost_button")
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(AccentPurple.copy(alpha = if (isBoosting) 0.9f else 0.25f))
-                            .border(1.dp, AccentPurple.copy(alpha = 0.65f), CircleShape)
                             .tvFocusHighlight(shape = CircleShape)
                     ) {
-                        Icon(
-                            imageVector = if (isBoosting) Icons.Default.Autorenew else Icons.Default.Bolt,
-                            contentDescription = stringResource(R.string.turbo_boost_cd),
-                            tint = if (isBoosting) Color.White else AdaptiveAccent,
+                        Box(
                             modifier = Modifier
-                                .size(20.dp)
-                                .rotate(if (isBoosting) boostRotation else 0f)
-                        )
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(AccentPurple.copy(alpha = if (isBoosting) 0.9f else 0.25f))
+                                .border(1.dp, AccentPurple.copy(alpha = 0.65f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isBoosting) Icons.Default.Autorenew else Icons.Default.Bolt,
+                                contentDescription = stringResource(R.string.turbo_boost_cd),
+                                tint = if (isBoosting) Color.White else AdaptiveAccent,
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .rotate(if (isBoosting) boostRotation else 0f)
+                            )
+                        }
                     }
 
                     TopBarIconButton(
@@ -588,7 +624,7 @@ fun DashboardScreen(
                         bgColor = HighDensityCardElevated,
                         borderColor = HighDensityBorder,
                         testTag = "settings_button",
-                        onClick = { viewModel.navigateTo(ActiveScreen.HUD_SETTINGS) }
+                        onClick = { viewModel.selectTopLevelTab(ActiveScreen.HUD_SETTINGS) }
                     )
                 }
             }
@@ -706,6 +742,16 @@ fun DashboardScreen(
                 }
             }
 
+            PreMatchReadinessCard(
+                liveStats = liveStats,
+                hudSettings = hudSettings,
+                isBoosting = isBoosting,
+                onRunPingTest = { showPingDiagnostics = true },
+                onQuickBoost = { triggerQuickBoost() }
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
             // Adaptive Split Row Layout or Single Column Layout
             if (isWide) {
                 Row(
@@ -740,7 +786,7 @@ fun DashboardScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Game Shelf Header & Manage Button
+            // Game Shelf Header, Search, Sort & Manage Controls
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -755,20 +801,168 @@ fun DashboardScreen(
                     letterSpacing = 1.sp
                 )
 
-                Text(
-                    text = stringResource(R.string.manage),
-                    color = TextPrimary,
-                    fontFamily = DisplayFontFamily,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    // Search Toggle Button (48.dp touch target)
+                    IconButton(
+                        onClick = {
+                            isSearchExpanded = !isSearchExpanded
+                            if (!isSearchExpanded) searchQuery = ""
+                        },
+                        modifier = Modifier
+                            .tvFocusHighlight(shape = CircleShape)
+                            .testTag("dashboard_search_toggle")
+                    ) {
+                        Icon(
+                            imageVector = if (isSearchExpanded || searchQuery.isNotEmpty()) Icons.Default.SearchOff else Icons.Default.Search,
+                            contentDescription = stringResource(R.string.search_games_cd),
+                            tint = if (isSearchExpanded || searchQuery.isNotEmpty()) AdaptiveCyan else TextSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
+                    // Sort Menu Anchor
+                    Box {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(HighDensityCardElevated)
+                                .border(1.dp, HighDensityBorder, RoundedCornerShape(8.dp))
+                                .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
+                                .clickable { showSortMenu = true }
+                                .padding(horizontal = 9.dp, vertical = 6.dp)
+                                .testTag("dashboard_sort_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.SwapVert,
+                                contentDescription = stringResource(R.string.sort_games_cd),
+                                tint = AdaptiveCyan,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(3.dp))
+                            Text(
+                                text = stringResource(sortMode.labelRes),
+                                color = TextPrimary,
+                                fontFamily = DisplayFontFamily,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showSortMenu,
+                            onDismissRequest = { showSortMenu = false },
+                            containerColor = HighDensityCardElevated
+                        ) {
+                            GameSortMode.entries.forEach { mode ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = stringResource(mode.labelRes),
+                                            color = if (sortMode == mode) AdaptiveCyan else TextPrimary,
+                                            fontWeight = if (sortMode == mode) FontWeight.Bold else FontWeight.Medium,
+                                            fontSize = 13.sp
+                                        )
+                                    },
+                                    trailingIcon = if (sortMode == mode) {
+                                        {
+                                            Icon(
+                                                imageVector = Icons.Default.Check,
+                                                contentDescription = null,
+                                                tint = AdaptiveCyan,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    } else null,
+                                    onClick = {
+                                        sortMode = mode
+                                        showSortMenu = false
+                                    },
+                                    modifier = Modifier.testTag("sort_option_${mode.name.lowercase()}")
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    Text(
+                        text = stringResource(R.string.manage),
+                        color = TextPrimary,
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(HighDensityCardElevated)
+                            .border(1.dp, HighDensityBorder, RoundedCornerShape(8.dp))
+                            .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
+                            .clickable { viewModel.navigateTo(ActiveScreen.MANAGE_GAMES) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .testTag("manage_games_button")
+                    )
+                }
+            }
+
+            // Expandable Inline Game Search Field
+            AnimatedVisibility(
+                visible = isSearchExpanded || searchQuery.isNotEmpty(),
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    singleLine = true,
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.search_games_hint),
+                            color = TextTertiary,
+                            fontSize = 13.sp
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = null,
+                            tint = AdaptiveCyan,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    },
+                    trailingIcon = if (searchQuery.isNotEmpty()) {
+                        {
+                            IconButton(
+                                onClick = { searchQuery = "" },
+                                modifier = Modifier.testTag("dashboard_search_clear")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.clear_search_cd),
+                                    tint = TextSecondary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    } else null,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = AdaptiveCyan,
+                        unfocusedBorderColor = HighDensityBorder,
+                        focusedContainerColor = HighDensityCard,
+                        unfocusedContainerColor = HighDensityCard,
+                        focusedTextColor = TextPrimary,
+                        unfocusedTextColor = TextPrimary,
+                        cursorColor = AdaptiveCyan
+                    ),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(HighDensityCardElevated)
-                        .border(1.dp, HighDensityBorder, RoundedCornerShape(8.dp))
-                        .tvFocusHighlight(shape = RoundedCornerShape(8.dp))
-                        .clickable { viewModel.navigateTo(ActiveScreen.MANAGE_GAMES) }
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                        .testTag("manage_games_button")
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                        .testTag("dashboard_search_input")
                 )
             }
 
@@ -831,7 +1025,7 @@ fun DashboardScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.SportsEsports,
+                            imageVector = if (searchQuery.isNotBlank()) Icons.Default.SearchOff else Icons.Default.SportsEsports,
                             contentDescription = null,
                             tint = TextTertiary,
                             modifier = Modifier.size(36.dp)
@@ -839,6 +1033,7 @@ fun DashboardScreen(
                         Text(
                             text = when {
                                 launcherGames.isEmpty() -> stringResource(R.string.no_games_shelf)
+                                searchQuery.isNotBlank() -> stringResource(R.string.no_games_search_fmt, searchQuery.trim())
                                 selectedFilterKey == "FAVORITES" -> stringResource(R.string.no_favorites_yet)
                                 else -> stringResource(R.string.no_games_tag_fmt, selectedFilterKey)
                             },
@@ -847,7 +1042,13 @@ fun DashboardScreen(
                             textAlign = TextAlign.Center
                         )
                         Button(
-                            onClick = { viewModel.navigateTo(ActiveScreen.MANAGE_GAMES) },
+                            onClick = {
+                                if (searchQuery.isNotBlank()) {
+                                    searchQuery = ""
+                                } else {
+                                    viewModel.navigateTo(ActiveScreen.MANAGE_GAMES)
+                                }
+                            },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = HighDensityCardElevated,
                                 contentColor = AdaptiveAccent
@@ -860,8 +1061,11 @@ fun DashboardScreen(
                         ) {
                             Text(
                                 text = stringResource(
-                                    if (launcherGames.isEmpty()) R.string.add_installed_apps
-                                    else R.string.tap_manage_hint
+                                    when {
+                                        launcherGames.isEmpty() -> R.string.add_installed_apps
+                                        searchQuery.isNotBlank() -> R.string.clear_search_cd
+                                        else -> R.string.tap_manage_hint
+                                    }
                                 ),
                                 fontFamily = DisplayFontFamily,
                                 fontSize = 11.sp,
@@ -876,62 +1080,115 @@ fun DashboardScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     items(displayedGames, key = { it.packageName }) { game ->
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
+                        val isStarred = game.packageName in favoritePackages
+                        Box(
                             modifier = Modifier
                                 .bounceClickScale()
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(HighDensityCard)
-                                .border(1.dp, HighDensityBorder, RoundedCornerShape(14.dp))
+                                .border(
+                                    1.dp,
+                                    if (isStarred) WarningAmber.copy(alpha = 0.5f) else HighDensityBorder,
+                                    RoundedCornerShape(14.dp)
+                                )
                                 .tvFocusHighlight(shape = RoundedCornerShape(14.dp))
                                 .clickable { viewModel.openGameDetail(game) }
-                                .padding(horizontal = 10.dp, vertical = 11.dp)
-                                .width(98.dp)
+                                .width(114.dp)
                         ) {
-                            GameIconBadge(
-                                presetIndex = game.iconPresetIndex,
-                                title = game.displayName,
-                                packageName = game.packageName,
-                                size = 54.dp
-                            )
-                            Spacer(modifier = Modifier.height(7.dp))
-                            Text(
-                                text = game.displayName,
-                                color = TextPrimary,
-                                fontFamily = DisplayFontFamily,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            val displayMinutes = (game.totalPlaytimeMillis / 60000L).coerceAtLeast(1L)
-                            Text(
-                                text = if (game.lastPlayedTimestamp > 0) {
-                                    stringResource(R.string.game_played_mins_fmt, displayMinutes.toInt())
-                                } else stringResource(R.string.game_ready),
-                                color = AdaptivePositive,
-                                fontFamily = TelemetryMonoFontFamily,
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Medium
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 11.dp)
+                            ) {
+                                GameIconBadge(
+                                    presetIndex = game.iconPresetIndex,
+                                    title = game.displayName,
+                                    packageName = game.packageName,
+                                    size = 54.dp
+                                )
+                                Spacer(modifier = Modifier.height(7.dp))
+                                Text(
+                                    text = game.displayName,
+                                    color = TextPrimary,
+                                    fontFamily = DisplayFontFamily,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                val displayMinutes = (game.totalPlaytimeMillis / 60000L).coerceAtLeast(1L)
+                                Text(
+                                    text = if (game.lastPlayedTimestamp > 0) {
+                                        stringResource(R.string.game_played_mins_fmt, displayMinutes.toInt())
+                                    } else stringResource(R.string.game_ready),
+                                    color = AdaptivePositive,
+                                    fontFamily = TelemetryMonoFontFamily,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
 
-                            if (game.tagList.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(5.dp))
+                                if (game.hasCustomProfile) {
+                                    Spacer(modifier = Modifier.height(5.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(5.dp))
+                                            .background(AdaptiveCyan.copy(alpha = 0.14f))
+                                            .border(0.8.dp, AdaptiveCyan.copy(alpha = 0.4f), RoundedCornerShape(5.dp))
+                                            .padding(horizontal = 5.dp, vertical = 1.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(game.resolvedPreset.displayNameRes),
+                                            color = AdaptiveCyan,
+                                            fontSize = 8.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                } else if (game.tagList.isNotEmpty()) {
+                                    Spacer(modifier = Modifier.height(5.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(5.dp))
+                                            .background(AdaptiveAccent.copy(alpha = 0.14f))
+                                            .border(0.8.dp, AdaptiveAccent.copy(alpha = 0.35f), RoundedCornerShape(5.dp))
+                                            .padding(horizontal = 5.dp, vertical = 1.dp)
+                                    ) {
+                                        Text(
+                                            text = game.tagList.first(),
+                                            color = AdaptiveAccent,
+                                            fontSize = 8.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Star Favorite Toggle (48.dp touch target via IconButton)
+                            IconButton(
+                                onClick = { viewModel.toggleFavoriteGame(game.packageName) },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .testTag("favorite_star_${game.packageName}")
+                            ) {
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(5.dp))
-                                        .background(AdaptiveAccent.copy(alpha = 0.14f))
-                                        .border(0.8.dp, AdaptiveAccent.copy(alpha = 0.35f), RoundedCornerShape(5.dp))
-                                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .background(HighDensityCanvas.copy(alpha = 0.72f)),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Text(
-                                        text = game.tagList.first(),
-                                        color = AdaptiveAccent,
-                                        fontSize = 8.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                    Icon(
+                                        imageVector = if (isStarred) Icons.Default.Star else Icons.Default.StarBorder,
+                                        contentDescription = stringResource(
+                                            if (isStarred) R.string.unfavorite_game_cd else R.string.favorite_game_cd
+                                        ),
+                                        tint = if (isStarred) WarningAmber else TextTertiary,
+                                        modifier = Modifier.size(15.dp)
                                     )
                                 }
                             }
@@ -942,6 +1199,12 @@ fun DashboardScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+
+    if (showPingDiagnostics) {
+        NetworkPingDiagnosticsDialog(
+            onDismiss = { showPingDiagnostics = false }
+        )
     }
 }
 
@@ -959,18 +1222,23 @@ private fun TopBarIconButton(
         onClick = onClick,
         modifier = Modifier
             .testTag(testTag)
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(bgColor)
-            .border(1.dp, borderColor, CircleShape)
             .tvFocusHighlight(shape = CircleShape)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = tint,
-            modifier = Modifier.size(18.dp)
-        )
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(bgColor)
+                .border(1.dp, borderColor, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = tint,
+                modifier = Modifier.size(18.dp)
+            )
+        }
     }
 }
 

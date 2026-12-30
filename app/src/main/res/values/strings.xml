@@ -592,4 +592,388 @@
     <string name="tag_multiplayer">Multiplayer</string>
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
+
+    <!-- Adaptive Navigation Tabs -->
+    <string name="nav_tab_home">Home</string>
+    <string name="nav_tab_insights">Insights</string>
+    <string name="nav_tab_reflex">Reflex</string>
+    <string name="nav_tab_settings">Settings</string>
+
+    <!-- Per-Game HUD & Game Mode Presets -->
+    <string name="game_profile_presets_title">PER-GAME PROFILE &amp; PRESETS</string>
+    <string name="preset_global_name">Global</string>
+    <string name="preset_global_desc">Inherits your global HUD style and Game Mode preferences.</string>
+    <string name="preset_competitive_name">Competitive</string>
+    <string name="preset_competitive_desc">Neon HUD, auto RAM boost, DND, keep screen awake, and uncapped refresh.</string>
+    <string name="preset_battery_name">Battery Saver</string>
+    <string name="preset_battery_desc">Minimal minimized HUD, eco refresh limiter, and lower power draw.</string>
+    <string name="preset_stream_name">Stream</string>
+    <string name="preset_stream_desc">Glass Cyan HUD starting minimized for a clean screen with DND and RAM boost.</string>
+    <string name="preset_custom_name">Custom</string>
+    <string name="preset_custom_desc">Override HUD style, minimized start, RAM boost, DND, and awake per game.</string>
+    <string name="preset_effect_ram">RAM Boost</string>
+    <string name="preset_effect_dnd">DND</string>
+    <string name="preset_effect_awake">Awake</string>
+    <string name="preset_effect_eco">Eco Hz</string>
+    <string name="custom_hud_style_label">HUD VISUAL STYLE OVERRIDE</string>
+    <string name="override_global">Global</string>
+    <string name="custom_start_minimized">Start HUD minimized</string>
+    <string name="custom_start_minimized_desc">Launch as a compact corner pill to keep gameplay unobstructed.</string>
+    <string name="custom_ram_boost_label">Auto-clear RAM on launch</string>
+    <string name="custom_dnd_label">Do Not Disturb on launch</string>
+    <string name="custom_keep_awake_label">Keep screen awake</string>
+
+    <!-- Local JSON Backup & Restore -->
+    <string name="telemetry_backup_restore_desc">Save or restore all game profiles, tags, sessions, reflex scores, and HUD settings locally.</string>
+    <string name="btn_save_json">SAVE JSON</string>
+    <string name="btn_restore_json">RESTORE</string>
+    <string name="btn_share_backup_cd">Share JSON Backup</string>
+    <string name="backup_count_games">Games</string>
+    <string name="backup_count_profiles">Profiles</string>
+    <string name="backup_count_sessions">Sessions</string>
+    <string name="backup_count_reflex">Reflex</string>
+    <string name="backup_saved_summary_fmt">Saved backup (%1$d games, %2$d sessions, %3$d reflex scores).</string>
+    <string name="restore_invalid_file">Selected file is not a valid PlayVitals JSON backup.</string>
+    <string name="restore_confirm_title">Restore Local Backup?</string>
+    <string name="restore_confirm_body_fmt">Merge %1$d game profiles, %2$d sessions, %3$d reflex scores, plus HUD and Game Mode settings from this backup? Existing records are preserved.</string>
+    <string name="btn_restore_now">RESTORE NOW</string>
+    <string name="restore_success_fmt">Restored %1$d games, %2$d new sessions, and %3$d new reflex scores.</string>
+
+    <!-- Upgraded Insights: Trends, Rankings & Session History -->
+    <string name="insights_filter_all_games">All Games</string>
+    <string name="insights_avg_score">AVG SCORE</string>
+    <string name="insights_avg_ping">AVG PING</string>
+    <string name="insights_peak_temp">PEAK TEMP</string>
+    <string name="insights_game_rankings_title">PER-GAME PERFORMANCE RANKINGS</string>
+    <string name="insights_game_rankings_empty">Complete at least one tracked game session to rank per-game stability and thermals.</string>
+    <string name="insights_ranking_meta_fmt">%1$d sessions • %2$s</string>
+    <string name="insights_session_history_title">SESSION HISTORY</string>
+    <string name="insights_session_history_count_fmt">%1$d RECORDED</string>
+    <string name="insights_session_history_empty">No tracked gaming sessions yet. Launch any game with HUD enabled to record telemetry.</string>
+    <string name="insights_show_all_sessions_fmt">Show all %1$d sessions</string>
+    <string name="insights_show_fewer_sessions">Show recent sessions</string>
+    <string name="insights_device_health_title">LIVE DEVICE HEALTH</string>
+    <string name="insights_score_badge_fmt">%1$d/100</string>
+    <string name="insights_delta_up_fmt">+%1$d pts</string>
+    <string name="insights_delta_down_fmt">%1$d pts</string>
+
+    <!-- Floating HUD Compact Pill & Lock Mode -->
+    <string name="hud_lock_cd">Lock HUD position</string>
+    <string name="hud_unlock_cd">Unlock HUD position</string>
+    <string name="hud_locked_badge">LOCKED</string>
+    <string name="hud_notif_lock_action">Lock HUD</string>
+    <string name="hud_notif_unlock_action">Unlock HUD</string>
+    <string name="hud_pill_ram_fmt">RAM %1$d%%</string>
+    <string name="hud_text_size_label">HUD TEXT SCALE</string>
+
+    <!-- Reflex Trainer: Gridshot Precision & Haptics -->
+    <string name="drill_gridshot_tab">Gridshot</string>
+    <string name="drill_gridshot_label">Gridshot</string>
+    <string name="gridshot_title">GRIDSHOT 30S</string>
+    <string name="gridshot_desc">Hit 3 live targets on a 3x3 precision grid for 30 seconds. Accuracy and pace both count.</string>
+    <string name="btn_start_gridshot">START GRIDSHOT</string>
+    <string name="gridshot_hits_fmt">HITS: %1$d</string>
+    <string name="gridshot_accuracy_fmt">ACC: %1$d%%</string>
+    <string name="gridshot_pace_fmt">%1$d ms/hit</string>
+    <string name="gridshot_tps_fmt">%1$s hits/s</string>
+    <string name="gridshot_hits_summary_fmt">%1$d hits • %2$d%% accuracy</string>
+    <string name="reflex_haptics_on_cd">Haptic feedback enabled</string>
+    <string name="reflex_haptics_off_cd">Haptic feedback disabled</string>
+    <string name="reflex_haptics_label">Haptics</string>
+    <string name="reflex_tab_reaction_short">Reaction</string>
+    <string name="reflex_tab_blitz_short">Blitz</string>
+
+    <!-- Pre-Match Readiness & Multi-Region Ping Diagnostics -->
+    <string name="temp_short">TEMP</string>
+    <string name="readiness_card_title">PRE-MATCH READINESS</string>
+    <string name="readiness_grade_ready">READY TO PLAY</string>
+    <string name="readiness_grade_caution">FAIR CONDITIONS</string>
+    <string name="readiness_grade_warning">OPTIMIZE FIRST</string>
+    <string name="readiness_hint_ready">Thermals, memory, and latency are primed for ranked play.</string>
+    <string name="readiness_hint_ram">Free RAM is tight — boost memory before launching.</string>
+    <string name="readiness_hint_temp">Device is warm — let it cool briefly for steady frame rates.</string>
+    <string name="readiness_hint_ping">Latency is elevated — run a multi-region ping test.</string>
+    <string name="readiness_hint_battery">Battery is low — enable Eco Refresh Limiter or plug in.</string>
+    <string name="readiness_btn_ping_test">PING TEST</string>
+    <string name="readiness_btn_quick_boost">QUICK BOOST</string>
+    <string name="ping_diag_title">MULTI-REGION PING DIAGNOSTICS</string>
+    <string name="ping_diag_subtitle">Real TCP handshake RTT, jitter, and packet loss across gaming hubs.</string>
+    <string name="ping_diag_run_all">TEST ALL REGIONS</string>
+    <string name="ping_diag_testing">PROBING SERVERS…</string>
+    <string name="ping_diag_best_badge">BEST</string>
+    <string name="ping_diag_offline">UNREACHABLE</string>
+    <string name="ping_diag_metrics_fmt">Jitter %1$dms • Loss %2$d%%</string>
+    <string name="ping_diag_custom_label">TEST CUSTOM HOST</string>
+    <string name="ping_diag_custom_placeholder">e.g. 1.1.1.1 or server.com:443</string>
+    <string name="ping_diag_custom_btn">PING</string>
+    <string name="ping_diag_custom_invalid">Enter a valid hostname or IP (optional :port).</string>
+    <string name="ping_region_edge">Cloudflare Edge</string>
+    <string name="ping_region_us_east">US East (Virginia)</string>
+    <string name="ping_region_us_west">US West (Oregon)</string>
+    <string name="ping_region_eu_central">Europe (Frankfurt)</string>
+    <string name="ping_region_asia_tokyo">Asia East (Tokyo)</string>
+    <string name="ping_region_asia_sg">SE Asia (Singapore)</string>
+    <string name="insights_ping_diag_cta">RUN MULTI-REGION PING TEST</string>
+
+    <!-- Session Comparison & Match Notes -->
+    <string name="session_notes_title">MATCH NOTES &amp; CONDITIONS</string>
+    <string name="session_notes_placeholder">Log setup notes (cooler, Wi-Fi band, graphics preset)…</string>
+    <string name="session_notes_save">SAVE NOTES</string>
+    <string name="session_notes_saved">Match notes saved</string>
+    <string name="match_tag_wifi5">5GHz Wi-Fi</string>
+    <string name="match_tag_mobile">Mobile Data</string>
+    <string name="match_tag_cooler">Cooler On</string>
+    <string name="match_tag_charging">Charging</string>
+    <string name="match_tag_ranked">Ranked</string>
+    <string name="match_tag_120hz">120Hz</string>
+    <string name="session_compare_title">COMPARE WITH ANOTHER SESSION</string>
+    <string name="session_compare_pick">SELECT SESSION TO COMPARE</string>
+    <string name="session_compare_clear">CLEAR</string>
+    <string name="session_compare_empty">Record at least one more session to compare telemetry side by side.</string>
+    <string name="session_compare_current">THIS MATCH</string>
+    <string name="session_compare_baseline">BASELINE</string>
+    <string name="session_compare_delta">DELTA</string>
+    <string name="session_compare_metric_score">Overall Score</string>
+    <string name="session_compare_metric_ping">Avg Ping</string>
+    <string name="session_compare_metric_jitter">Ping Jitter</string>
+    <string name="session_compare_metric_temp">Peak Temp</string>
+    <string name="session_compare_metric_ram">Min Free RAM</string>
+    <string name="session_compare_verdict_better_fmt">+%1$d pts higher stability than baseline</string>
+    <string name="session_compare_verdict_worse_fmt">%1$d pts lower stability than baseline</string>
+    <string name="session_compare_verdict_even">Matched baseline overall stability</string>
+
+    <!-- Live In-Match HUD Alerts -->
+    <string name="hud_live_alerts_toggle">Live in-match alert banners</string>
+    <string name="hud_live_alerts_desc">Flash warning banner and border in the floating HUD when temp, ping, or RAM crosses thresholds.</string>
+    <string name="hud_ping_spike_alert">High ping spike alert</string>
+    <string name="hud_alert_high_temp_fmt">HIGH TEMP • %1$s°C</string>
+    <string name="hud_alert_ping_spike_fmt">PING SPIKE • %1$dms</string>
+    <string name="hud_alert_low_ram_fmt">LOW RAM • %1$d%%</string>
+    <string name="hud_alert_dismiss_cd">Dismiss active HUD alert</string>
+    <string name="hud_preview_test_alert">TEST ALERT</string>
+    <string name="hud_preview_normal">LIVE STATS</string>
+
+    <!-- Daily Reflex Warmup & Streak Tracking -->
+    <string name="warmup_daily_title">DAILY 3-DRILL WARMUP</string>
+    <string name="warmup_progress_fmt">%1$d / %2$d drills done today</string>
+    <string name="warmup_complete_grade_fmt">Complete • Warmup Grade %1$s</string>
+    <string name="warmup_streak_days_fmt">%1$dd STREAK</string>
+    <string name="warmup_best_streak_fmt">Best streak: %1$d days</string>
+    <string name="warmup_btn_start">START WARMUP</string>
+    <string name="warmup_btn_next_fmt">NEXT: %1$s</string>
+    <string name="warmup_done_today">ALL DONE TODAY</string>
+    <string name="warmup_guided_step_fmt">Warmup Step %1$d/%2$d • %3$d done today</string>
+    <string name="warmup_exit_guided_cd">Exit guided warmup</string>
+
+    <!-- Live Thermal Cooldown & Battery Drain Monitor -->
+    <string name="thermal_monitor_title">LIVE THERMAL &amp; BATTERY</string>
+    <string name="thermal_trend_cooling">Cooling</string>
+    <string name="thermal_trend_heating">Warming</string>
+    <string name="thermal_trend_steady">Steady</string>
+    <string name="thermal_trend_sampling">Sampling…</string>
+    <string name="thermal_warm_line_label">38°C WARM</string>
+    <string name="thermal_chart_collecting">Collecting live temperature samples for cooldown graph…</string>
+    <string name="thermal_metric_rate">RATE</string>
+    <string name="thermal_metric_range">RANGE</string>
+    <string name="thermal_metric_runtime">EST. PLAY</string>
+    <string name="thermal_rate_fmt">%1$s°/m</string>
+    <string name="thermal_measuring">Measuring…</string>
+    <string name="thermal_charging_label">Charging</string>
+    <string name="thermal_cooldown_eta_fmt">Cooling toward 35°C in ~%1$d min at current rate.</string>
+    <string name="thermal_drain_rate_fmt">Observed battery drain: ~%1$s%%/hr while playing.</string>
+
+    <!-- Shareable Match Scorecard PNG & Session Delete -->
+    <string name="share_scorecard_png">SHARE SCORECARD PNG</string>
+    <string name="scorecard_share_title">Share Match Scorecard</string>
+    <string name="scorecard_png_ready">Scorecard PNG ready to share</string>
+    <string name="scorecard_badge_title">MATCH SCORECARD</string>
+    <string name="scorecard_footer_brand">TRACKED WITH PLAYVITALS</string>
+    <string name="session_delete_cd">Delete session</string>
+    <string name="session_delete_confirm_title">Delete Session?</string>
+    <string name="session_delete_confirm_body_fmt">Remove this recorded %1$s session and recalculate game stats? This cannot be undone.</string>
+    <string name="session_delete_action">DELETE</string>
+
+    <!-- In-Match FPS Crosshair Overlay -->
+    <string name="crosshair_section_title">FPS CROSSHAIR OVERLAY</string>
+    <string name="crosshair_section_desc">Show a non-touchable center reticle over games when the floating HUD is active.</string>
+    <string name="crosshair_preview_live">LIVE PREVIEW</string>
+    <string name="crosshair_preview_off">CROSSHAIR OFF</string>
+    <string name="crosshair_style_label">RETICLE STYLE</string>
+    <string name="crosshair_style_dot">Dot</string>
+    <string name="crosshair_style_cross">Cross</string>
+    <string name="crosshair_style_circle_dot">Circle + Dot</string>
+    <string name="crosshair_style_chevron">Chevron</string>
+    <string name="crosshair_color_label">RETICLE COLOR</string>
+    <string name="crosshair_color_green">Neon Green</string>
+    <string name="crosshair_color_cyan">Cyan</string>
+    <string name="crosshair_color_red">Tactical Red</string>
+    <string name="crosshair_color_amber">Amber</string>
+    <string name="crosshair_color_white">White</string>
+    <string name="crosshair_size_label">Reticle size</string>
+    <string name="crosshair_dp_fmt">%1$ddp</string>
+    <string name="crosshair_opacity_label">Reticle opacity</string>
+    <string name="crosshair_thickness_label">Stroke thickness</string>
+    <string name="crosshair_thickness_fmt">%1$sdp</string>
+
+    <!-- Dashboard Search, Sort & Favorites -->
+    <string name="search_games_cd">Search games</string>
+    <string name="search_games_hint">Search title or tag…</string>
+    <string name="no_games_search_fmt">No games match \"%1$s\".</string>
+    <string name="sort_games_cd">Sort games</string>
+    <string name="sort_recent">Recent</string>
+    <string name="sort_most_played">Most Played</string>
+    <string name="sort_name_az">A–Z</string>
+    <string name="sort_best_score">Best Score</string>
+    <string name="favorite_game_cd">Star game as favorite</string>
+    <string name="unfavorite_game_cd">Remove favorite star</string>
+
+    <!-- Quick Settings Tile & Home Screen Widget -->
+    <string name="qs_tile_label">PlayVitals</string>
+    <string name="qs_tile_subtitle_on">Game Mode ON</string>
+    <string name="qs_tile_subtitle_off">Tap to boost</string>
+    <string name="widget_description">Live pre-match readiness, RAM, temperature, warmup streak, and quick boost.</string>
+    <string name="widget_mode_on">MODE ON</string>
+    <string name="widget_mode_off">MODE OFF</string>
+    <string name="widget_readiness_label">Readiness</string>
+    <string name="widget_free_ram_label">Free RAM</string>
+    <string name="widget_temp_label">Temp</string>
+    <string name="widget_streak_label">Streak</string>
+    <string name="widget_streak_value_fmt">%1$dd</string>
+    <string name="widget_btn_boost">Boost RAM</string>
+    <string name="widget_btn_open">Open App</string>
+
+    <!-- Per-Game Crosshair Overrides -->
+    <string name="game_crosshair_title">PER-GAME CROSSHAIR</string>
+    <string name="game_crosshair_custom_active">Custom override active for this game</string>
+    <string name="game_crosshair_using_global">Using global HUD crosshair settings</string>
+    <string name="game_crosshair_reset">RESET</string>
+    <string name="game_crosshair_mode_global">Global</string>
+    <string name="game_crosshair_mode_on">Force On</string>
+    <string name="game_crosshair_mode_off">Force Off</string>
+
+    <!-- HUD Break Reminder Timer -->
+    <string name="break_reminder_label">Break reminder timer</string>
+    <string name="break_reminder_desc">Show a gentle rest reminder inside the floating HUD after continuous play.</string>
+    <string name="break_reminder_off">OFF</string>
+    <string name="break_reminder_mins_fmt">%1$dm</string>
+    <string name="hud_break_banner_fmt">BREAK TIME • %1$dm played</string>
+    <string name="hud_break_snooze">+10m</string>
+    <string name="hud_break_dismiss_cd">Dismiss break reminder</string>
+
+    <!-- Dynamic Launcher Shortcuts -->
+    <string name="shortcut_launch_fmt">Launch %1$s</string>
+
+    <!-- Weekly Playtime Goals & Milestone Badges -->
+    <string name="goals_section_title">WEEKLY RECAP &amp; BADGES</string>
+    <string name="goals_progress_fmt">%1$s / %2$s</string>
+    <string name="goals_hours_chip_fmt">%1$dh</string>
+    <string name="goals_goal_met">GOAL MET</string>
+    <string name="goals_target_label">WEEKLY TARGET</string>
+    <string name="goals_stat_sessions">SESSIONS</string>
+    <string name="goals_stat_avg_score">AVG SCORE</string>
+    <string name="goals_stat_best_score">BEST</string>
+    <string name="goals_stat_top_game">TOP GAME</string>
+    <string name="goals_badges_title">MILESTONE BADGES</string>
+    <string name="goals_badges_unlocked_fmt">%1$d / %2$d unlocked</string>
+    <string name="goals_no_game_yet">—</string>
+    <string name="badge_first_drop_title">First Drop</string>
+    <string name="badge_first_drop_desc">Complete 1 tracked session</string>
+    <string name="badge_grind_mode_title">Grind Mode</string>
+    <string name="badge_grind_mode_desc">Log 10 gaming sessions</string>
+    <string name="badge_veteran_title">Veteran</string>
+    <string name="badge_veteran_desc">Log 25 gaming sessions</string>
+    <string name="badge_low_ping_title">Low-Ping Sniper</string>
+    <string name="badge_low_ping_desc">Avg ping under 35ms</string>
+    <string name="badge_cool_title">Cool Under Fire</string>
+    <string name="badge_cool_desc">10m+ play at 36°C or below</string>
+    <string name="badge_s_tier_title">S-Tier Score</string>
+    <string name="badge_s_tier_desc">Hit 90+ overall score</string>
+    <string name="badge_streak_title">3-Day Warmup</string>
+    <string name="badge_streak_desc">Reach a 3-day drill streak</string>
+    <string name="badge_weekly_goal_title">Goal Crusher</string>
+    <string name="badge_weekly_goal_desc">Hit weekly playtime target</string>
+
+    <!-- Cross-Game Sensitivity & cm/360 Converter -->
+    <string name="sens_converter_title">SENSITIVITY &amp; CM/360</string>
+    <string name="sens_converter_subtitle">Match aim across FPS titles</string>
+    <string name="sens_source_game_label">FROM GAME</string>
+    <string name="sens_target_game_label">TO GAME</string>
+    <string name="sens_input_label">Sensitivity</string>
+    <string name="sens_source_dpi_label">Source DPI</string>
+    <string name="sens_target_dpi_label">Target DPI</string>
+    <string name="sens_result_converted">CONVERTED SENS</string>
+    <string name="sens_result_edpi">eDPI</string>
+    <string name="sens_result_cm360">CM / 360°</string>
+    <string name="sens_result_in360">IN / 360°</string>
+    <string name="sens_swap_games_cd">Swap source and target games</string>
+    <string name="sens_invalid_hint">Enter positive sensitivity and DPI values.</string>
+
+    <!-- HUD Quick Controls Drawer (v1.7.0) -->
+    <string name="hud_quick_controls_cd">Toggle HUD quick controls</string>
+    <string name="hud_quick_controls_title">QUICK CONTROLS</string>
+    <string name="hud_qc_boost">Boost RAM</string>
+    <string name="hud_qc_reticle_on">Reticle ON</string>
+    <string name="hud_qc_reticle_off">Reticle OFF</string>
+    <string name="hud_qc_dnd_on">DND ON</string>
+    <string name="hud_qc_dnd_off">DND OFF</string>
+    <string name="hud_qc_alerts_on">Alerts ON</string>
+    <string name="hud_qc_alerts_off">Alerts OFF</string>
+    <string name="hud_qc_timer_toggle_cd">Start or pause round timer</string>
+    <string name="hud_qc_timer_reset_cd">Reset round timer</string>
+
+    <!-- Weekly Recap PNG Share (v1.7.0) -->
+    <string name="goals_share_recap_cd">Share weekly recap PNG</string>
+    <string name="goals_share_recap_title">Share Weekly Recap</string>
+    <string name="recap_card_badge_title">WEEKLY RECAP</string>
+
+    <!-- Moving-Target Tracking Drill & Audio Cues (v1.7.0) -->
+    <string name="drill_tracking_tab">TRACK</string>
+    <string name="drill_tracking_label">Target Tracking</string>
+    <string name="reflex_audio_on_cd">Mute audio cues</string>
+    <string name="reflex_audio_off_cd">Enable audio cues</string>
+    <string name="tracking_accuracy_fmt">TRACKING %1$d%%</string>
+    <string name="tracking_streak_fmt">HOLD %1$ss</string>
+    <string name="tracking_title">20s Moving-Target Track</string>
+    <string name="tracking_desc">Press and keep your finger on the moving orb for 20 seconds.</string>
+    <string name="tracking_btn_start">START TRACKING</string>
+    <string name="tracking_result_pct_fmt">%1$d%%</string>
+    <string name="tracking_streak_best_fmt">Best hold streak: %1$ss</string>
+    <string name="tracking_locked_on">LOCKED ON TARGET</string>
+    <string name="tracking_hold_hint">Hold &amp; follow the orb</string>
+    <string name="crosshair_reticle_cd">FPS crosshair reticle</string>
+    <string name="trending_acc_up_fmt">Tracking +%1$s vs earlier runs</string>
+    <string name="trending_acc_down_fmt">Tracking -%1$s vs earlier runs</string>
+
+    <!-- Live FPS & Frame-Pacing Jank Meter (v1.8.0) -->
+    <string name="hud_fps_jank_label">Live FPS &amp; Frame-Pacing Meter</string>
+    <string name="hud_fps_label">FPS / FRAME</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$sms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">FRAME PACING</string>
+    <string name="hud_frame_jank_pct_fmt">JANK %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">SMOOTH</string>
+    <string name="hud_frame_minor_jank">MINOR JANK</string>
+    <string name="hud_frame_stutter">STUTTER</string>
+    <string name="session_fps_jank_fmt">Avg %1$d FPS (%2$d%% jank).</string>
+
+    <!-- Touch Polling-Rate & Deadzone Hardware Tester (v1.8.0) -->
+    <string name="touch_lab_title">TOUCH POLLING &amp; DEADZONE</string>
+    <string name="touch_lab_subtitle">Measure touch Hz &amp; edge deadzone</string>
+    <string name="touch_lab_open_cd">Toggle touch polling and deadzone tester</string>
+    <string name="touch_lab_reset">RESET</string>
+    <string name="touch_lab_pad_hint">Swipe fast in circles &amp; trace all 4 edges</string>
+    <string name="touch_lab_pad_active">SAMPLING TOUCH INPUT…</string>
+    <string name="touch_lab_live_hz">LIVE HZ</string>
+    <string name="touch_lab_peak_hz">PEAK HZ</string>
+    <string name="touch_lab_interval_ms">INTERVAL</string>
+    <string name="touch_lab_deadzone">EDGE MARGIN</string>
+    <string name="touch_lab_edge_reach_fmt">Edge coverage %1$d%% • %2$d samples</string>
+    <string name="touch_lab_tier_standard">60Hz Standard</string>
+    <string name="touch_lab_tier_smooth">120Hz Smooth</string>
+    <string name="touch_lab_tier_esports">240Hz+ Pro</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Interactive touch polling rate and edge deadzone test surface</string>
 </resources>
