@@ -1,5 +1,7 @@
 package com.example
 
+import com.example.review.InAppReviewAndShareManager
+
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -50,11 +52,16 @@ import com.example.viewmodel.PlayVitalsViewModel
 import com.example.viewmodel.ReactionState
 
 class MainActivity : ComponentActivity() {
+    private lateinit var inAppReviewAndShareManager: InAppReviewAndShareManager
+
 
     private val viewModel: PlayVitalsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        inAppReviewAndShareManager = InAppReviewAndShareManager(this).also {
+            it.recordAppLaunch()
+        }
         enableEdgeToEdge()
 
         handleIntentExtras(intent)

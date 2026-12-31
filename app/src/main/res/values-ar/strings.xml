@@ -912,4 +912,17 @@
     <string name="touch_lab_ms_fmt">%1$s مللي ثانية</string>
     <string name="touch_lab_dp_fmt">%1$s dp</string>
     <string name="touch_lab_pad_cd">لوحة تفاعلية لاختبار معدل اللمس والمنطقة الميتة للحواف</string>
+
+    <!-- Google Play In-App Review & Native Sharing -->
+    <string name="in_app_rate_title">قيّم هذا التطبيق</string>
+    <string name="in_app_rate_desc">اترك مراجعة على Google Play</string>
+    <string name="in_app_share_title">مشاركة مع صديق</string>
+    <string name="in_app_share_desc">أوصِ بهذا التطبيق للأصدقاء والعائلة</string>
+    <string name="in_app_share_chooser_title">مشاركة التطبيق عبر</string>
+    <string name="in_app_share_message">جرّب %1$s! نزّله من Google Play: %2$s</string>
+    <string name="in_app_share_result_message">%1$s\n\nتمت المشاركة عبر %2$s: %3$s</string>
+    <string name="in_app_share_banner_title">مشاركة مع صديق</string>
+    <string name="in_app_share_banner_desc">ساعد الآخرين في اكتشاف هذا التطبيق على Google Play.</string>
+    <string name="in_app_share_banner_btn_share">مشاركة</string>
+    <string name="in_app_share_banner_btn_not_now">ليس الآن</string>
 </resources>
