@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">ПАНЕЛЬ КЕРУВАННЯ</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">Головна</string>
     <string name="nav_tab_insights">Аналіз</string>
     <string name="nav_tab_reflex">Реакція</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">ВІДНОВИТИ</string>
     <string name="restore_success_fmt">Відновлено %1$d ігор, %2$d нових сесій і %3$d нових замірів реакції.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">Усі ігри</string>
     <string name="insights_avg_score">СЕР. ОЦІНКА</string>
     <string name="insights_avg_ping">СЕР. ПІНГ</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">Реакція</string>
     <string name="reflex_tab_blitz_short">Бліц</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">ТЕМП.</string>
     <string name="readiness_card_title">ГОТОВНІСТЬ ДО МАТЧУ</string>
     <string name="readiness_grade_ready">ГОТОВО ДО ГРИ</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">Видалити цю сесію %1$s та перерахувати статистику гри?</string>
     <string name="session_delete_action">ВИДАЛИТИ</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">ПРИЦІЛ FPS</string>
     <string name="crosshair_section_desc">Показує центральний приціл без перехоплення дотиків поверх ігор, коли HUD активний.</string>
     <string name="crosshair_preview_live">ПЕРЕДПЕРЕГЛЯД</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">Додати в обране</string>
     <string name="unfavorite_game_cd">Прибрати з обраного</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Ігровий режим УВІМК</string>
     <string name="qs_tile_subtitle_off">Торкніться для бусту</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10хв</string>
     <string name="hud_break_dismiss_cd">Закрити нагадування</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">Запустити %1$s</string>
     <string name="goals_section_title">ПІДСУМКИ ТИЖНЯ ТА ЗНАЧКИ</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">Поміняти ігри місцями</string>
     <string name="sens_invalid_hint">Введіть додатні чутливість і DPI.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">Перемкнути швидкі налаштування HUD</string>
     <string name="hud_quick_controls_title">ШВИДКЕ КЕРУВАННЯ</string>
     <string name="hud_qc_boost">Очистити RAM</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">Приціл FPS</string>
     <string name="trending_acc_up_fmt">Стеження +%1$s до попередніх спроб</string>
     <string name="trending_acc_down_fmt">Стеження -%1$s до попередніх спроб</string>
+
+    
+    <string name="hud_fps_jank_label">Лічильник FPS та монітор фреймпейсингу</string>
+    <string name="hud_fps_label">FPS / КАДР</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">ФРЕЙМПЕЙСИНГ</string>
+    <string name="hud_frame_jank_pct_fmt">ДЖАНК %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$s мс</string>
+    <string name="hud_frame_smooth">ПЛАВНО</string>
+    <string name="hud_frame_minor_jank">ЛЕГКИЙ ДЖАНК</string>
+    <string name="hud_frame_stutter">СТАТЕРИ</string>
+    <string name="session_fps_jank_fmt">Сер. %1$d FPS (%2$d%% джанк).</string>
+
+    
+    <string name="touch_lab_title">ОПИТУВАННЯ СЕНСОРА І МЕРТВА ЗОНА</string>
+    <string name="touch_lab_subtitle">Вимірювання Гц дотику та мертвої зони країв</string>
+    <string name="touch_lab_open_cd">Перемкнути тестер сенсора та мертвої зони</string>
+    <string name="touch_lab_reset">СКИДАННЯ</string>
+    <string name="touch_lab_pad_hint">Швидко водіть колами та торкніться усіх 4 країв</string>
+    <string name="touch_lab_pad_active">ЗБІР ДАНИХ ДОТИКІВ…</string>
+    <string name="touch_lab_live_hz">ПОТОЧНІ ГЦ</string>
+    <string name="touch_lab_peak_hz">ПІКОВІ ГЦ</string>
+    <string name="touch_lab_interval_ms">ІНТЕРВАЛ</string>
+    <string name="touch_lab_deadzone">ВІДСТУП КРАЮ</string>
+    <string name="touch_lab_edge_reach_fmt">Охоплення країв %1$d%% • %2$d точок</string>
+    <string name="touch_lab_tier_standard">60 Гц Стандарт</string>
+    <string name="touch_lab_tier_smooth">120 Гц Плавний</string>
+    <string name="touch_lab_tier_esports">240+ Гц Про</string>
+    <string name="touch_lab_hz_fmt">%1$d Гц</string>
+    <string name="touch_lab_ms_fmt">%1$s мс</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Інтерактивна панель перевірки частоти сенсора та мертвої зони</string>
 </resources>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">대시보드</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">홈</string>
     <string name="nav_tab_insights">인사이트</string>
     <string name="nav_tab_reflex">반응훈련</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">지금 복원</string>
     <string name="restore_success_fmt">게임 %1$d개, 새 세션 %2$d개, 새 반응 기록 %3$d개를 복원했습니다.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">전체 게임</string>
     <string name="insights_avg_score">평균 점수</string>
     <string name="insights_avg_ping">평균 핑</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">반응</string>
     <string name="reflex_tab_blitz_short">블리츠</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">온도</string>
     <string name="readiness_card_title">경기 전 준비 상태</string>
     <string name="readiness_grade_ready">플레이 준비 완료</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">이 %1$s 세션을 삭제하고 게임 통계를 다시 계산할까요?</string>
     <string name="session_delete_action">삭제</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">FPS 조준선 오버레이</string>
     <string name="crosshair_section_desc">HUD가 켜져 있을 때 게임 화면 중앙에 터치 방해 없는 조준선을 표시합니다.</string>
     <string name="crosshair_preview_live">실시간 미리보기</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">즐겨찾기 추가</string>
     <string name="unfavorite_game_cd">즐겨찾기 해제</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">게임 모드 ON</string>
     <string name="qs_tile_subtitle_off">탭하여 부스트</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10분</string>
     <string name="hud_break_dismiss_cd">휴식 알림 닫기</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">%1$s 실행</string>
     <string name="goals_section_title">주간 요약 및 배지</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">기준 및 변환 게임 바꾸기</string>
     <string name="sens_invalid_hint">양수 감도와 DPI 값을 입력하세요.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">HUD 빠른 제어 전환</string>
     <string name="hud_quick_controls_title">빠른 제어</string>
     <string name="hud_qc_boost">RAM 부스트</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">FPS 조준선 레티클</string>
     <string name="trending_acc_up_fmt">이전 기록 대비 트래킹 +%1$s</string>
     <string name="trending_acc_down_fmt">이전 기록 대비 트래킹 -%1$s</string>
+
+    
+    <string name="hud_fps_jank_label">실시간 FPS 및 프레임 페이싱 측정기</string>
+    <string name="hud_fps_label">FPS / 프레임</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">프레임 페이싱</string>
+    <string name="hud_frame_jank_pct_fmt">지연율 %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">매끄러움</string>
+    <string name="hud_frame_minor_jank">경미한 지연</string>
+    <string name="hud_frame_stutter">버벅임</string>
+    <string name="session_fps_jank_fmt">평균 %1$d FPS (지연 %2$d%%).</string>
+
+    
+    <string name="touch_lab_title">터치 폴링레이트 &amp; 데드존</string>
+    <string name="touch_lab_subtitle">터치 Hz 및 가장자리 데드존 측정</string>
+    <string name="touch_lab_open_cd">터치 및 데드존 테스터 전환</string>
+    <string name="touch_lab_reset">재설정</string>
+    <string name="touch_lab_pad_hint">빠르게 원을 그리며 4면 가장자리를 터치하세요</string>
+    <string name="touch_lab_pad_active">터치 입력 샘플링 중…</string>
+    <string name="touch_lab_live_hz">실시간 HZ</string>
+    <string name="touch_lab_peak_hz">최고 HZ</string>
+    <string name="touch_lab_interval_ms">간격</string>
+    <string name="touch_lab_deadzone">가장자리 여백</string>
+    <string name="touch_lab_edge_reach_fmt">가장자리 도달률 %1$d%% • %2$d개 샘플</string>
+    <string name="touch_lab_tier_standard">60Hz 표준</string>
+    <string name="touch_lab_tier_smooth">120Hz 부드러움</string>
+    <string name="touch_lab_tier_esports">240Hz+ 프로</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">터치 폴링레이트 및 가장자리 데드존 인터랙티브 테스트 패드</string>
 </resources>

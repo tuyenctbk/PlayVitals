@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">לוח בקרה</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">בית</string>
     <string name="nav_tab_insights">תובנות</string>
     <string name="nav_tab_reflex">רפלקס</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">שחזר עכשיו</string>
     <string name="restore_success_fmt">שוחזרו %1$d משחקים, %2$d הפעלות חדשות ו-%3$d ציוני רפלקס חדשים.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">כל המשחקים</string>
     <string name="insights_avg_score">ציון ממוצע</string>
     <string name="insights_avg_ping">פינג ממוצע</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">תגובה</string>
     <string name="reflex_tab_blitz_short">בליץ</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">טמפ׳</string>
     <string name="readiness_card_title">מוכנות לפני משחק</string>
     <string name="readiness_grade_ready">מוכן למשחק</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">להסיר את סשן %1$s ולחשב מחדש נתונים? לא ניתן לבטל פעולה זו.</string>
     <string name="session_delete_action">מחק</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">כוונת FPS צפה</string>
     <string name="crosshair_section_desc">הצג כוונת מרכזית ללא מגע מעל משחקים כאשר ה-HUD פעיל.</string>
     <string name="crosshair_preview_live">תצוגה מקדימה</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">סמן כמועדף</string>
     <string name="unfavorite_game_cd">הסר ממועדפים</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">מצב משחק פעיל</string>
     <string name="qs_tile_subtitle_off">הקש להאצה</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10ד׳</string>
     <string name="hud_break_dismiss_cd">סגור תזכורת הפסקה</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">הפעל את %1$s</string>
     <string name="goals_section_title">סיכום שבועי ותגים</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">החלף משחקים</string>
     <string name="sens_invalid_hint">הזן ערכים חיוביים לרגישות ו-DPI.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">הצג פקדים מהירים ב-HUD</string>
     <string name="hud_quick_controls_title">פקדים מהירים</string>
     <string name="hud_qc_boost">ניקוי RAM</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">כוונת FPS</string>
     <string name="trending_acc_up_fmt">מעקב +%1$s לעומת ניסיונות קודמים</string>
     <string name="trending_acc_down_fmt">מעקב -%1$s לעומת ניסיונות קודמים</string>
+
+    
+    <string name="hud_fps_jank_label">מד FPS בזמן אמת ועקביות פריימים</string>
+    <string name="hud_fps_label">FPS / פריים</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">עקביות פריימים</string>
+    <string name="hud_frame_jank_pct_fmt">גמגום %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">חלק</string>
+    <string name="hud_frame_minor_jank">גמגום קל</string>
+    <string name="hud_frame_stutter">קטיעות</string>
+    <string name="session_fps_jank_fmt">ממוצע %1$d FPS (%2$d%% גמגום).</string>
+
+    
+    <string name="touch_lab_title">דגימת מגע ושטח מת</string>
+    <string name="touch_lab_subtitle">מדידת Hz של המגע ושטח מת בקצוות</string>
+    <string name="touch_lab_open_cd">החלף בודק מגע ושטח מת</string>
+    <string name="touch_lab_reset">איפוס</string>
+    <string name="touch_lab_pad_hint">החלק במהירות במעגלים וגע בכל 4 הקצוות</string>
+    <string name="touch_lab_pad_active">דוגם קלט מגע…</string>
+    <string name="touch_lab_live_hz">HZ חי</string>
+    <string name="touch_lab_peak_hz">שיא HZ</string>
+    <string name="touch_lab_interval_ms">מרווח</string>
+    <string name="touch_lab_deadzone">שולי קצה</string>
+    <string name="touch_lab_edge_reach_fmt">כיסוי קצוות %1$d%% • %2$d דגימות</string>
+    <string name="touch_lab_tier_standard">60Hz סטנדרטי</string>
+    <string name="touch_lab_tier_smooth">120Hz חלק</string>
+    <string name="touch_lab_tier_esports">240Hz+ מקצועי</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">משטח אינטראקטיבי לבדיקת קצב דגימת מגע ושטח מת בקצוות</string>
 </resources>

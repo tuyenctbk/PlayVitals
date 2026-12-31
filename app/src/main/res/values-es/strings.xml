@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">PANEL PRINCIPAL</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">Inicio</string>
     <string name="nav_tab_insights">Análisis</string>
     <string name="nav_tab_reflex">Reflejos</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">RESTAURAR AHORA</string>
     <string name="restore_success_fmt">Restaurados %1$d juegos, %2$d sesiones nuevas y %3$d reflejos nuevos.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">Todos los juegos</string>
     <string name="insights_avg_score">PUNT. MEDIA</string>
     <string name="insights_avg_ping">PING MEDIO</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">Reacción</string>
     <string name="reflex_tab_blitz_short">Blitz</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">TEMP</string>
     <string name="readiness_card_title">PREPARACIÓN PRE-PARTIDA</string>
     <string name="readiness_grade_ready">LISTO PARA JUGAR</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">¿Quitar esta sesión de %1$s y recalcular estadísticas? No se puede deshacer.</string>
     <string name="session_delete_action">ELIMINAR</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">MIRA FPS SUPERPUESTA</string>
     <string name="crosshair_section_desc">Muestra una retícula central sin tacto sobre los juegos cuando el HUD está activo.</string>
     <string name="crosshair_preview_live">VISTA PREVIA EN VIVO</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">Marcar como favorito</string>
     <string name="unfavorite_game_cd">Quitar de favoritos</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Modo Juego ACT.</string>
     <string name="qs_tile_subtitle_off">Toca para mejorar</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10m</string>
     <string name="hud_break_dismiss_cd">Descartar aviso de descanso</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">Abrir %1$s</string>
     <string name="goals_section_title">RESUMEN SEMANAL E INSIGNIAS</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">Intercambiar juegos</string>
     <string name="sens_invalid_hint">Ingresa valores positivos de sensibilidad y DPI.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">Alternar controles rápidos del HUD</string>
     <string name="hud_quick_controls_title">CONTROLES RÁPIDOS</string>
     <string name="hud_qc_boost">Liberar RAM</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">Retícula FPS</string>
     <string name="trending_acc_up_fmt">Seguimiento +%1$s vs. intentos previos</string>
     <string name="trending_acc_down_fmt">Seguimiento -%1$s vs. intentos previos</string>
+
+    
+    <string name="hud_fps_jank_label">FPS en vivo y medidor de frame pacing</string>
+    <string name="hud_fps_label">FPS / FRAME</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">FRAME PACING</string>
+    <string name="hud_frame_jank_pct_fmt">JANK %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">FLUIDO</string>
+    <string name="hud_frame_minor_jank">JANK LEVE</string>
+    <string name="hud_frame_stutter">TIRONES</string>
+    <string name="session_fps_jank_fmt">Media %1$d FPS (%2$d%% jank).</string>
+
+    
+    <string name="touch_lab_title">SONDEO TÁCTIL Y ZONA MUERTA</string>
+    <string name="touch_lab_subtitle">Mide Hz táctiles y zona muerta en bordes</string>
+    <string name="touch_lab_open_cd">Alternar probador táctil y zona muerta</string>
+    <string name="touch_lab_reset">REINICIAR</string>
+    <string name="touch_lab_pad_hint">Desliza en círculos y recorre los 4 bordes</string>
+    <string name="touch_lab_pad_active">MUESTREANDO ENTRADA TÁCTIL…</string>
+    <string name="touch_lab_live_hz">HZ EN VIVO</string>
+    <string name="touch_lab_peak_hz">HZ MÁXIMO</string>
+    <string name="touch_lab_interval_ms">INTERVALO</string>
+    <string name="touch_lab_deadzone">MARGEN BORDE</string>
+    <string name="touch_lab_edge_reach_fmt">Cobertura borde %1$d%% • %2$d muestras</string>
+    <string name="touch_lab_tier_standard">60Hz Estándar</string>
+    <string name="touch_lab_tier_smooth">120Hz Fluido</string>
+    <string name="touch_lab_tier_esports">240Hz+ Pro</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Superficie interactiva de prueba táctil y zona muerta</string>
 </resources>

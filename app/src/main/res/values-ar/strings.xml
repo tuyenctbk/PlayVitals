@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">لوحة التحكم</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">الرئيسية</string>
     <string name="nav_tab_insights">التحليلات</string>
     <string name="nav_tab_reflex">الاستجابة</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">استعادة الآن</string>
     <string name="restore_success_fmt">تمت استعادة %1$d ألعاب و%2$d جلسات جديدة و%3$d نتائج استجابة جديدة.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">كل الألعاب</string>
     <string name="insights_avg_score">متوسط النتيجة</string>
     <string name="insights_avg_ping">متوسط البينغ</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">استجابة</string>
     <string name="reflex_tab_blitz_short">سريع</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">الحرارة</string>
     <string name="readiness_card_title">جاهزية ما قبل المباراة</string>
     <string name="readiness_grade_ready">جاهز للعب</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">إزالة جلسة %1$s المسجلة وإعادة حساب إحصائيات اللعبة؟ لا يمكن التراجع.</string>
     <string name="session_delete_action">حذف</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">تصويب FPS متراكب</string>
     <string name="crosshair_section_desc">اعرض علامة تصويب وسطية لا تلتقط اللمس فوق الألعاب عند تشغيل HUD.</string>
     <string name="crosshair_preview_live">معاينة مباشرة</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">تثبيت كمفضلة</string>
     <string name="unfavorite_game_cd">إزالة من المفضلة</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">وضع اللعب مفعل</string>
     <string name="qs_tile_subtitle_off">اضغط للتسريع</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10د</string>
     <string name="hud_break_dismiss_cd">إغلاق تذكير الاستراحة</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">تشغيل %1$s</string>
     <string name="goals_section_title">ملخص الأسبوع والشارات</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">تبديل اللعبتين</string>
     <string name="sens_invalid_hint">أدخل قيماً موجبة للحساسية و DPI.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">تبديل عناصر التحكم السريعة</string>
     <string name="hud_quick_controls_title">التحكم السريع</string>
     <string name="hud_qc_boost">تسريع الذاكرة</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">شبكة تصويب FPS</string>
     <string name="trending_acc_up_fmt">التتبع +%1$s مقارنة بالمحاولات السابقة</string>
     <string name="trending_acc_down_fmt">التتبع -%1$s مقارنة بالمحاولات السابقة</string>
+
+    
+    <string name="hud_fps_jank_label">مقياس معدل الإطارات واستقرار العرض</string>
+    <string name="hud_fps_label">FPS / إطار</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d إطار/ث</string>
+    <string name="hud_frame_pacing_title">استقرار الإطارات</string>
+    <string name="hud_frame_jank_pct_fmt">تقطيع %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$s مللي ثانية</string>
+    <string name="hud_frame_smooth">سلس</string>
+    <string name="hud_frame_minor_jank">تقطيع طفيف</string>
+    <string name="hud_frame_stutter">تقطيع حاد</string>
+    <string name="session_fps_jank_fmt">المعدل %1$d إطار (%2$d%% تقطيع).</string>
+
+    
+    <string name="touch_lab_title">معدل استجابة اللمس والمنطقة الميتة</string>
+    <string name="touch_lab_subtitle">قياس تردد اللمس والمنطقة الميتة للحواف</string>
+    <string name="touch_lab_open_cd">تبديل فاحص اللمس والمنطقة الميتة</string>
+    <string name="touch_lab_reset">إعادة ضبط</string>
+    <string name="touch_lab_pad_hint">مرر سريعاً بشكل دائري وتتبع الحواف الأربع</string>
+    <string name="touch_lab_pad_active">جاري أخذ عينات اللمس…</string>
+    <string name="touch_lab_live_hz">التردد المباشر</string>
+    <string name="touch_lab_peak_hz">أقصى تردد</string>
+    <string name="touch_lab_interval_ms">الفاصل الزمني</string>
+    <string name="touch_lab_deadzone">هامش الحافة</string>
+    <string name="touch_lab_edge_reach_fmt">تغطية الحواف %1$d%% • %2$d عينة</string>
+    <string name="touch_lab_tier_standard">60Hz قياسي</string>
+    <string name="touch_lab_tier_smooth">120Hz سلس</string>
+    <string name="touch_lab_tier_esports">240Hz+ احترافي</string>
+    <string name="touch_lab_hz_fmt">%1$d هرتز</string>
+    <string name="touch_lab_ms_fmt">%1$s مللي ثانية</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">لوحة تفاعلية لاختبار معدل اللمس والمنطقة الميتة للحواف</string>
 </resources>

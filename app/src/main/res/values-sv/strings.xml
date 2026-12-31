@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">ÖVERSIKT</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">Hem</string>
     <string name="nav_tab_insights">Insikter</string>
     <string name="nav_tab_reflex">Reflex</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">ÅTERSTÄLL NU</string>
     <string name="restore_success_fmt">Återställde %1$d spel, %2$d nya sessioner och %3$d nya reflexpoäng.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">Alla spel</string>
     <string name="insights_avg_score">SNITTPOÄNG</string>
     <string name="insights_avg_ping">SNITTPING</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">Reaktion</string>
     <string name="reflex_tab_blitz_short">Blitz</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">TEMP</string>
     <string name="readiness_card_title">BEREDSKAP FÖRE MATCH</string>
     <string name="readiness_grade_ready">REDO ATT SPELA</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">Ta bort denna %1$s-session och räkna om spelstatistik?</string>
     <string name="session_delete_action">TA BORT</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">FPS-SIKTE</string>
     <string name="crosshair_section_desc">Visa ett beröringsfritt mittsikte över spel när HUD är aktiv.</string>
     <string name="crosshair_preview_live">LIVEFÖRHANDSVISNING</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">Markera som favorit</string>
     <string name="unfavorite_game_cd">Ta bort favorit</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Spelläge PÅ</string>
     <string name="qs_tile_subtitle_off">Tryck för boost</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10m</string>
     <string name="hud_break_dismiss_cd">Stäng pauspåminnelse</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">Starta %1$s</string>
     <string name="goals_section_title">VECKORAPPORT &amp; MÄRKEN</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">Byt käll- och målspel</string>
     <string name="sens_invalid_hint">Ange positiva värden för känslighet och DPI.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">Växla snabbkontroller i HUD</string>
     <string name="hud_quick_controls_title">SNABBKONTROLLER</string>
     <string name="hud_qc_boost">Boosta RAM</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">FPS-hårkors</string>
     <string name="trending_acc_up_fmt">Spårning +%1$s mot tidigare försök</string>
     <string name="trending_acc_down_fmt">Spårning -%1$s mot tidigare försök</string>
+
+    
+    <string name="hud_fps_jank_label">Live-FPS och frame pacing-mätare</string>
+    <string name="hud_fps_label">FPS / RAM</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">FRAME PACING</string>
+    <string name="hud_frame_jank_pct_fmt">JANK %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">FLYTANDE</string>
+    <string name="hud_frame_minor_jank">LITE JANK</string>
+    <string name="hud_frame_stutter">HACKIGT</string>
+    <string name="session_fps_jank_fmt">Snitt %1$d FPS (%2$d%% jank).</string>
+
+    
+    <string name="touch_lab_title">PEKUPPDATERING &amp; DÖDZON</string>
+    <string name="touch_lab_subtitle">Mät touch-Hz och kantdödzon</string>
+    <string name="touch_lab_open_cd">Växla pek- och dödzonstestare</string>
+    <string name="touch_lab_reset">ÅTERSTÄLL</string>
+    <string name="touch_lab_pad_hint">Svep snabbt i cirklar och rör vid alla 4 kanter</string>
+    <string name="touch_lab_pad_active">SAMPLAR PEKINMATNING…</string>
+    <string name="touch_lab_live_hz">LIVE HZ</string>
+    <string name="touch_lab_peak_hz">TOPP HZ</string>
+    <string name="touch_lab_interval_ms">INTERVALL</string>
+    <string name="touch_lab_deadzone">KANTMARGINAL</string>
+    <string name="touch_lab_edge_reach_fmt">Kanttäckning %1$d%% • %2$d prover</string>
+    <string name="touch_lab_tier_standard">60Hz Standard</string>
+    <string name="touch_lab_tier_smooth">120Hz Flytande</string>
+    <string name="touch_lab_tier_esports">240Hz+ Pro</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Interaktiv testyta för pekuppdateringsfrekvens och kantdödzon</string>
 </resources>

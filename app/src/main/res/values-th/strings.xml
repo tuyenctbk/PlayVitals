@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">แดชบอร์ด</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">หน้าหลัก</string>
     <string name="nav_tab_insights">ข้อมูลเชิงลึก</string>
     <string name="nav_tab_reflex">ฝึกปฏิกิริยา</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">กู้คืนทันที</string>
     <string name="restore_success_fmt">กู้คืน %1$d เกม, %2$d เซสชันใหม่ และ %3$d คะแนนปฏิกิริยาใหม่แล้ว</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">ทุกเกม</string>
     <string name="insights_avg_score">คะแนนเฉลี่ย</string>
     <string name="insights_avg_ping">ปิงเฉลี่ย</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">ตอบสนอง</string>
     <string name="reflex_tab_blitz_short">บลิตซ์</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">อุณหภูมิ</string>
     <string name="readiness_card_title">ความพร้อมก่อนแข่ง</string>
     <string name="readiness_grade_ready">พร้อมเล่นเกม</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">ลบเซสชัน %1$s นี้และคำนวณสถิติเกมใหม่หรือไม่?</string>
     <string name="session_delete_action">ลบ</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">เป้าเล็ง FPS</string>
     <string name="crosshair_section_desc">แสดงเป้าเล็งกลางจอแบบไม่บังการสัมผัสทับเกมเมื่อเปิด HUD</string>
     <string name="crosshair_preview_live">ตัวอย่างสด</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">ติดดาวรายการโปรด</string>
     <string name="unfavorite_game_cd">นำออกจากรายการโปรด</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">โหมดเกม เปิด</string>
     <string name="qs_tile_subtitle_off">แตะเพื่อบูสต์</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10น.</string>
     <string name="hud_break_dismiss_cd">ปิดการเตือนพัก</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">เปิด %1$s</string>
     <string name="goals_section_title">สรุปรายสัปดาห์และเหรียญตรา</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">สลับเกมต้นทางและปลายทาง</string>
     <string name="sens_invalid_hint">ป้อนค่าความไวและ DPI ที่เป็นบวก</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">สลับการควบคุมด่วนใน HUD</string>
     <string name="hud_quick_controls_title">ควบคุมด่วน</string>
     <string name="hud_qc_boost">บูสต์ RAM</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">เส้นเล็งเป้า FPS</string>
     <string name="trending_acc_up_fmt">การติดตาม +%1$s เทียบกับรอบก่อนหน้า</string>
     <string name="trending_acc_down_fmt">การติดตาม -%1$s เทียบกับรอบก่อนหน้า</string>
+
+    
+    <string name="hud_fps_jank_label">มิเตอร์ FPS สดและการคุมเฟรมไทม์</string>
+    <string name="hud_fps_label">FPS / เฟรม</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">ความสม่ำเสมอของเฟรม</string>
+    <string name="hud_frame_jank_pct_fmt">กระตุก %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$s มิลลิวินาที</string>
+    <string name="hud_frame_smooth">ลื่นไหล</string>
+    <string name="hud_frame_minor_jank">กระตุกเล็กน้อย</string>
+    <string name="hud_frame_stutter">กระตุกชัดเจน</string>
+    <string name="session_fps_jank_fmt">เฉลี่ย %1$d FPS (กระตุก %2$d%%)</string>
+
+    
+    <string name="touch_lab_title">การสแกนทัชสกรีนและจุดบอด</string>
+    <string name="touch_lab_subtitle">วัดค่า Hz ทัชสกรีนและจุดบอดขอบจอ</string>
+    <string name="touch_lab_open_cd">สลับตัวทดสอบทัชและจุดบอด</string>
+    <string name="touch_lab_reset">รีเซ็ต</string>
+    <string name="touch_lab_pad_hint">ปาดเป็นวงกลมเร็วๆ และลากให้โดนขอบทั้ง 4 ด้าน</string>
+    <string name="touch_lab_pad_active">กำลังสุ่มตัวอย่างการสัมผัส…</string>
+    <string name="touch_lab_live_hz">HZ ปัจจุบัน</string>
+    <string name="touch_lab_peak_hz">HZ สูงสุด</string>
+    <string name="touch_lab_interval_ms">ช่วงเวลา</string>
+    <string name="touch_lab_deadzone">ระยะขอบ</string>
+    <string name="touch_lab_edge_reach_fmt">ครอบคลุมขอบ %1$d%% • %2$d ตัวอย่าง</string>
+    <string name="touch_lab_tier_standard">60Hz มาตรฐาน</string>
+    <string name="touch_lab_tier_smooth">120Hz ลื่นไหล</string>
+    <string name="touch_lab_tier_esports">240Hz+ โปร</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">พื้นผิวทดสอบอัตราการสแกนสัมผัสและจุดบอดขอบจอ</string>
 </resources>

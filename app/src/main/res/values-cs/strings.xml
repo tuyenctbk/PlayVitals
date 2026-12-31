@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">PŘEHLED</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">Domů</string>
     <string name="nav_tab_insights">Přehledy</string>
     <string name="nav_tab_reflex">Reflexy</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">OBNOVIT NYNÍ</string>
     <string name="restore_success_fmt">Obnoveno %1$d her, %2$d nových relací a %3$d nových výsledků reflexů.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">Všechny hry</string>
     <string name="insights_avg_score">PRŮM. SKÓRE</string>
     <string name="insights_avg_ping">PRŮM. PING</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">Reakce</string>
     <string name="reflex_tab_blitz_short">Blesk</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">TEPL.</string>
     <string name="readiness_card_title">PŘIPRAVENOST PŘED ZÁPASEM</string>
     <string name="readiness_grade_ready">PŘIPRAVENO KE HŘE</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">Odstranit tuto relaci %1$s a přepočítat statistiky hry? Tuto akci nelze vrátit.</string>
     <string name="session_delete_action">SMAZAT</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">FPS ZAMĚŘOVAČ</string>
     <string name="crosshair_section_desc">Zobrazit nedotykový středový zaměřovač přes hry při aktivním HUD.</string>
     <string name="crosshair_preview_live">ŽIVÝ NÁHLED</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">Přidat mezi oblíbené</string>
     <string name="unfavorite_game_cd">Odebrat z oblíbených</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Herní režim ZAP</string>
     <string name="qs_tile_subtitle_off">Klepnutím zrychlíte</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10m</string>
     <string name="hud_break_dismiss_cd">Zavřít připomínku přestávky</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">Spustit %1$s</string>
     <string name="goals_section_title">TÝDENNÍ PŘEHLED A ODZNAKY</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">Prohodit zdrojovou a cílovou hru</string>
     <string name="sens_invalid_hint">Zadejte kladnou citlivost a DPI.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">Přepnout rychlé ovládání HUD</string>
     <string name="hud_quick_controls_title">RYCHLÉ OVLÁDÁNÍ</string>
     <string name="hud_qc_boost">Uvolnit RAM</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">Zaměřovací kříž FPS</string>
     <string name="trending_acc_up_fmt">Sledování +%1$s oproti dřívějším pokusům</string>
     <string name="trending_acc_down_fmt">Sledování -%1$s oproti dřívějším pokusům</string>
+
+    
+    <string name="hud_fps_jank_label">Živé FPS a měřič frame pacingu</string>
+    <string name="hud_fps_label">FPS / SNÍMEK</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">FRAME PACING</string>
+    <string name="hud_frame_jank_pct_fmt">ZÁSEKY %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">PLYNULÉ</string>
+    <string name="hud_frame_minor_jank">MÍRNÝ ZÁSEK</string>
+    <string name="hud_frame_stutter">ZADRHÁVÁNÍ</string>
+    <string name="session_fps_jank_fmt">Průměr %1$d FPS (%2$d%% záseky).</string>
+
+    
+    <string name="touch_lab_title">VZORKOVÁNÍ DOTYKU A MRTVÁ ZÓNA</string>
+    <string name="touch_lab_subtitle">Změřte Hz dotyku a mrtvou zónu okrajů</string>
+    <string name="touch_lab_open_cd">Přepnout tester dotyku a mrtvé zóny</string>
+    <string name="touch_lab_reset">RESETOVAT</string>
+    <string name="touch_lab_pad_hint">Přejíždějte rychle v kruzích a dotkněte se 4 okrajů</string>
+    <string name="touch_lab_pad_active">VZORKOVÁNÍ DOTYKU…</string>
+    <string name="touch_lab_live_hz">ŽIVÉ HZ</string>
+    <string name="touch_lab_peak_hz">ŠPIČKOVÉ HZ</string>
+    <string name="touch_lab_interval_ms">INTERVAL</string>
+    <string name="touch_lab_deadzone">OKRAJ</string>
+    <string name="touch_lab_edge_reach_fmt">Pokrytí okrajů %1$d%% • %2$d vzorků</string>
+    <string name="touch_lab_tier_standard">60Hz Standard</string>
+    <string name="touch_lab_tier_smooth">120Hz Plynulé</string>
+    <string name="touch_lab_tier_esports">240Hz+ Pro</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Interaktivní testovací plocha pro vzorkování dotyku a mrtvé zóny</string>
 </resources>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">DASBOR</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">Beranda</string>
     <string name="nav_tab_insights">Wawasan</string>
     <string name="nav_tab_reflex">Refleks</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">PULIHKAN SEKARANG</string>
     <string name="restore_success_fmt">Dipulihkan %1$d game, %2$d sesi baru, dan %3$d skor refleks baru.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">Semua Game</string>
     <string name="insights_avg_score">SKOR RATA2</string>
     <string name="insights_avg_ping">PING RATA2</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">Reaksi</string>
     <string name="reflex_tab_blitz_short">Blitz</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">SUHU</string>
     <string name="readiness_card_title">KESIAPAN PRA-PERTANDINGAN</string>
     <string name="readiness_grade_ready">SIAP BERMAIN</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">Hapus sesi %1$s ini dan hitung ulang statistik game? Tidak bisa dibatalkan.</string>
     <string name="session_delete_action">HAPUS</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">CROSSHAIR FPS</string>
     <string name="crosshair_section_desc">Tampilkan retikel tengah non-sentuh di atas game saat HUD mengambang aktif.</string>
     <string name="crosshair_preview_live">PRATINJAU LANGSUNG</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">Tandai favorit</string>
     <string name="unfavorite_game_cd">Hapus tanda favorit</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Mode Game AKTIF</string>
     <string name="qs_tile_subtitle_off">Ketuk untuk boost</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10m</string>
     <string name="hud_break_dismiss_cd">Tutup pengingat istirahat</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">Buka %1$s</string>
     <string name="goals_section_title">REKAP MINGGUAN &amp; LENCANA</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">Tukar game asal dan tujuan</string>
     <string name="sens_invalid_hint">Masukkan sensitivitas dan DPI positif.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">Alihkan kontrol cepat HUD</string>
     <string name="hud_quick_controls_title">KONTROL CEPAT</string>
     <string name="hud_qc_boost">Boost RAM</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">Retikel bidik FPS</string>
     <string name="trending_acc_up_fmt">Pelacakan +%1$s dibanding percobaan awal</string>
     <string name="trending_acc_down_fmt">Pelacakan -%1$s dibanding percobaan awal</string>
+
+    
+    <string name="hud_fps_jank_label">FPS live &amp; pengukur frame pacing</string>
+    <string name="hud_fps_label">FPS / FRAME</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">FRAME PACING</string>
+    <string name="hud_frame_jank_pct_fmt">JANK %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">MULUS</string>
+    <string name="hud_frame_minor_jank">JANK RINGAN</string>
+    <string name="hud_frame_stutter">PATAH-PATAH</string>
+    <string name="session_fps_jank_fmt">Rata-rata %1$d FPS (%2$d%% jank).</string>
+
+    
+    <string name="touch_lab_title">POLLING SENTUH &amp; DEADZONE</string>
+    <string name="touch_lab_subtitle">Ukur Hz sentuh &amp; deadzone tepi layar</string>
+    <string name="touch_lab_open_cd">Buka/tutup penguji sentuh dan deadzone</string>
+    <string name="touch_lab_reset">RESET</string>
+    <string name="touch_lab_pad_hint">Usap melingkar cepat dan sentuh 4 tepi</string>
+    <string name="touch_lab_pad_active">MENGAMBIL SAMPEL SENTUHAN…</string>
+    <string name="touch_lab_live_hz">HZ AKTIF</string>
+    <string name="touch_lab_peak_hz">HZ PUNCAK</string>
+    <string name="touch_lab_interval_ms">INTERVAL</string>
+    <string name="touch_lab_deadzone">MARGIN TEPI</string>
+    <string name="touch_lab_edge_reach_fmt">Cakupan tepi %1$d%% • %2$d sampel</string>
+    <string name="touch_lab_tier_standard">60Hz Standar</string>
+    <string name="touch_lab_tier_smooth">120Hz Mulus</string>
+    <string name="touch_lab_tier_esports">240Hz+ Pro</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Permukaan interaktif pengujian laju sentuh dan deadzone tepi</string>
 </resources>

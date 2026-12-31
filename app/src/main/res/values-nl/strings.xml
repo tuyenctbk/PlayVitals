@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">DASHBOARD</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_insights">Inzichten</string>
     <string name="nav_tab_reflex">Reflex</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">NU HERSTELLEN</string>
     <string name="restore_success_fmt">%1$d games, %2$d nieuwe sessies en %3$d nieuwe reflexscores hersteld.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">Alle games</string>
     <string name="insights_avg_score">GEM. SCORE</string>
     <string name="insights_avg_ping">GEM. PING</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">Reactie</string>
     <string name="reflex_tab_blitz_short">Blitz</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">TEMP</string>
     <string name="readiness_card_title">PRE-MATCH GEREEDHEID</string>
     <string name="readiness_grade_ready">KLAAR OM TE SPELEN</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">Deze %1$s-sessie verwijderen en spelstatistieken herberekenen?</string>
     <string name="session_delete_action">VERWIJDEREN</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">FPS-DRADENKRUIS</string>
     <string name="crosshair_section_desc">Toon een aanraakvrij middenkruis over games wanneer de HUD actief is.</string>
     <string name="crosshair_preview_live">LIVE VOORBEELD</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">Toevoegen aan favorieten</string>
     <string name="unfavorite_game_cd">Favoriet verwijderen</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Gamemodus AAN</string>
     <string name="qs_tile_subtitle_off">Tik om te boosten</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10m</string>
     <string name="hud_break_dismiss_cd">Pauzeherinnering sluiten</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">%1$s starten</string>
     <string name="goals_section_title">WEEKOVERZICHT &amp; BADGES</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">Wissel bron- en doelgame</string>
     <string name="sens_invalid_hint">Voer positieve waarden voor gevoeligheid en DPI in.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">HUD-snelbediening tonen/verbergen</string>
     <string name="hud_quick_controls_title">SNELBEDIENING</string>
     <string name="hud_qc_boost">RAM boosten</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">FPS-vizierkruis</string>
     <string name="trending_acc_up_fmt">Volgen +%1$s t.o.v. eerdere pogingen</string>
     <string name="trending_acc_down_fmt">Volgen -%1$s t.o.v. eerdere pogingen</string>
+
+    
+    <string name="hud_fps_jank_label">Live FPS &amp; frame-pacing-meter</string>
+    <string name="hud_fps_label">FPS / FRAME</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">FRAME PACING</string>
+    <string name="hud_frame_jank_pct_fmt">JANK %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">VLOEIEND</string>
+    <string name="hud_frame_minor_jank">LICHTE JANK</string>
+    <string name="hud_frame_stutter">HAPERING</string>
+    <string name="session_fps_jank_fmt">Gem. %1$d FPS (%2$d%% jank).</string>
+
+    
+    <string name="touch_lab_title">TOUCH-SAMPLING &amp; DEADZONE</string>
+    <string name="touch_lab_subtitle">Meet touch-Hz &amp; rand-deadzone</string>
+    <string name="touch_lab_open_cd">Schakel touch- en deadzone-tester in/uit</string>
+    <string name="touch_lab_reset">RESETTEN</string>
+    <string name="touch_lab_pad_hint">Veeg snel in cirkels en raak alle 4 randen</string>
+    <string name="touch_lab_pad_active">TOUCH-INVOER BEMONSTEREN…</string>
+    <string name="touch_lab_live_hz">LIVE HZ</string>
+    <string name="touch_lab_peak_hz">PIEK HZ</string>
+    <string name="touch_lab_interval_ms">INTERVAL</string>
+    <string name="touch_lab_deadzone">RANDMARGE</string>
+    <string name="touch_lab_edge_reach_fmt">Randbereik %1$d%% • %2$d monsters</string>
+    <string name="touch_lab_tier_standard">60Hz Standaard</string>
+    <string name="touch_lab_tier_smooth">120Hz Vloeiend</string>
+    <string name="touch_lab_tier_esports">240Hz+ Pro</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Interactief testoppervlak voor touch-sampling en rand-deadzone</string>
 </resources>

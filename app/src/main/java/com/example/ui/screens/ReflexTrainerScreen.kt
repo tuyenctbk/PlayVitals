@@ -72,6 +72,7 @@ import com.example.ui.components.DailyWarmupCard
 import com.example.ui.components.GridshotDrillContent
 import com.example.ui.components.ReflexProgressChart
 import com.example.ui.components.SensitivityConverterCard
+import com.example.ui.components.TouchDiagnosticsCard
 import com.example.ui.components.TrackingDrillContent
 import com.example.ui.theme.*
 import com.example.viewmodel.PlayVitalsViewModel
@@ -430,6 +431,8 @@ fun ReflexTrainerScreen(
                 if (!isDrillInProgress) {
                     Spacer(modifier = Modifier.height(10.dp))
                     SensitivityConverterCard()
+                    Spacer(modifier = Modifier.height(10.dp))
+                    TouchDiagnosticsCard()
                 }
                 Spacer(modifier = Modifier.height(10.dp))
             }

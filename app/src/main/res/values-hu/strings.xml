@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">VEZÉRLŐPULT</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">Kezdőlap</string>
     <string name="nav_tab_insights">Elemzés</string>
     <string name="nav_tab_reflex">Reflex</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">VISSZAÁLLÍTÁS</string>
     <string name="restore_success_fmt">Visszaállítva: %1$d játék, %2$d új menet és %3$d új reflexpont.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">Összes játék</string>
     <string name="insights_avg_score">ÁTL. PONT</string>
     <string name="insights_avg_ping">ÁTL. PING</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">Reakció</string>
     <string name="reflex_tab_blitz_short">Blitz</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">HŐM.</string>
     <string name="readiness_card_title">MECCS ELŐTTI KÉSZENLÉT</string>
     <string name="readiness_grade_ready">JÁTÉKRA KÉSZ</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">Törlöd ezt a %1$s munkamenetet és újraszámolod a statisztikákat?</string>
     <string name="session_delete_action">TÖRLÉS</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">FPS CÉLKERESZT</string>
     <string name="crosshair_section_desc">Érintésmentes középső célkereszt megjelenítése játékok felett, amíg a HUD aktív.</string>
     <string name="crosshair_preview_live">ÉLŐ ELŐNÉZET</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">Csillagozás kedvencként</string>
     <string name="unfavorite_game_cd">Kedvenc eltávolítása</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Játékmód BE</string>
     <string name="qs_tile_subtitle_off">Koppints a boosthoz</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10p</string>
     <string name="hud_break_dismiss_cd">Szünetjelzés elvetése</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">%1$s indítása</string>
     <string name="goals_section_title">HETI ÖSSZEGZÉS ÉS JELVÉNYEK</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">Játékok felcserélése</string>
     <string name="sens_invalid_hint">Adj meg pozitív érzékenységet és DPI-t.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">HUD gyorsvezérlők váltása</string>
     <string name="hud_quick_controls_title">GYORSVEZÉRLŐK</string>
     <string name="hud_qc_boost">RAM gyorsítás</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">FPS célkereszt</string>
     <string name="trending_acc_up_fmt">Követés +%1$s a korábbiakhoz képest</string>
     <string name="trending_acc_down_fmt">Követés -%1$s a korábbiakhoz képest</string>
+
+    
+    <string name="hud_fps_jank_label">Élő FPS és frame pacing mérő</string>
+    <string name="hud_fps_label">FPS / KÉPKOCKA</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">FRAME PACING</string>
+    <string name="hud_frame_jank_pct_fmt">AKADÁS %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">SIMA</string>
+    <string name="hud_frame_minor_jank">ENYHE AKADÁS</string>
+    <string name="hud_frame_stutter">SZAGGATÁS</string>
+    <string name="session_fps_jank_fmt">Átlag %1$d FPS (%2$d%% akadás).</string>
+
+    
+    <string name="touch_lab_title">ÉRINTÉSI MINTAVÉTEL ÉS HOLTTÉR</string>
+    <string name="touch_lab_subtitle">Érintési Hz és perem holttér mérése</string>
+    <string name="touch_lab_open_cd">Érintés- és holttértesztelő ki/be</string>
+    <string name="touch_lab_reset">VISSZAÁLLÍTÁS</string>
+    <string name="touch_lab_pad_hint">Húzza gyorsan körbe és érintse mind a 4 szélt</string>
+    <string name="touch_lab_pad_active">ÉRINTÉS MINTAVÉTELEZÉSE…</string>
+    <string name="touch_lab_live_hz">ÉLŐ HZ</string>
+    <string name="touch_lab_peak_hz">CSÚCS HZ</string>
+    <string name="touch_lab_interval_ms">IDŐKÖZ</string>
+    <string name="touch_lab_deadzone">SZÉL MARGÓ</string>
+    <string name="touch_lab_edge_reach_fmt">Szél elérés %1$d%% • %2$d minta</string>
+    <string name="touch_lab_tier_standard">60Hz Szabvány</string>
+    <string name="touch_lab_tier_smooth">120Hz Sima</string>
+    <string name="touch_lab_tier_esports">240Hz+ Pro</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Interaktív érintési mintavétel és széli holttér tesztelő felület</string>
 </resources>

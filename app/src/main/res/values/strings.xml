@@ -1,7 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
 
-    <!-- Navigation & Headers -->
+    
     <string name="nav_dashboard">DASHBOARD</string>
     <string name="nav_game_detail">GAME DETAILS</string>
     <string name="nav_session_report">SESSION REPORT</string>
@@ -13,7 +14,7 @@
     <string name="nav_onboarding">ONBOARDING</string>
     <string name="no_ads_tagline">REAL-TIME TELEMETRY • PRO ENGINE</string>
 
-    <!-- Common / Units / Accessibility -->
+    
     <string name="val_unavailable">--</string>
     <string name="back_cd">Back</string>
     <string name="close_cd">Close</string>
@@ -32,7 +33,7 @@
     <string name="unit_hours_minutes_fmt">%1$dh %2$dm</string>
     <string name="brand_playvitals">PLAYVITALS</string>
 
-    <!-- Splash Screen -->
+    
     <string name="splash_logo_cd">PlayVitals Logo</string>
     <string name="splash_subtitle">GAMING TELEMETRY &amp; HUD</string>
     <string name="splash_cores_fmt">%1$d CORES</string>
@@ -40,7 +41,7 @@
     <string name="splash_online">ONLINE</string>
     <string name="splash_boot_pill_fmt">%1$s  •  %2$s  •  %3$s</string>
 
-    <!-- Dashboard & Telemetry -->
+    
     <string name="free_ram">Free RAM</string>
     <string name="battery_temp">Battery Temp</string>
     <string name="latency">Latency</string>
@@ -87,7 +88,7 @@
     <string name="game_played_mins_fmt">%1$dm played</string>
     <string name="game_ready">Ready</string>
 
-    <!-- HUD Settings & Visual Styles & Themes -->
+    
     <string name="show_hud_playing">Show Game HUD while playing</string>
     <string name="app_theme_mode">APP THEME &amp; SYSTEM MODE</string>
     <string name="hud_visual_style">HUD VISUAL STYLE</string>
@@ -147,7 +148,7 @@
     <string name="notif_perm_desc">Allow notifications so you can quickly stop or finish a HUD session from the status bar.</string>
     <string name="btn_allow">ALLOW</string>
 
-    <!-- HUD Overlay Service & System -->
+    
     <string name="opt_android_14_managed">Memory is managed dynamically by Android 14+.</string>
     <string name="opt_freed_mb_fmt">%1$d MB RAM released from background processes.</string>
     <string name="opt_cache_trimmed">Background process memory cache trimmed.</string>
@@ -197,7 +198,7 @@
     <string name="session_temp_warm">Battery warmed up under graphics load.</string>
     <string name="session_temp_na">Thermal sensor reading was unavailable.</string>
 
-    <!-- GFX Guide & AI Advisor -->
+    
     <string name="gfx_guide_title">GFX GUIDE &amp; HARDWARE TUNING</string>
     <string name="gemini_advisor_title">AI PERFORMANCE COACH &amp; TUNING</string>
     <string name="ai_analyze">ANALYZE NOW</string>
@@ -246,7 +247,7 @@
     <string name="auto_fallback_active">Auto-Fallback Active</string>
     <string name="gfx_transparent_notice">Presets and coaching are grounded in your real hardware specs and session logs — free on-device by default, with optional BYOK Gemini cloud support.</string>
 
-    <!-- AI Engine & BYOK Dialog & Service Strings -->
+    
     <string name="ai_mode_local_name">On-Device Smart Engine</string>
     <string name="ai_mode_local_badge">ON-DEVICE FREE</string>
     <string name="ai_mode_local_desc" formatted="false">100% free &amp; offline. Uses your hardware specs, thermal headroom, and recorded Room session trends.</string>
@@ -336,7 +337,7 @@
     <string name="ai_reflex_spread_fmt">Spread is ±%1$s. Focus on smooth posture and finger hover distance rather than forcing speed.</string>
     <string name="ai_reflex_output_fmt">%1$s Best: %2$s • Avg: %3$s. Next milestone target: %4$s.</string>
 
-    <!-- Game Mode -->
+    
     <string name="game_mode_title">GAME MODE CONTROL CENTER</string>
     <string name="clear_memory">Clear Memory on Launch</string>
     <string name="do_not_disturb">Do Not Disturb</string>
@@ -361,7 +362,7 @@
     <string name="btn_grant">GRANT</string>
     <string name="dnd_tap_grant_desc">Tap to grant Do Not Disturb access in Android settings.</string>
 
-    <!-- Game Insights -->
+    
     <string name="total_tracked_playtime">Total tracked playtime</string>
     <string name="across_sessions_fmt">Across %1$d recorded gaming sessions.</string>
     <string name="most_played">Most played</string>
@@ -382,7 +383,7 @@
     <string name="storage_healthy_desc">Healthy storage headroom for game assets and shader caches.</string>
     <string name="insights_subtitle">Live device diagnostics combined with your recorded gameplay history. Actionable controls appear where PlayVitals can directly assist.</string>
 
-    <!-- Reflex Trainer -->
+    
     <string name="reflex_trainer_title">REFLEX TRAINER &amp; AIM DRILL</string>
     <string name="tap_now">TAP NOW!</string>
     <string name="start_drill">START DRILL</string>
@@ -443,7 +444,7 @@
     <string name="chart_avg_fmt">Avg %1$s</string>
     <string name="chart_peak_fmt">Peak %1$s</string>
 
-    <!-- Onboarding -->
+    
     <string name="onboarding_title_1">Live Telemetry &amp; Floating HUD</string>
     <string name="onboarding_desc_1">Real-time FPS, Ping latency, RAM memory usage, and battery temperature overlay while playing games.</string>
     <string name="onboarding_title_2">Pro Game Booster &amp; Focus Mode</string>
@@ -456,7 +457,7 @@
     <string name="onboarding_btn_skip">SKIP</string>
     <string name="onboarding_btn_start">GET STARTED</string>
 
-    <!-- Rate & Share Dialog -->
+    
     <string name="rate_share_title">Enjoying PlayVitals?</string>
     <string name="rate_share_subtitle">Support us with a rating or share the app with your gaming friends!</string>
     <string name="rate_app_btn">RATE APP</string>
@@ -467,7 +468,7 @@
     <string name="rating_cd">Rating</string>
     <string name="rate_stars_cd_fmt">Rate %1$d stars</string>
 
-    <!-- Buttons & Charts -->
+    
     <string name="btn_finish">FINISH</string>
     <string name="btn_ai_analyze">AI ANALYZE</string>
     <string name="btn_grant_permission">GRANT PERMISSION</string>
@@ -510,7 +511,7 @@
     <string name="no_session_trends_desc">Launch a game with PlayVitals HUD enabled to track RAM &amp; thermal performance over time.</string>
     <string name="trend_ram_usage_fmt">RAM %1$d%%</string>
 
-    <!-- Session Report -->
+    
     <string name="session_title">SESSION</string>
     <string name="session_scores_title">SESSION SCORES</string>
     <string name="ping_stability_title">Ping stability</string>
@@ -548,7 +549,7 @@
     <string name="export_json_ready">Prepared JSON telemetry file for sharing.</string>
     <string name="session_played_header_fmt">PLAYED %1$dM  •  %2$s</string>
 
-    <!-- Manage Games -->
+    
     <string name="manage_games_title">MANAGE GAMES</string>
     <string name="scanning_installed">Scanning PackageManager for installed games...</string>
     <string name="pm_apps_notice">Apps that declare themselves as games are picked up automatically via PackageManager; anything else can be added by hand.</string>
@@ -563,7 +564,7 @@
     <string name="no_apps_in_filter">No apps in this filter</string>
     <string name="try_switching_filters">Try switching filters or tap refresh to re-scan installed packages.</string>
 
-    <!-- Game Detail -->
+    
     <string name="game_detail_title">GAME DETAIL</string>
     <string name="play_btn">PLAY</string>
     <string name="show_hud_while_playing">SHOW GAME HUD WHILE PLAYING</string>
@@ -593,13 +594,13 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation Tabs -->
+    
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_insights">Insights</string>
     <string name="nav_tab_reflex">Reflex</string>
     <string name="nav_tab_settings">Settings</string>
 
-    <!-- Per-Game HUD & Game Mode Presets -->
+    
     <string name="game_profile_presets_title">PER-GAME PROFILE &amp; PRESETS</string>
     <string name="preset_global_name">Global</string>
     <string name="preset_global_desc">Inherits your global HUD style and Game Mode preferences.</string>
@@ -623,7 +624,7 @@
     <string name="custom_dnd_label">Do Not Disturb on launch</string>
     <string name="custom_keep_awake_label">Keep screen awake</string>
 
-    <!-- Local JSON Backup & Restore -->
+    
     <string name="telemetry_backup_restore_desc">Save or restore all game profiles, tags, sessions, reflex scores, and HUD settings locally.</string>
     <string name="btn_save_json">SAVE JSON</string>
     <string name="btn_restore_json">RESTORE</string>
@@ -639,7 +640,7 @@
     <string name="btn_restore_now">RESTORE NOW</string>
     <string name="restore_success_fmt">Restored %1$d games, %2$d new sessions, and %3$d new reflex scores.</string>
 
-    <!-- Upgraded Insights: Trends, Rankings & Session History -->
+    
     <string name="insights_filter_all_games">All Games</string>
     <string name="insights_avg_score">AVG SCORE</string>
     <string name="insights_avg_ping">AVG PING</string>
@@ -657,7 +658,7 @@
     <string name="insights_delta_up_fmt">+%1$d pts</string>
     <string name="insights_delta_down_fmt">%1$d pts</string>
 
-    <!-- Floating HUD Compact Pill & Lock Mode -->
+    
     <string name="hud_lock_cd">Lock HUD position</string>
     <string name="hud_unlock_cd">Unlock HUD position</string>
     <string name="hud_locked_badge">LOCKED</string>
@@ -666,7 +667,7 @@
     <string name="hud_pill_ram_fmt">RAM %1$d%%</string>
     <string name="hud_text_size_label">HUD TEXT SCALE</string>
 
-    <!-- Reflex Trainer: Gridshot Precision & Haptics -->
+    
     <string name="drill_gridshot_tab">Gridshot</string>
     <string name="drill_gridshot_label">Gridshot</string>
     <string name="gridshot_title">GRIDSHOT 30S</string>
@@ -683,7 +684,7 @@
     <string name="reflex_tab_reaction_short">Reaction</string>
     <string name="reflex_tab_blitz_short">Blitz</string>
 
-    <!-- Pre-Match Readiness & Multi-Region Ping Diagnostics -->
+    
     <string name="temp_short">TEMP</string>
     <string name="readiness_card_title">PRE-MATCH READINESS</string>
     <string name="readiness_grade_ready">READY TO PLAY</string>
@@ -715,7 +716,7 @@
     <string name="ping_region_asia_sg">SE Asia (Singapore)</string>
     <string name="insights_ping_diag_cta">RUN MULTI-REGION PING TEST</string>
 
-    <!-- Session Comparison & Match Notes -->
+    
     <string name="session_notes_title">MATCH NOTES &amp; CONDITIONS</string>
     <string name="session_notes_placeholder">Log setup notes (cooler, Wi-Fi band, graphics preset)…</string>
     <string name="session_notes_save">SAVE NOTES</string>
@@ -742,7 +743,7 @@
     <string name="session_compare_verdict_worse_fmt">%1$d pts lower stability than baseline</string>
     <string name="session_compare_verdict_even">Matched baseline overall stability</string>
 
-    <!-- Live In-Match HUD Alerts -->
+    
     <string name="hud_live_alerts_toggle">Live in-match alert banners</string>
     <string name="hud_live_alerts_desc">Flash warning banner and border in the floating HUD when temp, ping, or RAM crosses thresholds.</string>
     <string name="hud_ping_spike_alert">High ping spike alert</string>
@@ -753,7 +754,7 @@
     <string name="hud_preview_test_alert">TEST ALERT</string>
     <string name="hud_preview_normal">LIVE STATS</string>
 
-    <!-- Daily Reflex Warmup & Streak Tracking -->
+    
     <string name="warmup_daily_title">DAILY 3-DRILL WARMUP</string>
     <string name="warmup_progress_fmt">%1$d / %2$d drills done today</string>
     <string name="warmup_complete_grade_fmt">Complete • Warmup Grade %1$s</string>
@@ -765,7 +766,7 @@
     <string name="warmup_guided_step_fmt">Warmup Step %1$d/%2$d • %3$d done today</string>
     <string name="warmup_exit_guided_cd">Exit guided warmup</string>
 
-    <!-- Live Thermal Cooldown & Battery Drain Monitor -->
+    
     <string name="thermal_monitor_title">LIVE THERMAL &amp; BATTERY</string>
     <string name="thermal_trend_cooling">Cooling</string>
     <string name="thermal_trend_heating">Warming</string>
@@ -782,7 +783,7 @@
     <string name="thermal_cooldown_eta_fmt">Cooling toward 35°C in ~%1$d min at current rate.</string>
     <string name="thermal_drain_rate_fmt">Observed battery drain: ~%1$s%%/hr while playing.</string>
 
-    <!-- Shareable Match Scorecard PNG & Session Delete -->
+    
     <string name="share_scorecard_png">SHARE SCORECARD PNG</string>
     <string name="scorecard_share_title">Share Match Scorecard</string>
     <string name="scorecard_png_ready">Scorecard PNG ready to share</string>
@@ -793,7 +794,7 @@
     <string name="session_delete_confirm_body_fmt">Remove this recorded %1$s session and recalculate game stats? This cannot be undone.</string>
     <string name="session_delete_action">DELETE</string>
 
-    <!-- In-Match FPS Crosshair Overlay -->
+    
     <string name="crosshair_section_title">FPS CROSSHAIR OVERLAY</string>
     <string name="crosshair_section_desc">Show a non-touchable center reticle over games when the floating HUD is active.</string>
     <string name="crosshair_preview_live">LIVE PREVIEW</string>
@@ -815,7 +816,7 @@
     <string name="crosshair_thickness_label">Stroke thickness</string>
     <string name="crosshair_thickness_fmt">%1$sdp</string>
 
-    <!-- Dashboard Search, Sort & Favorites -->
+    
     <string name="search_games_cd">Search games</string>
     <string name="search_games_hint">Search title or tag…</string>
     <string name="no_games_search_fmt">No games match \"%1$s\".</string>
@@ -827,7 +828,7 @@
     <string name="favorite_game_cd">Star game as favorite</string>
     <string name="unfavorite_game_cd">Remove favorite star</string>
 
-    <!-- Quick Settings Tile & Home Screen Widget -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Game Mode ON</string>
     <string name="qs_tile_subtitle_off">Tap to boost</string>
@@ -842,7 +843,7 @@
     <string name="widget_btn_boost">Boost RAM</string>
     <string name="widget_btn_open">Open App</string>
 
-    <!-- Per-Game Crosshair Overrides -->
+    
     <string name="game_crosshair_title">PER-GAME CROSSHAIR</string>
     <string name="game_crosshair_custom_active">Custom override active for this game</string>
     <string name="game_crosshair_using_global">Using global HUD crosshair settings</string>
@@ -851,7 +852,7 @@
     <string name="game_crosshair_mode_on">Force On</string>
     <string name="game_crosshair_mode_off">Force Off</string>
 
-    <!-- HUD Break Reminder Timer -->
+    
     <string name="break_reminder_label">Break reminder timer</string>
     <string name="break_reminder_desc">Show a gentle rest reminder inside the floating HUD after continuous play.</string>
     <string name="break_reminder_off">OFF</string>
@@ -860,10 +861,10 @@
     <string name="hud_break_snooze">+10m</string>
     <string name="hud_break_dismiss_cd">Dismiss break reminder</string>
 
-    <!-- Dynamic Launcher Shortcuts -->
+    
     <string name="shortcut_launch_fmt">Launch %1$s</string>
 
-    <!-- Weekly Playtime Goals & Milestone Badges -->
+    
     <string name="goals_section_title">WEEKLY RECAP &amp; BADGES</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
     <string name="goals_hours_chip_fmt">%1$dh</string>
@@ -893,7 +894,7 @@
     <string name="badge_weekly_goal_title">Goal Crusher</string>
     <string name="badge_weekly_goal_desc">Hit weekly playtime target</string>
 
-    <!-- Cross-Game Sensitivity & cm/360 Converter -->
+    
     <string name="sens_converter_title">SENSITIVITY &amp; CM/360</string>
     <string name="sens_converter_subtitle">Match aim across FPS titles</string>
     <string name="sens_source_game_label">FROM GAME</string>
@@ -908,7 +909,7 @@
     <string name="sens_swap_games_cd">Swap source and target games</string>
     <string name="sens_invalid_hint">Enter positive sensitivity and DPI values.</string>
 
-    <!-- HUD Quick Controls Drawer (v1.7.0) -->
+    
     <string name="hud_quick_controls_cd">Toggle HUD quick controls</string>
     <string name="hud_quick_controls_title">QUICK CONTROLS</string>
     <string name="hud_qc_boost">Boost RAM</string>
@@ -921,12 +922,12 @@
     <string name="hud_qc_timer_toggle_cd">Start or pause round timer</string>
     <string name="hud_qc_timer_reset_cd">Reset round timer</string>
 
-    <!-- Weekly Recap PNG Share (v1.7.0) -->
+    
     <string name="goals_share_recap_cd">Share weekly recap PNG</string>
     <string name="goals_share_recap_title">Share Weekly Recap</string>
     <string name="recap_card_badge_title">WEEKLY RECAP</string>
 
-    <!-- Moving-Target Tracking Drill & Audio Cues (v1.7.0) -->
+    
     <string name="drill_tracking_tab">TRACK</string>
     <string name="drill_tracking_label">Target Tracking</string>
     <string name="reflex_audio_on_cd">Mute audio cues</string>
@@ -944,10 +945,10 @@
     <string name="trending_acc_up_fmt">Tracking +%1$s vs earlier runs</string>
     <string name="trending_acc_down_fmt">Tracking -%1$s vs earlier runs</string>
 
-    <!-- Live FPS & Frame-Pacing Jank Meter (v1.8.0) -->
+    
     <string name="hud_fps_jank_label">Live FPS &amp; Frame-Pacing Meter</string>
     <string name="hud_fps_label">FPS / FRAME</string>
-    <string name="hud_fps_value_fmt">%1$d FPS • %2$sms</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
     <string name="hud_pill_fps_fmt">%1$d FPS</string>
     <string name="hud_frame_pacing_title">FRAME PACING</string>
     <string name="hud_frame_jank_pct_fmt">JANK %1$d%%</string>
@@ -957,7 +958,7 @@
     <string name="hud_frame_stutter">STUTTER</string>
     <string name="session_fps_jank_fmt">Avg %1$d FPS (%2$d%% jank).</string>
 
-    <!-- Touch Polling-Rate & Deadzone Hardware Tester (v1.8.0) -->
+    
     <string name="touch_lab_title">TOUCH POLLING &amp; DEADZONE</string>
     <string name="touch_lab_subtitle">Measure touch Hz &amp; edge deadzone</string>
     <string name="touch_lab_open_cd">Toggle touch polling and deadzone tester</string>

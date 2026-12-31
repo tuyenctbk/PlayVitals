@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">仪表盘</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">主页</string>
     <string name="nav_tab_insights">分析</string>
     <string name="nav_tab_reflex">反应训练</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">立即恢复</string>
     <string name="restore_success_fmt">已恢复 %1$d 款游戏、%2$d 条新记录和 %3$d 条新反应成绩。</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">全部游戏</string>
     <string name="insights_avg_score">平均评分</string>
     <string name="insights_avg_ping">平均延迟</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">反应</string>
     <string name="reflex_tab_blitz_short">连击</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">温度</string>
     <string name="readiness_card_title">赛前就绪评估</string>
     <string name="readiness_grade_ready">状态就绪</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">移除这条 %1$s 记录并重新计算游戏统计？此操作无法撤销。</string>
     <string name="session_delete_action">删除</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">FPS 准星叠加</string>
     <string name="crosshair_section_desc">悬浮 HUD 开启时在游戏画面中央显示不拦截触控的准星。</string>
     <string name="crosshair_preview_live">实时预览</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">收藏游戏</string>
     <string name="unfavorite_game_cd">取消收藏</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">游戏模式已开启</string>
     <string name="qs_tile_subtitle_off">点击加速</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10分</string>
     <string name="hud_break_dismiss_cd">关闭休息提醒</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">启动 %1$s</string>
     <string name="goals_section_title">每周总结与徽章</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">互换来源与目标游戏</string>
     <string name="sens_invalid_hint">请输入正数灵敏度和 DPI。</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">切换 HUD 快捷控制</string>
     <string name="hud_quick_controls_title">快捷控制</string>
     <string name="hud_qc_boost">加速内存</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">FPS 准星</string>
     <string name="trending_acc_up_fmt">追踪精度较早期提升 %1$s</string>
     <string name="trending_acc_down_fmt">追踪精度较早期下降 %1$s</string>
+
+    
+    <string name="hud_fps_jank_label">实时 FPS 与帧时间抖动计</string>
+    <string name="hud_fps_label">FPS / 帧时间</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">帧生成稳定性</string>
+    <string name="hud_frame_jank_pct_fmt">掉帧率 %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">极致流畅</string>
+    <string name="hud_frame_minor_jank">轻微掉帧</string>
+    <string name="hud_frame_stutter">明显卡顿</string>
+    <string name="session_fps_jank_fmt">平均 %1$d FPS (卡顿率 %2$d%%)。</string>
+
+    
+    <string name="touch_lab_title">触控采样率与边缘盲区</string>
+    <string name="touch_lab_subtitle">测量触控 Hz 与四边盲区边距</string>
+    <string name="touch_lab_open_cd">开关触控采样与盲区测试器</string>
+    <string name="touch_lab_reset">重置</string>
+    <string name="touch_lab_pad_hint">快速画圆划动并划过四周边框</string>
+    <string name="touch_lab_pad_active">正在采样触控输入…</string>
+    <string name="touch_lab_live_hz">实时 HZ</string>
+    <string name="touch_lab_peak_hz">峰值 HZ</string>
+    <string name="touch_lab_interval_ms">时间间隔</string>
+    <string name="touch_lab_deadzone">边缘边距</string>
+    <string name="touch_lab_edge_reach_fmt">边缘触达 %1$d%% • %2$d 样本</string>
+    <string name="touch_lab_tier_standard">60Hz 标准</string>
+    <string name="touch_lab_tier_smooth">120Hz 顺滑</string>
+    <string name="touch_lab_tier_esports">240Hz+ 电竞</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">交互式触控采样率与边缘盲区测试板</string>
 </resources>

@@ -130,7 +130,7 @@
     <div class="container">
         <span class="badge">Google Play Policy &amp; Privacy Verified</span>
         <h1>Privacy Policy</h1>
-        <div class="subtitle">App Version: 1.7.0 | Effective Date: December 30, 2026 | Last Updated: December 30, 2026</div>
+        <div class="subtitle">App Version: 1.8.0 | Effective Date: December 30, 2026 | Last Updated: December 30, 2026</div>
 
         <p>Welcome to <strong>PlayVitals</strong> (the "Application"). We are committed to protecting and respecting your privacy. This Privacy Policy explains how information is processed when you use PlayVitals on Android phones, tablets, or Android TV devices.</p>
 
@@ -141,12 +141,14 @@
         <h3>A. Live Hardware &amp; Session Telemetry (Local Only by Default)</h3>
         <p>To render the floating HUD overlay, Quick Settings tile status, Home Screen widget, and post-session insights, the Application reads real-time on-device metrics:</p>
         <ul>
+            <li><strong>Live FPS &amp; Frame Pacing:</strong> Uses standard Android <code>Choreographer.FrameCallback</code> timings to calculate real frame intervals, FPS readout, and jank percentages locally during active sessions.</li>
+            <li><strong>Touch Polling &amp; Edge Deadzone:</strong> Samples genuine touch pointer motion timestamps and edge margins locally on the interactive test surface to measure digitizer polling rate (Hz) and screen coverage.</li>
             <li><strong>Memory (RAM):</strong> Displays available system RAM and supports optional background cache trimming via standard Android APIs.</li>
             <li><strong>Network Latency &amp; Jitter:</strong> Measures round-trip latency (ping) to diagnostic endpoints (including any custom host you explicitly enter) to show stability waveforms.</li>
             <li><strong>Battery Temperature, Drain &amp; Refresh Rate:</strong> Monitors thermal trends, Eco 60 Hz threshold alerts, and screen refresh rate (Hz).</li>
             <li><strong>User Preferences &amp; Utilities:</strong> Saves your HUD themes, customizable FPS crosshair settings, break reminder timer, weekly playtime goals, sensitivity converter inputs, and match notes/tags locally.</li>
         </ul>
-        <p><em>All live telemetry, session history, milestone badges, and reflex/tracking drill scores remain on your device unless you explicitly export them or enable cloud sync.</em></p>
+        <p><em>All live telemetry, frame pacing stats, session history, milestone badges, and reflex/tracking drill scores remain on your device unless you explicitly export them or enable cloud sync.</em></p>
 
         <h3>B. Installed Game Library &amp; Launcher Shortcuts</h3>
         <p>PlayVitals uses targeted Android package intent queries solely to populate your game shelf, pin dynamic launcher shortcuts for starred favorites, and apply per-game HUD, crosshair, and Game Mode profiles. Your app list is never uploaded or shared with third parties.</p>

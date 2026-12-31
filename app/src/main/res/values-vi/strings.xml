@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">BẢNG ĐIỀU KHIỂN</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">Trang chủ</string>
     <string name="nav_tab_insights">Phân tích</string>
     <string name="nav_tab_reflex">Phản xạ</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">KHÔI PHỤC NGAY</string>
     <string name="restore_success_fmt">Đã khôi phục %1$d game, %2$d phiên mới và %3$d điểm phản xạ mới.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">Tất cả game</string>
     <string name="insights_avg_score">ĐIỂM TB</string>
     <string name="insights_avg_ping">PING TB</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">Phản xạ</string>
     <string name="reflex_tab_blitz_short">Blitz</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">NHIỆT</string>
     <string name="readiness_card_title">SẴN SÀNG TRƯỚC TRẬN</string>
     <string name="readiness_grade_ready">SẴN SÀNG CHƠI</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">Gỡ phiên %1$s đã ghi và tính lại thống kê game? Không thể hoàn tác.</string>
     <string name="session_delete_action">XÓA</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">TÂM NGẮM FPS</string>
     <string name="crosshair_section_desc">Hiển thị tâm ngắm giữa màn hình không chặn cảm ứng khi HUD đang bật.</string>
     <string name="crosshair_preview_live">XEM TRƯỚC TRỰC TIẾP</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">Đánh dấu yêu thích</string>
     <string name="unfavorite_game_cd">Bỏ đánh dấu yêu thích</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Chế độ Game BẬT</string>
     <string name="qs_tile_subtitle_off">Chạm để tăng tốc</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10p</string>
     <string name="hud_break_dismiss_cd">Tắt nhắc nghỉ</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">Mở %1$s</string>
     <string name="goals_section_title">TỔNG KẾT TUẦN &amp; HUY HIỆU</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">Đổi chỗ hai game</string>
     <string name="sens_invalid_hint">Nhập độ nhạy và DPI dương.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">Bật/tắt điều khiển nhanh HUD</string>
     <string name="hud_quick_controls_title">ĐIỀU KHIỂN NHANH</string>
     <string name="hud_qc_boost">Tăng tốc RAM</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">Tâm ngắm FPS</string>
     <string name="trending_acc_up_fmt">Theo dõi +%1$s so với các lượt trước</string>
     <string name="trending_acc_down_fmt">Theo dõi -%1$s so với các lượt trước</string>
+
+    
+    <string name="hud_fps_jank_label">FPS trực tiếp &amp; bộ đo độ ổn định khung hình</string>
+    <string name="hud_fps_label">FPS / KHUNG HÌNH</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">ĐỘ ỔN ĐỊNH KHUNG HÌNH</string>
+    <string name="hud_frame_jank_pct_fmt">GIẬT KHUNG %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">MƯỢT MÀ</string>
+    <string name="hud_frame_minor_jank">GIẬT NHẸ</string>
+    <string name="hud_frame_stutter">KHỰA HÌNH</string>
+    <string name="session_fps_jank_fmt">TB %1$d FPS (%2$d%% giật khung).</string>
+
+    
+    <string name="touch_lab_title">TẦN SỐ CẢM ỨNG &amp; ĐIỂM CHẾT</string>
+    <string name="touch_lab_subtitle">Đo Hz cảm ứng &amp; khoảng chết ở cạnh viền</string>
+    <string name="touch_lab_open_cd">Bật/tắt kiểm tra cảm ứng và điểm chết</string>
+    <string name="touch_lab_reset">ĐẶT LẠI</string>
+    <string name="touch_lab_pad_hint">Vuốt tròn nhanh và lướt qua cả 4 cạnh</string>
+    <string name="touch_lab_pad_active">ĐANG LẤY MẪU CẢM ỨNG…</string>
+    <string name="touch_lab_live_hz">HZ HIỆN TẠI</string>
+    <string name="touch_lab_peak_hz">HZ ĐỈNH</string>
+    <string name="touch_lab_interval_ms">KHOẢNG CÁCH</string>
+    <string name="touch_lab_deadzone">LỀ CẠNH VIỀN</string>
+    <string name="touch_lab_edge_reach_fmt">Bao phủ cạnh %1$d%% • %2$d mẫu</string>
+    <string name="touch_lab_tier_standard">60Hz Tiêu chuẩn</string>
+    <string name="touch_lab_tier_smooth">120Hz Mượt mà</string>
+    <string name="touch_lab_tier_esports">240Hz+ Pro</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Bề mặt kiểm tra tương tác tần số lấy mẫu cảm ứng và điểm chết</string>
 </resources>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">OVERSIGT</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">Hjem</string>
     <string name="nav_tab_insights">Indsigt</string>
     <string name="nav_tab_reflex">Refleks</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">GENDAN NU</string>
     <string name="restore_success_fmt">Gendannede %1$d spil, %2$d nye sessioner og %3$d nye refleksscorer.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">Alle spil</string>
     <string name="insights_avg_score">GNS. SCORE</string>
     <string name="insights_avg_ping">GNS. PING</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">Reaktion</string>
     <string name="reflex_tab_blitz_short">Blitz</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">TEMP</string>
     <string name="readiness_card_title">KLARGØRING FØR KAMP</string>
     <string name="readiness_grade_ready">KLAR TIL SPIL</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">Fjern denne %1$s-session og genberegn spilstatistik? Dette kan ikke fortrydes.</string>
     <string name="session_delete_action">SLET</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">FPS-SIGTEKORN</string>
     <string name="crosshair_section_desc">Vis et berøringsfrit midtersigtekorn over spil, når HUD er aktiv.</string>
     <string name="crosshair_preview_live">LIVE FORHÅNDSVISNING</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">Markér som favorit</string>
     <string name="unfavorite_game_cd">Fjern favoritstjerne</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Spiltilstand TIL</string>
     <string name="qs_tile_subtitle_off">Tryk for boost</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10m</string>
     <string name="hud_break_dismiss_cd">Afvis pausepåmindelse</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">Start %1$s</string>
     <string name="goals_section_title">UGENTLIG OVERSIGT &amp; BADGES</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">Byt kilde- og målspil</string>
     <string name="sens_invalid_hint">Indtast positive værdier for følsomhed og DPI.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">Skift HUD-genvejskontrol</string>
     <string name="hud_quick_controls_title">HURTIGKONTROL</string>
     <string name="hud_qc_boost">Boost RAM</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">FPS-sigtekors</string>
     <string name="trending_acc_up_fmt">Sporing +%1$s vs. tidligere forsøg</string>
     <string name="trending_acc_down_fmt">Sporing -%1$s vs. tidligere forsøg</string>
+
+    
+    <string name="hud_fps_jank_label">Live FPS og frame pacing-måler</string>
+    <string name="hud_fps_label">FPS / FRAME</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">FRAME PACING</string>
+    <string name="hud_frame_jank_pct_fmt">JANK %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">FLYDENDE</string>
+    <string name="hud_frame_minor_jank">LIDT JANK</string>
+    <string name="hud_frame_stutter">HAKKEN</string>
+    <string name="session_fps_jank_fmt">Gns. %1$d FPS (%2$d%% jank).</string>
+
+    
+    <string name="touch_lab_title">BERØRINGSOPDATERING &amp; DØDZONE</string>
+    <string name="touch_lab_subtitle">Mål touch-Hz og kant-dødzone</string>
+    <string name="touch_lab_open_cd">Slå berørings- og dødzone-tester til/fra</string>
+    <string name="touch_lab_reset">NULSTIL</string>
+    <string name="touch_lab_pad_hint">Stryg hurtigt i cirkler og rør alle 4 kanter</string>
+    <string name="touch_lab_pad_active">SAMPLER BERØRINGSINPUT…</string>
+    <string name="touch_lab_live_hz">LIVE HZ</string>
+    <string name="touch_lab_peak_hz">MAKS HZ</string>
+    <string name="touch_lab_interval_ms">INTERVAL</string>
+    <string name="touch_lab_deadzone">KANTMARGIN</string>
+    <string name="touch_lab_edge_reach_fmt">Kant dækning %1$d%% • %2$d målinger</string>
+    <string name="touch_lab_tier_standard">60Hz Standard</string>
+    <string name="touch_lab_tier_smooth">120Hz Flydende</string>
+    <string name="touch_lab_tier_esports">240Hz+ Pro</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Interaktiv testoverflade til berøringsfrekvens og kantdødzone</string>
 </resources>

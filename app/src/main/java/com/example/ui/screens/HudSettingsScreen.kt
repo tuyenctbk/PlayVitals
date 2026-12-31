@@ -86,6 +86,7 @@ fun HudSettingsScreen(
     val pendingRestoreBundle by viewModel.pendingRestoreBundle.collectAsStateWithLifecycle()
     val isBackupBusy by viewModel.isBackupBusy.collectAsStateWithLifecycle()
     val aiConfig by viewModel.aiEngineConfig.collectAsStateWithLifecycle()
+    val framePacingSnapshot by viewModel.framePacingSnapshot.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
     var hasOverlayPermission by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
@@ -624,6 +625,11 @@ fun HudSettingsScreen(
                     title = stringResource(R.string.screen_refresh_rate_label),
                     checked = hudSettings.showScreenRefreshRate,
                     onCheckedChange = { viewModel.updateHudSettings { s -> s.copy(showScreenRefreshRate = it) } }
+                )
+                HudReadingCheckbox(
+                    title = stringResource(R.string.hud_fps_jank_label),
+                    checked = hudSettings.showFpsMeter,
+                    onCheckedChange = { viewModel.updateHudSettings { s -> s.copy(showFpsMeter = it) } }
                 )
             }
         }
@@ -1211,6 +1217,7 @@ fun HudSettingsScreen(
                         isLocked = previewLocked,
                         isEcoLimiterActive = ecoActive,
                         hudSettings = hudSettings,
+                        framePacingSnapshot = framePacingSnapshot,
                         onToggleMinimize = { previewMinimized = !previewMinimized },
                         onToggleLock = { previewLocked = !previewLocked },
                         onFinish = {

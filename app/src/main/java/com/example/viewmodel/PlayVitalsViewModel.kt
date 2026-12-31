@@ -220,6 +220,11 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     private val _hudSettings = MutableStateFlow(HudSettings())
     val hudSettings: StateFlow<HudSettings> = _hudSettings.asStateFlow()
 
+    // Live FPS Counter & Frame-Pacing Telemetry (v1.8.0)
+    private val _framePacingSnapshot = MutableStateFlow(com.example.system.FramePacingSnapshot())
+    val framePacingSnapshot: StateFlow<com.example.system.FramePacingSnapshot> = _framePacingSnapshot.asStateFlow()
+    private var framePacingMonitor: com.example.system.FramePacingMonitor? = null
+
     // Starred Favorite Games (persisted in library_prefs to preserve Room schema compatibility)
     private val _favoritePackages = MutableStateFlow<Set<String>>(emptySet())
     val favoritePackages: StateFlow<Set<String>> = _favoritePackages.asStateFlow()
@@ -413,7 +418,17 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         performBackgroundGameScan()
         startDynamicShortcutSync()
         startLiveStatsPolling()
+        startFramePacingMonitor()
         computeGfxRecommendations()
+    }
+
+    private fun startFramePacingMonitor() {
+        framePacingMonitor?.stop()
+        framePacingMonitor = com.example.system.FramePacingMonitor(
+            targetRefreshHzProvider = { _liveStats.value.screenRefreshRateHz.takeIf { it > 0 } ?: 60 },
+            onSnapshotUpdated = { snapshot -> _framePacingSnapshot.value = snapshot }
+        )
+        framePacingMonitor?.start()
     }
 
     private fun checkInitialOnboardingAndPrompts() {
@@ -554,6 +569,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             showScreenRefreshRate = prefs.getBoolean("show_refresh_rate", true),
             showBatteryTemp = prefs.getBoolean("show_battery_temp", true),
             showBatteryLevel = prefs.getBoolean("show_battery_level", true),
+            showFpsMeter = prefs.getBoolean("show_fps_meter", true),
             backgroundOpacity = prefs.getFloat("bg_opacity", 0.85f),
             textSizeScale = prefs.getFloat("text_size_scale", 1.0f),
             warnLowRamThreshold = prefs.getInt("warn_low_ram", 15),
@@ -586,6 +602,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
             .putBoolean("show_refresh_rate", settings.showScreenRefreshRate)
             .putBoolean("show_battery_temp", settings.showBatteryTemp)
             .putBoolean("show_battery_level", settings.showBatteryLevel)
+            .putBoolean("show_fps_meter", settings.showFpsMeter)
             .putFloat("bg_opacity", settings.backgroundOpacity)
             .putFloat("text_size_scale", settings.textSizeScale)
             .putInt("warn_low_ram", settings.warnLowRamThreshold)
@@ -1932,6 +1949,8 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
 
     override fun onCleared() {
         super.onCleared()
+        framePacingMonitor?.stop()
+        framePacingMonitor = null
         reflexAudioFeedback.release()
     }
 

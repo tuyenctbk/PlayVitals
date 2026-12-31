@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">PANO</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">Ana Sayfa</string>
     <string name="nav_tab_insights">Analiz</string>
     <string name="nav_tab_reflex">Refleks</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">ŞİMDİ YÜKLE</string>
     <string name="restore_success_fmt">%1$d oyun, %2$d yeni oturum ve %3$d yeni refleks skoru geri yüklendi.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">Tüm Oyunlar</string>
     <string name="insights_avg_score">ORT. PUAN</string>
     <string name="insights_avg_ping">ORT. PİNG</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">Tepki</string>
     <string name="reflex_tab_blitz_short">Blitz</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">ISI</string>
     <string name="readiness_card_title">MAÇ ÖNCESİ HAZIRLIK</string>
     <string name="readiness_grade_ready">OYUNA HAZIR</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">Bu %1$s oturumu kaldırılıp oyun istatistikleri yeniden hesaplansın mı?</string>
     <string name="session_delete_action">SİL</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">FPS NİŞANGAH</string>
     <string name="crosshair_section_desc">HUD etkinken oyunların üzerinde dokunmayı engellemeyen orta nişangah göster.</string>
     <string name="crosshair_preview_live">CANLI ÖNİZLEME</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">Favorilere ekle</string>
     <string name="unfavorite_game_cd">Favorilerden çıkar</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Oyun Modu AÇIK</string>
     <string name="qs_tile_subtitle_off">Hızlandırmak için dokun</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10dk</string>
     <string name="hud_break_dismiss_cd">Mola uyarısını kapat</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">%1$s başlat</string>
     <string name="goals_section_title">HAFTALIK ÖZET &amp; ROZETLER</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">Oyunları değiştir</string>
     <string name="sens_invalid_hint">Pozitif hassasiyet ve DPI değerleri girin.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">HUD hızlı kontrollerini aç/kapat</string>
     <string name="hud_quick_controls_title">HIZLI KONTROLLER</string>
     <string name="hud_qc_boost">RAM Hızlandır</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">FPS nişangah imleci</string>
     <string name="trending_acc_up_fmt">Öncekilere göre takip +%1$s</string>
     <string name="trending_acc_down_fmt">Öncekilere göre takip -%1$s</string>
+
+    
+    <string name="hud_fps_jank_label">Canlı FPS ve kare zamanlama ölçer</string>
+    <string name="hud_fps_label">FPS / KARE</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">KARE ZAMANLAMA</string>
+    <string name="hud_frame_jank_pct_fmt">JANK %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">AKICI</string>
+    <string name="hud_frame_minor_jank">HAFİF JANK</string>
+    <string name="hud_frame_stutter">TAKILMA</string>
+    <string name="session_fps_jank_fmt">Ort. %1$d FPS (%%%2$d jank).</string>
+
+    
+    <string name="touch_lab_title">DOKUNMA HIZI VE ÖLÜ BÖLGE</string>
+    <string name="touch_lab_subtitle">Dokunma Hz ve kenar ölü bölgesini ölçün</string>
+    <string name="touch_lab_open_cd">Dokunma hızı ve ölü bölge testini aç/kapat</string>
+    <string name="touch_lab_reset">SIFIRLA</string>
+    <string name="touch_lab_pad_hint">Hızlıca daireler çizin ve 4 kenara da dokunun</string>
+    <string name="touch_lab_pad_active">DOKUNMA GİRİŞİ ÖRNEKLENİYOR…</string>
+    <string name="touch_lab_live_hz">CANLI HZ</string>
+    <string name="touch_lab_peak_hz">ZİRVE HZ</string>
+    <string name="touch_lab_interval_ms">ARALIK</string>
+    <string name="touch_lab_deadzone">KENAR PAYI</string>
+    <string name="touch_lab_edge_reach_fmt">Kenar kapsama %%%1$d • %2$d örnek</string>
+    <string name="touch_lab_tier_standard">60Hz Standart</string>
+    <string name="touch_lab_tier_smooth">120Hz Akıcı</string>
+    <string name="touch_lab_tier_esports">240Hz+ Pro</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Etkileşimli dokunma hızı ve kenar ölü bölge test alanı</string>
 </resources>

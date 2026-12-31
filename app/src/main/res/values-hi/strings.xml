@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">डैशबोर्ड</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">होम</string>
     <string name="nav_tab_insights">इनसाइट्स</string>
     <string name="nav_tab_reflex">रिफ्लेक्स</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">अभी पुनर्स्थापित करें</string>
     <string name="restore_success_fmt">%1$d गेम्स, %2$d नए सत्र और %3$d नए रिफ्लेक्स स्कोर पुनर्स्थापित हुए।</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">सभी गेम</string>
     <string name="insights_avg_score">औसत स्कोर</string>
     <string name="insights_avg_ping">औसत पिंग</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">प्रतिक्रिया</string>
     <string name="reflex_tab_blitz_short">ब्लिट्ज़</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">तापमान</string>
     <string name="readiness_card_title">प्री-मैच तैयारी</string>
     <string name="readiness_grade_ready">खेलने के लिए तैयार</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">यह %1$s सेशन हटाकर गेम आँकड़े फिर से गणना करें? यह वापस नहीं होगा।</string>
     <string name="session_delete_action">हटाएँ</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">FPS क्रॉसहेयर ओवरले</string>
     <string name="crosshair_section_desc">फ़्लोटिंग HUD चालू होने पर गेम के ऊपर नॉन-टच सेंटर रेटिकल दिखाएँ।</string>
     <string name="crosshair_preview_live">लाइव प्रीव्यू</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">पसंदीदा के रूप में स्टार करें</string>
     <string name="unfavorite_game_cd">पसंदीदा स्टार हटाएँ</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">गेम मोड चालू</string>
     <string name="qs_tile_subtitle_off">बूस्ट करने के लिए टैप करें</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10m</string>
     <string name="hud_break_dismiss_cd">ब्रेक रिमाइंडर हटाएँ</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">%1$s चलाएँ</string>
     <string name="goals_section_title">साप्ताहिक सारांश और बैज</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">गेम्स की अदला-बदली करें</string>
     <string name="sens_invalid_hint">सकारात्मक सेंसिटिविटी और DPI दर्ज करें।</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">HUD त्वरित नियंत्रण टॉगल करें</string>
     <string name="hud_quick_controls_title">त्वरित नियंत्रण</string>
     <string name="hud_qc_boost">RAM बूस्ट</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">FPS क्रॉसहेयर रेटिकल</string>
     <string name="trending_acc_up_fmt">पिछले प्रयासों की तुलना में +%1$s ट्रैकिंग</string>
     <string name="trending_acc_down_fmt">पिछले प्रयासों की तुलना में -%1$s ट्रैकिंग</string>
+
+    
+    <string name="hud_fps_jank_label">लाइव FPS और फ्रेम पेसिंग मीटर</string>
+    <string name="hud_fps_label">FPS / फ्रेम</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">फ्रेम पेसिंग</string>
+    <string name="hud_frame_jank_pct_fmt">लैग %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$s ms</string>
+    <string name="hud_frame_smooth">स्मूथ</string>
+    <string name="hud_frame_minor_jank">हल्का लैग</string>
+    <string name="hud_frame_stutter">स्टटरिंग</string>
+    <string name="session_fps_jank_fmt">औसत %1$d FPS (%2$d%% लैग)।</string>
+
+    
+    <string name="touch_lab_title">टच पोलिंग और डेडज़ोन</string>
+    <string name="touch_lab_subtitle">टच Hz और किनारों का डेडज़ोन मापें</string>
+    <string name="touch_lab_open_cd">टच पोलिंग और डेडज़ोन परीक्षक टॉगल करें</string>
+    <string name="touch_lab_reset">रीसेट</string>
+    <string name="touch_lab_pad_hint">तेज़ी से गोल स्वाइप करें और चारों किनारों को छुएं</string>
+    <string name="touch_lab_pad_active">टच इनपुट सैंपल हो रहा है…</string>
+    <string name="touch_lab_live_hz">लाइव HZ</string>
+    <string name="touch_lab_peak_hz">पीक HZ</string>
+    <string name="touch_lab_interval_ms">अंतराल</string>
+    <string name="touch_lab_deadzone">किनारे का मार्जिन</string>
+    <string name="touch_lab_edge_reach_fmt">किनारा कवरेज %1$d%% • %2$d सैंपल</string>
+    <string name="touch_lab_tier_standard">60Hz मानक</string>
+    <string name="touch_lab_tier_smooth">120Hz स्मूथ</string>
+    <string name="touch_lab_tier_esports">240Hz+ प्रो</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">इंटरैक्टिव टच पोलिंग रेट और डेडज़ोन परीक्षण सतह</string>
 </resources>

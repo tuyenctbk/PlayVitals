@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">PlayVitals</string>
     <string name="nav_dashboard">ΠΙΝΑΚΑΣ ΕΛΕΓΧΟΥ</string>
@@ -560,7 +560,7 @@
     <string name="tag_fps">FPS</string>
     <string name="tag_rpg">RPG</string>
 
-    <!-- Adaptive Navigation, Per-Game Presets & Local Backup/Restore -->
+    
     <string name="nav_tab_home">Αρχική</string>
     <string name="nav_tab_insights">Στατιστικά</string>
     <string name="nav_tab_reflex">Αντανακλαστικά</string>
@@ -602,7 +602,7 @@
     <string name="btn_restore_now">ΕΠΑΝΑΦΟΡΑ ΤΩΡΑ</string>
     <string name="restore_success_fmt">Επαναφέρθηκαν %1$d παιχνίδια, %2$d νέες συνεδρίες και %3$d νέα σκορ.</string>
 
-    <!-- Insights Analytics, HUD Pill/Lock & Gridshot -->
+    
     <string name="insights_filter_all_games">Όλα τα παιχνίδια</string>
     <string name="insights_avg_score">Μ.Ο. ΒΑΘΜ.</string>
     <string name="insights_avg_ping">Μ.Ο. PING</string>
@@ -642,7 +642,7 @@
     <string name="reflex_tab_reaction_short">Αντίδραση</string>
     <string name="reflex_tab_blitz_short">Blitz</string>
 
-    <!-- Pre-Match Readiness, Ping Diagnostics, Session Comparison & Live HUD Alerts -->
+    
     <string name="temp_short">ΘΕΡΜ.</string>
     <string name="readiness_card_title">ΕΤΟΙΜΟΤΗΤΑ ΠΡΙΝ ΤΟΝ ΑΓΩΝΑ</string>
     <string name="readiness_grade_ready">ΕΤΟΙΜΟ ΓΙΑ ΠΑΙΧΝΙΔΙ</string>
@@ -743,7 +743,7 @@
     <string name="session_delete_confirm_body_fmt">Να αφαιρεθεί αυτή η συνεδρία %1$s και να υπολογιστούν ξανά τα στατιστικά;</string>
     <string name="session_delete_action">ΔΙΑΓΡΑΦΗ</string>
 
-    <!-- In-Match FPS Crosshair Overlay & Dashboard Search/Sort -->
+    
     <string name="crosshair_section_title">ΣΤΑΥΡΟΝΗΜΑ FPS</string>
     <string name="crosshair_section_desc">Εμφάνιση κεντρικού σταυρονήματος χωρίς αφή πάνω από παιχνίδια όταν είναι ενεργό το HUD.</string>
     <string name="crosshair_preview_live">ΖΩΝΤΑΝΗ ΠΡΟΕΠΙΣΚΟΠΗΣΗ</string>
@@ -775,7 +775,7 @@
     <string name="favorite_game_cd">Προσθήκη στα αγαπημένα</string>
     <string name="unfavorite_game_cd">Αφαίρεση από αγαπημένα</string>
 
-    <!-- Release 1.5.0: Quick Settings, Widget, Per-Game Crosshair & Break Reminder -->
+    
     <string name="qs_tile_label">PlayVitals</string>
     <string name="qs_tile_subtitle_on">Λειτουργία παιχνιδιού ΕΝΕΡΓΗ</string>
     <string name="qs_tile_subtitle_off">Πατήστε για boost</string>
@@ -804,7 +804,7 @@
     <string name="hud_break_snooze">+10λ</string>
     <string name="hud_break_dismiss_cd">Απόρριψη υπενθύμισης</string>
 
-    <!-- Release 1.6.0: Goals, Badges, Sensitivity Converter & Shortcuts -->
+    
     <string name="shortcut_launch_fmt">Εκκίνηση %1$s</string>
     <string name="goals_section_title">ΕΒΔΟΜΑΔΙΑΙΑ ΣΥΝΟΨΗ &amp; ΣΗΜΑΤΑ</string>
     <string name="goals_progress_fmt">%1$s / %2$s</string>
@@ -848,7 +848,7 @@
     <string name="sens_swap_games_cd">Εναλλαγή παιχνιδιών</string>
     <string name="sens_invalid_hint">Εισαγάγετε θετική ευαισθησία και DPI.</string>
 
-    <!-- Release 1.7.0 -->
+    
     <string name="hud_quick_controls_cd">Εναλλαγή γρήγορων χειριστηρίων HUD</string>
     <string name="hud_quick_controls_title">ΓΡΗΓΟΡΟΣ ΕΛΕΓΧΟΣ</string>
     <string name="hud_qc_boost">Ενίσχυση RAM</string>
@@ -879,4 +879,37 @@
     <string name="crosshair_reticle_cd">Στόχαστρο FPS</string>
     <string name="trending_acc_up_fmt">Παρακολούθηση +%1$s έναντι προηγούμενων</string>
     <string name="trending_acc_down_fmt">Παρακολούθηση -%1$s έναντι προηγούμενων</string>
+
+    
+    <string name="hud_fps_jank_label">Ζωντανό FPS και μετρητής frame pacing</string>
+    <string name="hud_fps_label">FPS / ΚΑΡΕ</string>
+    <string name="hud_fps_value_fmt">%1$d FPS • %2$s ms</string>
+    <string name="hud_pill_fps_fmt">%1$d FPS</string>
+    <string name="hud_frame_pacing_title">FRAME PACING</string>
+    <string name="hud_frame_jank_pct_fmt">ΚΟΛΛΗΜΑΤΑ %1$d%%</string>
+    <string name="hud_frame_p95_fmt">P95 %1$sms</string>
+    <string name="hud_frame_smooth">ΟΜΑΛΟ</string>
+    <string name="hud_frame_minor_jank">ΕΛΑΦΡΥ JANK</string>
+    <string name="hud_frame_stutter">ΚΟΛΛΗΜΑΤΑ</string>
+    <string name="session_fps_jank_fmt">Μ.Ο. %1$d FPS (%2$d%% κολλήματα).</string>
+
+    
+    <string name="touch_lab_title">ΡΥΘΜΟΣ ΑΦΗΣ &amp; ΝΕΚΡΗ ΖΩΝΗ</string>
+    <string name="touch_lab_subtitle">Μέτρηση Hz αφής και νεκρής ζώνης άκρων</string>
+    <string name="touch_lab_open_cd">Εναλλαγή δοκιμαστή αφής και νεκρής ζώνης</string>
+    <string name="touch_lab_reset">ΕΠΑΝΑΦΟΡΑ</string>
+    <string name="touch_lab_pad_hint">Σύρετε γρήγορα σε κύκλους και αγγίξτε και τα 4 άκρα</string>
+    <string name="touch_lab_pad_active">ΔΕΙΓΜΑΤΟΛΗΨΙΑ ΑΦΗΣ…</string>
+    <string name="touch_lab_live_hz">ΖΩΝΤΑΝΑ HZ</string>
+    <string name="touch_lab_peak_hz">ΚΟΡΥΦΑΙΑ HZ</string>
+    <string name="touch_lab_interval_ms">ΔΙΑΣΤΗΜΑ</string>
+    <string name="touch_lab_deadzone">ΠΕΡΙΘΩΡΙΟ ΑΚΡΟΥ</string>
+    <string name="touch_lab_edge_reach_fmt">Κάλυψη άκρων %1$d%% • %2$d δείγματα</string>
+    <string name="touch_lab_tier_standard">60Hz Τυπικό</string>
+    <string name="touch_lab_tier_smooth">120Hz Ομαλό</string>
+    <string name="touch_lab_tier_esports">240Hz+ Pro</string>
+    <string name="touch_lab_hz_fmt">%1$d Hz</string>
+    <string name="touch_lab_ms_fmt">%1$s ms</string>
+    <string name="touch_lab_dp_fmt">%1$s dp</string>
+    <string name="touch_lab_pad_cd">Διαδραστική επιφάνεια δοκιμής ρυθμού αφής και νεκρής ζώνης άκρων</string>
 </resources>

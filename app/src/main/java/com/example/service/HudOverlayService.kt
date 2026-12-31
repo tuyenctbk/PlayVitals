@@ -124,7 +124,7 @@ class HudOverlayService : Service() {
     private var gameModeManager: GameModeManager? = null
     private var overlayLayoutParams: WindowManager.LayoutParams? = null
     private val hudPrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key != null && (key.startsWith("crosshair_") || key == "bg_opacity" || key == "text_size_scale" || key == "visual_style" || key == "live_hud_alerts_enabled" || key == "break_reminder_minutes")) {
+        if (key != null && (key.startsWith("crosshair_") || key == "bg_opacity" || key == "text_size_scale" || key == "visual_style" || key == "live_hud_alerts_enabled" || key == "break_reminder_minutes" || key == "show_fps_meter")) {
             serviceScope.launch {
                 loadSavedHudSettings()
                 _currentHudSettings.value = GameCrosshairOverrides.resolve(_currentHudSettings.value, activeCrosshairOverride)
@@ -141,6 +141,11 @@ class HudOverlayService : Service() {
     private var perGameKeepScreenAwake: Boolean? = null
     private var restoreDndOnDestroy: Boolean = false
     private var activeCrosshairOverride: GameCrosshairOverride? = null
+
+    private var framePacingMonitor: com.example.system.FramePacingMonitor? = null
+    private val _framePacingSnapshot = mutableStateOf(com.example.system.FramePacingSnapshot())
+    private val sessionFpsSamples = mutableListOf<Int>()
+    private val sessionJankSamples = mutableListOf<Int>()
 
     private val _freeRamPercent = mutableStateOf(0)
     private val _freeRamGb = mutableStateOf("--")
@@ -196,6 +201,8 @@ class HudOverlayService : Service() {
         hasRecordedRamSample = false
         isFinishingSession = false
         sessionPingSamples.clear()
+        sessionFpsSamples.clear()
+        sessionJankSamples.clear()
 
         loadSavedHudSettings()
         applyPerGameProfileExtras(intent)
@@ -219,8 +226,24 @@ class HudOverlayService : Service() {
         showOverlayWindow()
         updateCrosshairWindow()
         startStatsPolling()
+        startFramePacingMonitor()
 
         return START_NOT_STICKY
+    }
+
+    private fun startFramePacingMonitor() {
+        framePacingMonitor?.stop()
+        framePacingMonitor = com.example.system.FramePacingMonitor(
+            targetRefreshHzProvider = { _refreshRateHz.value.takeIf { it > 0 } ?: 60 },
+            onSnapshotUpdated = { snapshot ->
+                _framePacingSnapshot.value = snapshot
+                if (snapshot.fps > 0) {
+                    sessionFpsSamples.add(snapshot.fps)
+                    sessionJankSamples.add(snapshot.jankPercent)
+                }
+            }
+        )
+        framePacingMonitor?.start()
     }
 
     private fun applyPerGameProfileExtras(intent: Intent?) {
@@ -301,6 +324,7 @@ class HudOverlayService : Service() {
             showScreenRefreshRate = prefs.getBoolean("show_refresh_rate", true),
             showBatteryTemp = prefs.getBoolean("show_battery_temp", true),
             showBatteryLevel = prefs.getBoolean("show_battery_level", true),
+            showFpsMeter = prefs.getBoolean("show_fps_meter", true),
             backgroundOpacity = prefs.getFloat("bg_opacity", 0.85f),
             textSizeScale = prefs.getFloat("text_size_scale", 1.0f),
             warnLowRamThreshold = prefs.getInt("warn_low_ram", 15),
@@ -540,6 +564,7 @@ class HudOverlayService : Service() {
                     isEcoLimiterActive = _isEcoLimiterActive.value,
                     activePreset = _activeProfilePreset.value,
                     hudSettings = _currentHudSettings.value,
+                    framePacingSnapshot = _framePacingSnapshot.value,
                     isQuickControlsExpanded = _isQuickControlsExpanded.value,
                     isQuickDndActive = _isQuickDndActive.value,
                     quickBoostStatus = _quickBoostStatus.value,
@@ -719,6 +744,7 @@ class HudOverlayService : Service() {
         if (isFinishingSession) return
         isFinishingSession = true
         pollingJob?.cancel()
+        framePacingMonitor?.stop()
         serviceScope.launch {
             val duration = System.currentTimeMillis() - sessionStartTime
             val durationSafe = duration.coerceAtLeast(1000L)
@@ -738,6 +764,8 @@ class HudOverlayService : Service() {
 
             val minRam = if (hasRecordedRamSample) _minRamPercent.value else _freeRamPercent.value
             val peakTemp = maxOf(_peakTempC.value, _batteryTempC.value)
+            val avgFps = if (sessionFpsSamples.isNotEmpty()) sessionFpsSamples.average().roundToInt() else 0
+            val avgJank = if (sessionJankSamples.isNotEmpty()) sessionJankSamples.average().roundToInt() else 0
 
             val pingScore = if (avgLatency <= 0) 0 else (100 - (avgLatency - 20) * 0.45 - jitter * 0.5).roundToInt().coerceIn(20, 100)
             val memoryScore = (minRam * 1.8).roundToInt().coerceIn(25, 100)
@@ -759,6 +787,10 @@ class HudOverlayService : Service() {
                     peakTemp <= 0f -> append(getString(R.string.session_temp_na))
                     peakTemp <= 35f -> append(getString(R.string.session_temp_cool))
                     else -> append(getString(R.string.session_temp_warm))
+                }
+                if (avgFps > 0) {
+                    append(" ")
+                    append(getString(R.string.session_fps_jank_fmt, avgFps, avgJank))
                 }
             }
 
@@ -810,6 +842,8 @@ class HudOverlayService : Service() {
             gameModeManager?.restoreDoNotDisturb()
         }
         pollingJob?.cancel()
+        framePacingMonitor?.stop()
+        framePacingMonitor = null
         serviceScope.cancel()
         removeCrosshairWindow()
         serviceLifecycleOwner?.onDestroy()
@@ -887,6 +921,7 @@ fun HudOverlayContent(
     isEcoLimiterActive: Boolean = false,
     activePreset: GameProfilePreset = GameProfilePreset.GLOBAL_DEFAULT,
     hudSettings: HudSettings = HudSettings(),
+    framePacingSnapshot: com.example.system.FramePacingSnapshot = com.example.system.FramePacingSnapshot(),
     isQuickControlsExpanded: Boolean = false,
     isQuickDndActive: Boolean = false,
     quickBoostStatus: String? = null,
@@ -1097,6 +1132,21 @@ fun HudOverlayContent(
                     Text(
                         text = stringResource(R.string.hud_pill_ram_fmt, freeRamPercent),
                         color = if (isLowRam) WarningAmber else accentColor,
+                        fontFamily = TelemetryMonoFontFamily,
+                        fontSize = (10f * textScale).sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                }
+
+                if (hudSettings.showFpsMeter && framePacingSnapshot.fps > 0) {
+                    Text(
+                        text = stringResource(R.string.hud_pill_fps_fmt, framePacingSnapshot.fps),
+                        color = when (framePacingSnapshot.grade) {
+                            com.example.system.FrameStabilityGrade.SMOOTH -> NeonGreen
+                            com.example.system.FrameStabilityGrade.MINOR_JANK -> WarningAmber
+                            com.example.system.FrameStabilityGrade.STUTTERING -> CriticalRed
+                        },
                         fontFamily = TelemetryMonoFontFamily,
                         fontSize = (10f * textScale).sp,
                         fontWeight = FontWeight.Bold,
@@ -1467,7 +1517,38 @@ fun HudOverlayContent(
                                     textScale = textScale
                                 )
                             }
+                            if (hudSettings.showFpsMeter) {
+                                val fpsVal = if (framePacingSnapshot.fps > 0) {
+                                    stringResource(
+                                        R.string.hud_fps_value_fmt,
+                                        framePacingSnapshot.fps,
+                                        String.format(Locale.getDefault(), "%.1f", framePacingSnapshot.avgFrameTimeMs)
+                                    )
+                                } else {
+                                    unavailableText
+                                }
+                                val fpsColor = when (framePacingSnapshot.grade) {
+                                    com.example.system.FrameStabilityGrade.SMOOTH -> NeonGreen
+                                    com.example.system.FrameStabilityGrade.MINOR_JANK -> WarningAmber
+                                    com.example.system.FrameStabilityGrade.STUTTERING -> CriticalRed
+                                }
+                                HudMetricRow(
+                                    label = stringResource(R.string.hud_fps_label),
+                                    value = fpsVal,
+                                    valueColor = if (framePacingSnapshot.fps > 0) fpsColor else Color.White,
+                                    textScale = textScale
+                                )
+                            }
                         }
+                    }
+
+                    if (hudSettings.showFpsMeter) {
+                        Spacer(modifier = Modifier.height(7.dp))
+                        HudFramePacingBar(
+                            snapshot = framePacingSnapshot,
+                            textScale = textScale,
+                            accentColor = accentColor
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -1851,5 +1932,107 @@ private fun HudMetricRow(
             fontWeight = FontWeight.SemiBold,
             maxLines = 1
         )
+    }
+}
+
+@Composable
+private fun HudFramePacingBar(
+    snapshot: com.example.system.FramePacingSnapshot,
+    textScale: Float,
+    accentColor: Color
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(Color.White.copy(alpha = 0.05f))
+            .border(0.75.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 7.dp, vertical = 5.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.hud_frame_pacing_title),
+                color = Color.White.copy(alpha = 0.85f),
+                fontFamily = DisplayFontFamily,
+                fontSize = (8f * textScale).sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.6.sp
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.hud_frame_jank_pct_fmt, snapshot.jankPercent),
+                    color = when (snapshot.grade) {
+                        com.example.system.FrameStabilityGrade.SMOOTH -> NeonGreen
+                        com.example.system.FrameStabilityGrade.MINOR_JANK -> WarningAmber
+                        com.example.system.FrameStabilityGrade.STUTTERING -> CriticalRed
+                    },
+                    fontFamily = TelemetryMonoFontFamily,
+                    fontSize = (8.5f * textScale).sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(
+                        R.string.hud_frame_p95_fmt,
+                        if (snapshot.p95FrameTimeMs > 0f) String.format(Locale.getDefault(), "%.1f", snapshot.p95FrameTimeMs) else "--"
+                    ),
+                    color = Color(0xFF94A3B8),
+                    fontFamily = TelemetryMonoFontFamily,
+                    fontSize = (8f * textScale).sp
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        androidx.compose.foundation.Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height((16f * textScale.coerceIn(0.9f, 1.2f)).dp)
+        ) {
+            val bars = snapshot.recentFrameTimesMs
+            val targetBudgetMs = 1000f / snapshot.targetRefreshHz.toFloat().coerceAtLeast(30f)
+            val maxDisplayMs = (targetBudgetMs * 2.2f).coerceAtLeast(33.3f)
+            val barCount = 20
+            val spacing = 2.dp.toPx()
+            val totalSpacing = spacing * (barCount - 1)
+            val barWidth = ((size.width - totalSpacing) / barCount).coerceAtLeast(2f)
+
+            // Draw target budget reference line
+            val budgetY = size.height * (1f - (targetBudgetMs / maxDisplayMs).coerceIn(0.1f, 0.9f))
+            drawLine(
+                color = Color.White.copy(alpha = 0.25f),
+                start = androidx.compose.ui.geometry.Offset(0f, budgetY),
+                end = androidx.compose.ui.geometry.Offset(size.width, budgetY),
+                strokeWidth = 1.dp.toPx()
+            )
+
+            for (i in 0 until barCount) {
+                val sampleIdx = bars.size - barCount + i
+                val deltaMs = if (sampleIdx in bars.indices) bars[sampleIdx] else targetBudgetMs
+                val ratio = (deltaMs / maxDisplayMs).coerceIn(0.08f, 1f)
+                val barH = size.height * ratio
+                val x = i * (barWidth + spacing)
+                val y = size.height - barH
+
+                val barColor = when {
+                    sampleIdx !in bars.indices -> Color.White.copy(alpha = 0.15f)
+                    deltaMs > targetBudgetMs * 1.35f -> CriticalRed
+                    deltaMs > targetBudgetMs * 1.05f -> WarningAmber
+                    else -> NeonGreen
+                }
+
+                drawRoundRect(
+                    color = barColor,
+                    topLeft = androidx.compose.ui.geometry.Offset(x, y),
+                    size = androidx.compose.ui.geometry.Size(barWidth, barH),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx(), 1.5.dp.toPx())
+                )
+            }
+        }
     }
 }

@@ -45,6 +45,12 @@ import com.example.system.WeeklyGoalsSummary
 import com.example.system.WeeklyRecapImageGenerator
 import com.example.viewmodel.GameModeState
 import com.example.viewmodel.ReflexDrillType
+import androidx.compose.ui.geometry.Offset
+import com.example.system.FramePacingAnalyzer
+import com.example.system.FramePacingSnapshot
+import com.example.system.FrameStabilityGrade
+import com.example.system.TouchHardwareAnalyzer
+import com.example.system.TouchTier
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -961,4 +967,132 @@ class ExampleRobolectricTest {
             assertTrue("$tag tracking_streak_best_fmt=$best", best.contains("6.5"))
         }
     }
+
+    @Test
+    fun `frame pacing analyzer computes accurate fps, p95, jank percent, and stability grade`() {
+        // Empty frame list returns safe fallback
+        val emptySnapshot = FramePacingAnalyzer.computeSnapshot(emptyList(), targetRefreshHz = 60)
+        assertEquals(0, emptySnapshot.fps)
+        assertEquals(60, emptySnapshot.targetRefreshHz)
+        assertEquals(FrameStabilityGrade.SMOOTH, emptySnapshot.grade)
+
+        // Steady 60 FPS (16.6ms per frame)
+        val steady60Frames = List(30) { 16.6f }
+        val snapshot60 = FramePacingAnalyzer.computeSnapshot(steady60Frames, targetRefreshHz = 60)
+        assertEquals(60, snapshot60.fps)
+        assertEquals(16.6f, snapshot60.avgFrameTimeMs, 0.1f)
+        assertEquals(16.6f, snapshot60.p95FrameTimeMs, 0.1f)
+        assertEquals(0, snapshot60.jankPercent)
+        assertEquals(FrameStabilityGrade.SMOOTH, snapshot60.grade)
+
+        // Steady 120 FPS (8.33ms per frame)
+        val steady120Frames = List(40) { 8.33f }
+        val snapshot120 = FramePacingAnalyzer.computeSnapshot(steady120Frames, targetRefreshHz = 120)
+        assertEquals(120, snapshot120.fps)
+        assertEquals(8.3f, snapshot120.avgFrameTimeMs, 0.2f)
+        assertEquals(0, snapshot120.jankPercent)
+        assertEquals(FrameStabilityGrade.SMOOTH, snapshot120.grade)
+
+        // Stuttering session with high frame times (> 22.5ms on 60Hz target)
+        val stutterFrames = List(20) { 16.6f } + List(10) { 45.0f }
+        val stutterSnapshot = FramePacingAnalyzer.computeSnapshot(stutterFrames, targetRefreshHz = 60)
+        assertTrue(stutterSnapshot.jankPercent >= 20)
+        assertEquals(FrameStabilityGrade.STUTTERING, stutterSnapshot.grade)
+    }
+
+    @Test
+    fun `touch hardware analyzer computes accurate interval hz, tier classification, and edge deadzones`() {
+        // Hz calculation from interval
+        assertEquals(60, TouchHardwareAnalyzer.computeHzFromInterval(16.6f))
+        assertEquals(120, TouchHardwareAnalyzer.computeHzFromInterval(8.33f))
+        assertEquals(240, TouchHardwareAnalyzer.computeHzFromInterval(4.16f))
+
+        // Interval list with trimmed mean (120Hz = 8ms samples)
+        val samples120 = listOf(8L, 9L, 8L, 8L, 9L, 8L, 8L, 9L, 8L, 8L)
+        val hz120 = TouchHardwareAnalyzer.computeIntervalHz(samples120)
+        assertTrue("Expected ~120Hz but got $hz120", hz120 in 115..130)
+
+        // Tier classification
+        assertEquals(TouchTier.STANDARD_60HZ, TouchHardwareAnalyzer.classifyTier(60))
+        assertEquals(TouchTier.STANDARD_60HZ, TouchHardwareAnalyzer.classifyTier(90))
+        assertEquals(TouchTier.SMOOTH_120HZ, TouchHardwareAnalyzer.classifyTier(120))
+        assertEquals(TouchTier.SMOOTH_120HZ, TouchHardwareAnalyzer.classifyTier(180))
+        assertEquals(TouchTier.ESPORTS_240HZ_PLUS, TouchHardwareAnalyzer.classifyTier(240))
+        assertEquals(TouchTier.ESPORTS_240HZ_PLUS, TouchHardwareAnalyzer.classifyTier(360))
+
+        // Edge deadzone calculation
+        val points = listOf(
+            Offset(5f, 200f),    // touches left edge
+            Offset(995f, 200f),  // touches right edge
+            Offset(500f, 5f),    // touches top edge
+            Offset(500f, 1995f)  // touches bottom edge
+        )
+        val (coverage, marginDp) = TouchHardwareAnalyzer.computeEdgeDeadzone(
+            positions = points,
+            widthPx = 1000f,
+            heightPx = 2000f,
+            density = 2.0f
+        )
+        assertEquals(100, coverage)
+        assertEquals(2.5f, marginDp, 0.1f) // 5px / 2.0 density = 2.5dp
+    }
+
+    @Test
+    fun `full local backup round-trip preserves showFpsMeter setting`() {
+        val hud = HudSettings(showFpsMeter = false)
+        val json = ExportReportHelper.buildFullBackupJson(
+            sessions = emptyList(),
+            games = emptyList(),
+            reflexScores = emptyList(),
+            hudSettings = hud,
+            gameModeState = GameModeState()
+        )
+        val parsed = ExportReportHelper.parseFullBackupJson(json, HudSettings(showFpsMeter = true))
+        assertNotNull(parsed)
+        requireNotNull(parsed)
+        assertEquals(false, parsed.hudSettings?.showFpsMeter)
+    }
+
+    @Test
+    fun `release 1_8_0 format strings format cleanly across all 29 locales`() {
+        val baseContext = ApplicationProvider.getApplicationContext<Context>()
+        val locales = listOf(
+            "ar", "cs", "da", "de", "el", "es", "fi", "fr", "hi", "hu",
+            "in", "it", "iw", "ja", "ko", "ms", "nb", "nl", "pl", "pt",
+            "ro", "ru", "sv", "th", "tr", "uk", "vi", "zh-CN", "zh-TW"
+        )
+        for (tag in locales) {
+            val config = Configuration(baseContext.resources.configuration)
+            config.setLocale(Locale.forLanguageTag(tag))
+            val res = baseContext.createConfigurationContext(config).resources
+
+            val fpsVal = res.getString(R.string.hud_fps_value_fmt, 60, "16.6")
+            assertTrue("$tag hud_fps_value_fmt=$fpsVal", fpsVal.contains("16.6"))
+
+            val pillFps = res.getString(R.string.hud_pill_fps_fmt, 120)
+            assertTrue("$tag hud_pill_fps_fmt=$pillFps", pillFps.isNotBlank())
+
+            val jankPct = res.getString(R.string.hud_frame_jank_pct_fmt, 12)
+            assertTrue("$tag hud_frame_jank_pct_fmt=$jankPct", jankPct.contains("%"))
+
+            val p95 = res.getString(R.string.hud_frame_p95_fmt, "18.2")
+            assertTrue("$tag hud_frame_p95_fmt=$p95", p95.contains("18.2"))
+
+            val sessionFps = res.getString(R.string.session_fps_jank_fmt, 59, 3)
+            assertTrue("$tag session_fps_jank_fmt=$sessionFps", sessionFps.contains("%"))
+
+            val reach = res.getString(R.string.touch_lab_edge_reach_fmt, 100, 48)
+            assertTrue("$tag touch_lab_edge_reach_fmt=$reach", reach.contains("%"))
+
+            val hz = res.getString(R.string.touch_lab_hz_fmt, 240)
+            assertTrue("$tag touch_lab_hz_fmt=$hz", hz.isNotBlank())
+
+            val ms = res.getString(R.string.touch_lab_ms_fmt, "4.2")
+            assertTrue("$tag touch_lab_ms_fmt=$ms", ms.contains("4.2"))
+
+            val dp = res.getString(R.string.touch_lab_dp_fmt, "2.5")
+            assertTrue("$tag touch_lab_dp_fmt=$dp", dp.contains("2.5"))
+        }
+    }
 }
+
