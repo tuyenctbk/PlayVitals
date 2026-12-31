@@ -1,5 +1,5 @@
 [versions]
-billingKtx = "7.1.1"
+billingKtx = "8.0.0"
 playReview = "2.0.2"
 agp = "9.1.1"
 coreKtx = "1.18.0"
