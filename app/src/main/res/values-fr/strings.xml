@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Boîte à pourboires</string>
     <string name="tip_jar_header">Gardez %1$s gratuit et sans pub</string>
-    <string name="tip_jar_subtitle">Cette application est entièrement gratuite et sans publicité. Les pourboires sont 100%% facultatifs, traités de manière sécurisée via Google Play et ne débloquent aucune fonctionnalité supplémentaire.</string>
+    <string name="tip_jar_subtitle">Cette application est entièrement gratuite et sans publicité. Les pourboires sont 100% facultatifs, traités de manière sécurisée via Google Play et ne débloquent aucune fonctionnalité supplémentaire.</string>
     <string name="tip_jar_tier_small_title">Pourboire café</string>
     <string name="tip_jar_tier_small_desc">Un petit merci</string>
     <string name="tip_jar_tier_medium_title">Pourboire déjeuner</string>

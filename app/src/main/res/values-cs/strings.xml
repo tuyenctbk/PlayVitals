@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Dýško</string>
     <string name="tip_jar_header">Udržte %1$s zdarma a bez reklam</string>
-    <string name="tip_jar_subtitle">Tato aplikace je zcela zdarma a bez reklam. Příspěvky jsou 100%% dobrovolné, bezpečně zpracované přes Google Play a neodemknou žádné funkce navíc.</string>
+    <string name="tip_jar_subtitle">Tato aplikace je zcela zdarma a bez reklam. Příspěvky jsou 100% dobrovolné, bezpečně zpracované přes Google Play a neodemknou žádné funkce navíc.</string>
     <string name="tip_jar_tier_small_title">Na kávu</string>
     <string name="tip_jar_tier_small_desc">Rychlé poděkování</string>
     <string name="tip_jar_tier_medium_title">Na oběd</string>

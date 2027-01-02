@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Słoik na napiwki</string>
     <string name="tip_jar_header">Utrzymaj %1$s za darmo i bez reklam</string>
-    <string name="tip_jar_subtitle">Ta aplikacja jest całkowicie darmowa i bez reklam. Napiwki są w 100%% dobrowolne, bezpiecznie obsługiwane przez Google Play i nie odblokowują dodatkowych funkcji.</string>
+    <string name="tip_jar_subtitle">Ta aplikacja jest całkowicie darmowa i bez reklam. Napiwki są w 100% dobrowolne, bezpiecznie obsługiwane przez Google Play i nie odblokowują dodatkowych funkcji.</string>
     <string name="tip_jar_tier_small_title">Kawa</string>
     <string name="tip_jar_tier_small_desc">Szybkie podziękowanie</string>
     <string name="tip_jar_tier_medium_title">Obiad</string>

@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Trinkgeldglas</string>
     <string name="tip_jar_header">%1$s kostenlos &amp; werbefrei halten</string>
-    <string name="tip_jar_subtitle">Diese App ist komplett kostenlos und werbefrei. Trinkgelder sind 100%% freiwillig, werden sicher über Google Play abgewickelt und schalten keine Zusatzfunktionen frei.</string>
+    <string name="tip_jar_subtitle">Diese App ist komplett kostenlos und werbefrei. Trinkgelder sind 100% freiwillig, werden sicher über Google Play abgewickelt und schalten keine Zusatzfunktionen frei.</string>
     <string name="tip_jar_tier_small_title">Kaffee-Trinkgeld</string>
     <string name="tip_jar_tier_small_desc">Ein kurzes Dankeschön</string>
     <string name="tip_jar_tier_medium_title">Mittagessen-Trinkgeld</string>

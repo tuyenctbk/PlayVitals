@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">กระปุกทิป</string>
     <string name="tip_jar_header">ช่วยคง %1$s ให้ฟรีและไม่มีโฆษณา</string>
-    <string name="tip_jar_subtitle">แอปนี้ฟรีทั้งหมดและไม่มีโฆษณา การให้ทิปเป็นความสมัครใจ 100%% ดำเนินการอย่างปลอดภัยผ่าน Google Play และไม่ได้ปลดล็อกฟีเจอร์เพิ่มเติมใดๆ</string>
+    <string name="tip_jar_subtitle">แอปนี้ฟรีทั้งหมดและไม่มีโฆษณา การให้ทิปเป็นความสมัครใจ 100% ดำเนินการอย่างปลอดภัยผ่าน Google Play และไม่ได้ปลดล็อกฟีเจอร์เพิ่มเติมใดๆ</string>
     <string name="tip_jar_tier_small_title">ทิปกาแฟ</string>
     <string name="tip_jar_tier_small_desc">คำขอบคุณเล็กๆ</string>
     <string name="tip_jar_tier_medium_title">ทิปอาหารกลางวัน</string>

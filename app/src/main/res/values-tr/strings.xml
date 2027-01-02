@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Bahşiş Kavanozu</string>
     <string name="tip_jar_header">%1$s\'i Ücretsiz ve Reklamsız Tutun</string>
-    <string name="tip_jar_subtitle">Bu uygulama tamamen ücretsiz ve reklamsızdır. Bahşişler 100%% isteğe bağlıdır, Google Play üzerinden güvenle işlenir ve ek özellik açmaz.</string>
+    <string name="tip_jar_subtitle">Bu uygulama tamamen ücretsiz ve reklamsızdır. Bahşişler 100% isteğe bağlıdır, Google Play üzerinden güvenle işlenir ve ek özellik açmaz.</string>
     <string name="tip_jar_tier_small_title">Kahve Bahşişi</string>
     <string name="tip_jar_tier_small_desc">Küçük bir teşekkür</string>
     <string name="tip_jar_tier_medium_title">Öğle Yemeği Bahşişi</string>

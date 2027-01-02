@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Tippikulho</string>
     <string name="tip_jar_header">Pidä %1$s ilmaisena ja mainoksettomana</string>
-    <string name="tip_jar_subtitle">Tämä sovellus on täysin ilmainen ja mainokseton. Tipit ovat 100 %% vapaaehtoisia, käsitellään turvallisesti Google Playn kautta eivätkä avaa lisäominaisuuksia.</string>
+    <string name="tip_jar_subtitle">Tämä sovellus on täysin ilmainen ja mainokseton. Tipit ovat 100 % vapaaehtoisia, käsitellään turvallisesti Google Playn kautta eivätkä avaa lisäominaisuuksia.</string>
     <string name="tip_jar_tier_small_title">Kahvitippi</string>
     <string name="tip_jar_tier_small_desc">Nopea kiitos</string>
     <string name="tip_jar_tier_medium_title">Lounastippi</string>

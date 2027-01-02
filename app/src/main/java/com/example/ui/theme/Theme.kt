@@ -1,9 +1,15 @@
 package com.example.ui.theme
 
 import android.app.Activity
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -181,4 +187,24 @@ fun Modifier.bounceClickScale(
                 }
             }
         }
+}
+
+/**
+ * Staggers a subtle fade-and-rise entrance animation for primary layout sections.
+ */
+fun Modifier.staggeredEntrance(index: Int): Modifier = composed {
+    val progress = remember { Animatable(0f) }
+    val offsetPx = with(LocalDensity.current) { 14.dp.toPx() }
+    LaunchedEffect(Unit) {
+        val staggerDelay = (index * 40L).coerceAtMost(200L)
+        if (staggerDelay > 0L) delay(staggerDelay)
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
+        )
+    }
+    this.graphicsLayer {
+        alpha = progress.value
+        translationY = (1f - progress.value) * offsetPx
+    }
 }

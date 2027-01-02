@@ -994,7 +994,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Tip Jar</string>
     <string name="tip_jar_header">Keep %1$s Free &amp; Ad-Free</string>
-    <string name="tip_jar_subtitle">This app is completely free and ad-free. Tips are 100%% optional, processed securely via Google Play, and unlock no extra features.</string>
+    <string name="tip_jar_subtitle">This app is completely free and ad-free. Tips are 100% optional, processed securely via Google Play, and unlock no extra features.</string>
     <string name="tip_jar_tier_small_title">Coffee Tip</string>
     <string name="tip_jar_tier_small_desc">A quick thank-you</string>
     <string name="tip_jar_tier_medium_title">Lunch Tip</string>

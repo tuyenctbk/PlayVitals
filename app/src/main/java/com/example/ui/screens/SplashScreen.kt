@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -78,6 +79,15 @@ fun SplashScreen(
         ),
         label = "radar_wave"
     )
+    val ringRotation by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(3200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "emblem_ring_rotation"
+    )
 
     LaunchedEffect(Unit) {
         launch {
@@ -108,7 +118,7 @@ fun SplashScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF0B1225))
+            .background(Color(0xFF0A0F1B))
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() }
@@ -163,29 +173,52 @@ fun SplashScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 32.dp)
         ) {
-            // Emblem Container matching #0B1225 icon canvas seamlessly
+            // Emblem Container matching #0A0F1B icon canvas seamlessly with rotating accent sweep
             Box(
                 modifier = Modifier
-                    .size(124.dp)
+                    .size(144.dp)
                     .scale(emblemScale.value)
-                    .alpha(emblemAlpha.value)
-                    .clip(RoundedCornerShape(32.dp))
-                    .background(Color(0xFF0B1225))
-                    .border(
-                        width = 1.8.dp,
-                        brush = Brush.linearGradient(listOf(NeonCyan, AccentPurple, NeonGreen)),
-                        shape = RoundedCornerShape(32.dp)
-                    ),
+                    .alpha(emblemAlpha.value),
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_playvitals_icon),
-                    contentDescription = stringResource(R.string.splash_logo_cd),
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    rotate(ringRotation) {
+                        drawArc(
+                            brush = Brush.sweepGradient(
+                                0.0f to Color.Transparent,
+                                0.35f to NeonCyan.copy(alpha = 0.85f),
+                                0.65f to NeonGreen.copy(alpha = 0.9f),
+                                0.90f to Color.Transparent,
+                                1.0f to Color.Transparent
+                            ),
+                            startAngle = 0f,
+                            sweepAngle = 290f,
+                            useCenter = false,
+                            style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
+                        )
+                    }
+                }
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(6.dp)
-                        .clip(RoundedCornerShape(26.dp))
-                )
+                        .size(124.dp)
+                        .clip(RoundedCornerShape(32.dp))
+                        .background(Color(0xFF0A0F1B))
+                        .border(
+                            width = 1.6.dp,
+                            brush = Brush.linearGradient(listOf(NeonCyan, AccentPurple, NeonGreen)),
+                            shape = RoundedCornerShape(32.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_playvitals_icon),
+                        contentDescription = stringResource(R.string.splash_logo_cd),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(4.dp)
+                            .clip(RoundedCornerShape(28.dp))
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(26.dp))

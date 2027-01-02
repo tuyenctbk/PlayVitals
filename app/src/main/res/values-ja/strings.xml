@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">チップジャー</string>
     <string name="tip_jar_header">%1$s を無料・広告なしで維持する</string>
-    <string name="tip_jar_subtitle">このアプリは完全無料・広告なしです。チップは 100%% 任意で、Google Play を通じて安全に処理され、追加機能がアンロックされることはありません。</string>
+    <string name="tip_jar_subtitle">このアプリは完全無料・広告なしです。チップは 100% 任意で、Google Play を通じて安全に処理され、追加機能がアンロックされることはありません。</string>
     <string name="tip_jar_tier_small_title">コーヒーのチップ</string>
     <string name="tip_jar_tier_small_desc">ちょっとした感謝に</string>
     <string name="tip_jar_tier_medium_title">ランチのチップ</string>

@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
@@ -49,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -62,6 +65,10 @@ import com.example.ui.components.CrosshairSettingsSection
 import com.example.service.HudOverlayContent
 import com.example.system.AiEngineMode
 import com.example.system.ExportReportHelper
+import com.example.tipjar.TipJarBillingHelper
+import com.example.tipjar.TipJarConfig
+import com.example.tipjar.TipJarPromptManager
+import com.example.tipjar.TipJarScreen
 import com.example.ui.components.AiEngineConfigDialog
 import com.example.ui.theme.*
 import com.example.viewmodel.PlayVitalsViewModel
@@ -102,6 +109,10 @@ fun HudSettingsScreen(
     var previewSimulateAlert by remember { mutableStateOf(false) }
     var previewNotice by remember { mutableStateOf<String?>(null) }
     var showAiConfigDialog by remember { mutableStateOf(false) }
+    var showTipJarDialog by remember { mutableStateOf(false) }
+    var showTipThankYou by remember { mutableStateOf(false) }
+    var tipJarError by remember { mutableStateOf<String?>(null) }
+    val tipJarPromptManager = remember(context) { TipJarPromptManager(context) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -1132,6 +1143,92 @@ fun HudSettingsScreen(
         }
     }
 
+    val appName = stringResource(R.string.app_name)
+    val sectionTipJar = @Composable {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .bounceClickScale(0.985f)
+                .clip(RoundedCornerShape(14.dp))
+                .background(HighDensityCard)
+                .border(1.dp, AdaptivePositive.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                .tvFocusHighlight(shape = RoundedCornerShape(14.dp))
+                .clickable {
+                    tipJarError = null
+                    showTipJarDialog = true
+                }
+                .padding(14.dp)
+                .testTag("settings_tip_jar_card")
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f).padding(end = 10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(AdaptivePositive.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Favorite,
+                            contentDescription = null,
+                            tint = AdaptivePositive,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            text = stringResource(R.string.tip_jar_title),
+                            color = AdaptivePositive,
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.8.sp
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(R.string.tip_jar_header, appName),
+                            color = TextSecondary,
+                            fontSize = 10.5.sp
+                        )
+                    }
+                }
+
+                Button(
+                    onClick = {
+                        tipJarError = null
+                        showTipJarDialog = true
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AdaptivePositive.copy(alpha = 0.14f),
+                        contentColor = AdaptivePositive
+                    ),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, AdaptivePositive.copy(alpha = 0.55f)),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier
+                        .height(38.dp)
+                        .testTag("settings_open_tip_jar_button")
+                ) {
+                    Text(
+                        text = stringResource(R.string.tip_jar_btn_tip),
+                        fontFamily = DisplayFontFamily,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+
     val sectionLivePreview = @Composable {
         Column {
             Row(
@@ -1361,6 +1458,7 @@ fun HudSettingsScreen(
                         sectionReadingsShown()
                         sectionAiEngine()
                         sectionLocalBackup()
+                        sectionTipJar()
                         sectionLivePreview()
                     }
                 }
@@ -1376,6 +1474,7 @@ fun HudSettingsScreen(
                     sectionAlertThresholds()
                     sectionAiEngine()
                     sectionLocalBackup()
+                    sectionTipJar()
                     sectionLivePreview()
                 }
             }
@@ -1388,6 +1487,92 @@ fun HudSettingsScreen(
         AiEngineConfigDialog(
             viewModel = viewModel,
             onDismiss = { showAiConfigDialog = false }
+        )
+    }
+
+    if (showTipJarDialog) {
+        val billingHelper = remember(context) {
+            TipJarBillingHelper(
+                context = context,
+                onTipCompleted = {
+                    tipJarPromptManager.markUserTipped()
+                    showTipJarDialog = false
+                    showTipThankYou = true
+                },
+                onError = { msg ->
+                    tipJarError = msg
+                }
+            )
+        }
+        DisposableEffect(billingHelper) {
+            billingHelper.startConnection()
+            onDispose { billingHelper.endConnection() }
+        }
+        val tipProducts by billingHelper.products.collectAsStateWithLifecycle()
+        val billingAvailable by billingHelper.isAvailable.collectAsStateWithLifecycle()
+
+        Dialog(onDismissRequest = { showTipJarDialog = false }) {
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = DarkCanvas,
+                border = BorderStroke(1.dp, HighDensityBorder),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("tip_jar_dialog")
+            ) {
+                Column {
+                    TipJarScreen(
+                        config = TipJarConfig(appName = appName),
+                        products = tipProducts,
+                        isBillingAvailable = billingAvailable && tipJarError == null,
+                        onSelectTip = { product ->
+                            val activity = context as? Activity
+                            if (activity != null) {
+                                billingHelper.launchTipFlow(activity, product)
+                            }
+                        },
+                        onDismiss = { showTipJarDialog = false }
+                    )
+                }
+            }
+        }
+    }
+
+    if (showTipThankYou) {
+        AlertDialog(
+            onDismissRequest = { showTipThankYou = false },
+            containerColor = DarkSurface,
+            titleContentColor = TextPrimary,
+            textContentColor = TextSecondary,
+            title = {
+                Text(
+                    text = stringResource(R.string.tip_jar_thank_you_title),
+                    fontFamily = DisplayFontFamily,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.tip_jar_thank_you_desc, appName),
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = { showTipThankYou = false },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = NeonGreen,
+                        contentColor = Color(0xFF003816)
+                    )
+                ) {
+                    Text(
+                        text = stringResource(android.R.string.ok),
+                        fontFamily = DisplayFontFamily,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         )
     }
 

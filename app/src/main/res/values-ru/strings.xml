@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Копилка поддержки</string>
     <string name="tip_jar_header">Поддержите %1$s бесплатным и без рекламы</string>
-    <string name="tip_jar_subtitle">Это приложение полностью бесплатно и без рекламы. Чаевые на 100%% добровольны, безопасно обрабатываются через Google Play и не открывают дополнительных функций.</string>
+    <string name="tip_jar_subtitle">Это приложение полностью бесплатно и без рекламы. Чаевые на 100% добровольны, безопасно обрабатываются через Google Play и не открывают дополнительных функций.</string>
     <string name="tip_jar_tier_small_title">На кофе</string>
     <string name="tip_jar_tier_small_desc">Небольшое спасибо</string>
     <string name="tip_jar_tier_medium_title">На обед</string>

@@ -73,8 +73,8 @@ class GameRepository(private val dao: GameDao) {
                 peakTempRecorded = maxOf(existingGame.peakTempRecorded, session.peakBatteryTempC),
                 avgLatencyRecorded = when {
                     session.avgLatencyMs <= 0 -> existingGame.avgLatencyRecorded
-                    existingGame.avgLatencyRecorded <= 0 -> session.avgLatencyMs
-                    else -> (existingGame.avgLatencyRecorded + session.avgLatencyMs) / 2
+                    existingGame.avgLatencyRecorded <= 0 || existingGame.sessionCount <= 0 -> session.avgLatencyMs
+                    else -> ((existingGame.avgLatencyRecorded.toLong() * existingGame.sessionCount + session.avgLatencyMs) / (existingGame.sessionCount + 1)).toInt()
                 }
             )
             dao.updateGame(updated)

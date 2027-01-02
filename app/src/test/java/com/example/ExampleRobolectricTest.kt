@@ -1094,5 +1094,26 @@ class ExampleRobolectricTest {
             assertTrue("$tag touch_lab_dp_fmt=$dp", dp.contains("2.5"))
         }
     }
+
+    @Test
+    fun `tip_jar_subtitle has no literal double percent across all 30 locales`() {
+        val baseContext = ApplicationProvider.getApplicationContext<Context>()
+        val defaultSubtitle = baseContext.getString(R.string.tip_jar_subtitle)
+        assertFalse("Default tip_jar_subtitle contains %%: $defaultSubtitle", defaultSubtitle.contains("%%"))
+        assertTrue("Default tip_jar_subtitle missing %: $defaultSubtitle", defaultSubtitle.contains("%"))
+
+        val locales = listOf(
+            "ar", "cs", "da", "de", "el", "es", "fi", "fr", "hi", "hu",
+            "in", "it", "iw", "ja", "ko", "ms", "nb", "nl", "pl", "pt",
+            "ro", "ru", "sv", "th", "tr", "uk", "vi", "zh-CN", "zh-TW"
+        )
+        for (tag in locales) {
+            val config = Configuration(baseContext.resources.configuration)
+            config.setLocale(Locale.forLanguageTag(tag))
+            val locSubtitle = baseContext.createConfigurationContext(config).getString(R.string.tip_jar_subtitle)
+            assertFalse("$tag tip_jar_subtitle contains %%: $locSubtitle", locSubtitle.contains("%%"))
+            assertTrue("$tag tip_jar_subtitle missing %: $locSubtitle", locSubtitle.contains("%"))
+        }
+    }
 }
 

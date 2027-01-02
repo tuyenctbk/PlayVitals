@@ -124,10 +124,28 @@ class HudOverlayService : Service() {
     private var gameModeManager: GameModeManager? = null
     private var overlayLayoutParams: WindowManager.LayoutParams? = null
     private val hudPrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key != null && (key.startsWith("crosshair_") || key == "bg_opacity" || key == "text_size_scale" || key == "visual_style" || key == "live_hud_alerts_enabled" || key == "break_reminder_minutes" || key == "show_fps_meter")) {
+        if (key != null && (
+                key.startsWith("crosshair_") ||
+                    key == "bg_opacity" ||
+                    key == "text_size_scale" ||
+                    key == "visual_style" ||
+                    key == "live_hud_alerts_enabled" ||
+                    key == "break_reminder_minutes" ||
+                    key == "show_fps_meter" ||
+                    key == "show_free_ram" ||
+                    key == "show_latency" ||
+                    key == "show_refresh_rate" ||
+                    key == "show_battery_temp" ||
+                    key == "show_battery_level" ||
+                    key == "warn_low_ram" ||
+                    key == "warn_high_temp" ||
+                    key == "warn_high_ping" ||
+                    key == "auto_refresh_limiter"
+                )
+        ) {
             serviceScope.launch {
                 loadSavedHudSettings()
-                _currentHudSettings.value = GameCrosshairOverrides.resolve(_currentHudSettings.value, activeCrosshairOverride)
+                _currentHudSettings.value = resolveActiveHudSettings(_currentHudSettings.value)
                 updateCrosshairWindow()
             }
         }
@@ -141,11 +159,14 @@ class HudOverlayService : Service() {
     private var perGameKeepScreenAwake: Boolean? = null
     private var restoreDndOnDestroy: Boolean = false
     private var activeCrosshairOverride: GameCrosshairOverride? = null
+    private var activeStyleOverride: HudVisualStyle? = null
+    private var activeOpacityOverride: Float? = null
+    private var activeEcoOverride: Boolean? = null
 
     private var framePacingMonitor: com.example.system.FramePacingMonitor? = null
     private val _framePacingSnapshot = mutableStateOf(com.example.system.FramePacingSnapshot())
-    private val sessionFpsSamples = mutableListOf<Int>()
-    private val sessionJankSamples = mutableListOf<Int>()
+    private val sessionFpsSamples = ArrayDeque<Int>()
+    private val sessionJankSamples = ArrayDeque<Int>()
 
     private val _freeRamPercent = mutableStateOf(0)
     private val _freeRamGb = mutableStateOf("--")
@@ -165,9 +186,25 @@ class HudOverlayService : Service() {
     private val _quickBoostStatus = mutableStateOf<String?>(null)
     private var quickBoostJob: Job? = null
 
-    private val sessionPingSamples = mutableListOf<Int>()
+    private val sessionPingSamples = ArrayDeque<Int>()
     private var hasRecordedRamSample = false
     private var isFinishingSession = false
+
+    private fun appendBoundedSample(buffer: ArrayDeque<Int>, value: Int) {
+        if (buffer.size >= MAX_SESSION_SAMPLES) {
+            buffer.removeFirst()
+        }
+        buffer.addLast(value)
+    }
+
+    private fun resolveActiveHudSettings(base: HudSettings): HudSettings {
+        val withProfile = base.copy(
+            visualStyle = activeStyleOverride ?: base.visualStyle,
+            backgroundOpacity = activeOpacityOverride ?: base.backgroundOpacity,
+            isAutoRefreshRateLimiterEnabled = activeEcoOverride ?: base.isAutoRefreshRateLimiterEnabled
+        )
+        return GameCrosshairOverrides.resolve(withProfile, activeCrosshairOverride)
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -238,8 +275,8 @@ class HudOverlayService : Service() {
             onSnapshotUpdated = { snapshot ->
                 _framePacingSnapshot.value = snapshot
                 if (snapshot.fps > 0) {
-                    sessionFpsSamples.add(snapshot.fps)
-                    sessionJankSamples.add(snapshot.jankPercent)
+                    appendBoundedSample(sessionFpsSamples, snapshot.fps)
+                    appendBoundedSample(sessionJankSamples, snapshot.jankPercent)
                 }
             }
         )
@@ -249,18 +286,18 @@ class HudOverlayService : Service() {
     private fun applyPerGameProfileExtras(intent: Intent?) {
         if (intent == null) return
         val base = _currentHudSettings.value
-        val styleOverride = intent.getStringExtra(EXTRA_HUD_STYLE)?.let { name ->
+        activeStyleOverride = intent.getStringExtra(EXTRA_HUD_STYLE)?.let { name ->
             HudVisualStyle.entries.firstOrNull { it.name == name }
         }
-        val opacityOverride = if (intent.hasExtra(EXTRA_HUD_OPACITY)) {
+        activeOpacityOverride = if (intent.hasExtra(EXTRA_HUD_OPACITY)) {
             intent.getFloatExtra(EXTRA_HUD_OPACITY, base.backgroundOpacity).coerceIn(0.2f, 1.0f)
         } else {
-            base.backgroundOpacity
+            null
         }
-        val ecoOverride = if (intent.hasExtra(EXTRA_HUD_ECO_LIMITER)) {
+        activeEcoOverride = if (intent.hasExtra(EXTRA_HUD_ECO_LIMITER)) {
             intent.getBooleanExtra(EXTRA_HUD_ECO_LIMITER, base.isAutoRefreshRateLimiterEnabled)
         } else {
-            base.isAutoRefreshRateLimiterEnabled
+            null
         }
         val crosshairEnabledOverride = if (intent.hasExtra(EXTRA_CROSSHAIR_ENABLED)) {
             intent.getBooleanExtra(EXTRA_CROSSHAIR_ENABLED, base.isCrosshairEnabled)
@@ -281,14 +318,7 @@ class HudOverlayService : Service() {
             colorHex = crosshairColorOverride
         ).takeIf { it.hasAnyOverride }
 
-        _currentHudSettings.value = GameCrosshairOverrides.resolve(
-            base.copy(
-                visualStyle = styleOverride ?: base.visualStyle,
-                backgroundOpacity = opacityOverride,
-                isAutoRefreshRateLimiterEnabled = ecoOverride
-            ),
-            activeCrosshairOverride
-        )
+        _currentHudSettings.value = resolveActiveHudSettings(base)
         _isMinimized.value = intent.getBooleanExtra(EXTRA_HUD_START_MINIMIZED, false)
         perGameKeepScreenAwake = if (intent.hasExtra(EXTRA_KEEP_SCREEN_AWAKE)) {
             intent.getBooleanExtra(EXTRA_KEEP_SCREEN_AWAKE, false)
@@ -590,10 +620,6 @@ class HudOverlayService : Service() {
                                 windowManager?.updateViewLayout(this@apply, layoutParams)
                             } catch (_: Exception) {
                             }
-                            getSharedPreferences("hud_prefs", Context.MODE_PRIVATE).edit()
-                                .putInt("hud_x", layoutParams.x)
-                                .putInt("hud_y", layoutParams.y)
-                                .apply()
                         }
                     },
                     onDragEnd = {
@@ -710,7 +736,7 @@ class HudOverlayService : Service() {
                     }
                     _latencyMs.value = stats.networkLatencyMs
                     if (stats.networkLatencyMs > 0) {
-                        sessionPingSamples.add(stats.networkLatencyMs)
+                        appendBoundedSample(sessionPingSamples, stats.networkLatencyMs)
                     }
                     _batteryTempC.value = stats.batteryTempC
                     _batteryLevel.value = stats.batteryLevel
@@ -846,8 +872,6 @@ class HudOverlayService : Service() {
         framePacingMonitor = null
         serviceScope.cancel()
         removeCrosshairWindow()
-        serviceLifecycleOwner?.onDestroy()
-        serviceLifecycleOwner = null
         overlayLayoutParams = null
         if (overlayView != null) {
             try {
@@ -856,11 +880,14 @@ class HudOverlayService : Service() {
             }
             overlayView = null
         }
+        serviceLifecycleOwner?.onDestroy()
+        serviceLifecycleOwner = null
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        private const val MAX_SESSION_SAMPLES = 3600
         const val CHANNEL_ID = "game_hud_channel"
         const val NOTIFICATION_ID = 2026
         const val ACTION_STOP_HUD = "ACTION_STOP_HUD"

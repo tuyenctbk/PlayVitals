@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.system.DynamicShortcutsHelper
+import com.example.system.InAppUpdateManager
 import com.example.ui.components.PlayVitalsBottomNavBar
 import com.example.ui.components.PlayVitalsNavRail
 import com.example.ui.components.RateShareDialog
@@ -53,7 +54,7 @@ import com.example.viewmodel.ReactionState
 
 class MainActivity : ComponentActivity() {
     private lateinit var inAppReviewAndShareManager: InAppReviewAndShareManager
-
+    private lateinit var inAppUpdateManager: InAppUpdateManager
 
     private val viewModel: PlayVitalsViewModel by viewModels()
 
@@ -61,6 +62,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         inAppReviewAndShareManager = InAppReviewAndShareManager(this).also {
             it.recordAppLaunch()
+        }
+        inAppUpdateManager = InAppUpdateManager(this).also { mgr ->
+            try {
+                mgr.registerFlexibleUpdateListener {
+                    try {
+                        mgr.completeFlexibleUpdate()
+                    } catch (_: Exception) {
+                    }
+                }
+                mgr.checkForUpdate(this)
+            } catch (_: Exception) {
+            }
         }
         enableEdgeToEdge()
 
@@ -70,6 +83,15 @@ class MainActivity : ComponentActivity() {
             val hudSettings by viewModel.hudSettings.collectAsStateWithLifecycle()
             val showSplash by viewModel.showSplash.collectAsStateWithLifecycle()
             val liveStats by viewModel.liveStats.collectAsStateWithLifecycle()
+
+            LaunchedEffect(Unit) {
+                viewModel.reviewPositiveActionEvent.collect {
+                    inAppReviewAndShareManager.recordPositiveAction(
+                        activity = this@MainActivity,
+                        isOnboarding = viewModel.currentScreen.value == ActiveScreen.ONBOARDING
+                    )
+                }
+            }
 
             MyApplicationTheme(themeMode = hudSettings.themeMode) {
                 Box(
@@ -92,6 +114,16 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (::inAppUpdateManager.isInitialized) {
+            try {
+                inAppUpdateManager.unregisterListener()
+            } catch (_: Exception) {
             }
         }
     }
@@ -222,7 +254,11 @@ fun PlayVitalsAppContent(viewModel: PlayVitalsViewModel) {
                         fadeOut(tween(200))
                 }
                 isTabSwitch -> {
-                    fadeIn(tween(190)) togetherWith fadeOut(tween(140))
+                    val fromIdx = TopLevelDestination.entries.indexOfFirst { it.screen == initialState }
+                    val toIdx = TopLevelDestination.entries.indexOfFirst { it.screen == targetState }
+                    val dir = if (toIdx >= fromIdx) 1 else -1
+                    (slideInHorizontally(tween(210, easing = FastOutSlowInEasing)) { dir * (it / 14) } + fadeIn(tween(190))) togetherWith
+                        (slideOutHorizontally(tween(190, easing = FastOutSlowInEasing)) { -dir * (it / 14) } + fadeOut(tween(140)))
                 }
                 isReturningToDashboard -> {
                     (slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 5 } + fadeIn(tween(220))) togetherWith

@@ -1,10 +1,13 @@
 package com.example.ui.components
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
@@ -17,11 +20,15 @@ import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,6 +95,14 @@ fun PlayVitalsBottomNavBar(
         ) {
             TopLevelDestination.entries.forEach { dest ->
                 val selected = currentScreen == dest.screen
+                val iconScale by animateFloatAsState(
+                    targetValue = if (selected) 1.12f else 1.0f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMedium
+                    ),
+                    label = "nav_bar_icon_scale_${dest.name}"
+                )
                 NavigationBarItem(
                     selected = selected,
                     onClick = { onSelectDestination(dest.screen) },
@@ -95,7 +110,12 @@ fun PlayVitalsBottomNavBar(
                         Icon(
                             imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
                             contentDescription = stringResource(dest.labelRes),
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier
+                                .size(22.dp)
+                                .graphicsLayer {
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                }
                         )
                     },
                     label = {
@@ -140,16 +160,22 @@ fun PlayVitalsNavRail(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .padding(top = 12.dp, bottom = 14.dp)
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(AdaptivePositive.copy(alpha = 0.14f))
-                        .border(1.dp, AdaptivePositive.copy(alpha = 0.45f), CircleShape)
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(HighDensityCanvas)
+                        .border(
+                            1.2.dp,
+                            Brush.linearGradient(listOf(NeonCyan, NeonGreen)),
+                            RoundedCornerShape(11.dp)
+                        )
                 ) {
-                    Box(
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_playvitals_icon),
+                        contentDescription = stringResource(R.string.brand_playvitals),
                         modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(StatusGreen)
+                            .fillMaxSize()
+                            .padding(2.dp)
+                            .clip(RoundedCornerShape(9.dp))
                     )
                 }
             }
@@ -157,6 +183,14 @@ fun PlayVitalsNavRail(
             Spacer(modifier = Modifier.weight(0.25f))
             TopLevelDestination.entries.forEach { dest ->
                 val selected = currentScreen == dest.screen
+                val iconScale by animateFloatAsState(
+                    targetValue = if (selected) 1.12f else 1.0f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMedium
+                    ),
+                    label = "nav_rail_icon_scale_${dest.name}"
+                )
                 NavigationRailItem(
                     selected = selected,
                     onClick = { onSelectDestination(dest.screen) },
@@ -164,7 +198,12 @@ fun PlayVitalsNavRail(
                         Icon(
                             imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
                             contentDescription = stringResource(dest.labelRes),
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier
+                                .size(22.dp)
+                                .graphicsLayer {
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                }
                         )
                     },
                     label = {

@@ -202,6 +202,10 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
     private val _showRateShareDialog = MutableStateFlow(false)
     val showRateShareDialog: StateFlow<Boolean> = _showRateShareDialog.asStateFlow()
 
+    // Event emitted on positive milestones so MainActivity can evaluate Play In-App Review
+    private val _reviewPositiveActionEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+    val reviewPositiveActionEvent: SharedFlow<Unit> = _reviewPositiveActionEvent.asSharedFlow()
+
     private val _selectedGame = MutableStateFlow<GameItem?>(null)
     val selectedGame: StateFlow<GameItem?> = _selectedGame.asStateFlow()
 
@@ -480,6 +484,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         val current = prefs.getInt("boost_count", 0) + 1
         prefs.edit().putInt("boost_count", current).apply()
+        _reviewPositiveActionEvent.tryEmit(Unit)
         checkSmartRateShareTrigger()
     }
 
@@ -487,6 +492,7 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         val prefs = getApplication<Application>().getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         val current = prefs.getInt("completed_session_count", 0) + 1
         prefs.edit().putInt("completed_session_count", current).apply()
+        _reviewPositiveActionEvent.tryEmit(Unit)
         checkSmartRateShareTrigger()
     }
 
@@ -502,35 +508,15 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         val prefs = context.getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         prefs.edit().putBoolean("has_rated_or_shared", true).apply()
         _showRateShareDialog.value = false
-
-        try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}"))
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
-        } catch (_: Exception) {
-            try {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"))
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(intent)
-            } catch (_: Exception) {
-            }
-        }
+        com.example.review.InAppReviewAndShareManager(context).openPlayStoreForManualRating(context)
     }
 
     fun onShareAppClicked(context: Context) {
         val prefs = context.getSharedPreferences("app_user_feedback_prefs", Context.MODE_PRIVATE)
         prefs.edit().putBoolean("has_rated_or_shared", true).apply()
         _showRateShareDialog.value = false
-
         try {
-            val sendIntent = Intent().apply {
-                action = Intent.ACTION_SEND
-                putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_app_message))
-                type = "text/plain"
-            }
-            val shareIntent = Intent.createChooser(sendIntent, context.getString(R.string.share_app_btn))
-            shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(shareIntent)
+            com.example.review.InAppReviewAndShareManager(context).shareApp(context)
         } catch (_: Exception) {
         }
     }
@@ -711,6 +697,19 @@ class PlayVitalsViewModel(application: Application) : AndroidViewModel(applicati
         )
         _gameModeState.value = updated
         saveGameModeStateToPrefs(updated)
+    }
+
+    fun refreshGameModeStateFromPrefs() {
+        val prefs = getApplication<Application>().getSharedPreferences("game_mode_prefs", Context.MODE_PRIVATE)
+        val hasDnd = gameModeManager.isNotificationPolicyAccessGranted()
+        val current = _gameModeState.value
+        _gameModeState.value = current.copy(
+            isGameModeEnabled = prefs.getBoolean("is_game_mode_enabled", current.isGameModeEnabled),
+            clearMemoryEnabled = prefs.getBoolean("clear_memory", current.clearMemoryEnabled),
+            doNotDisturbEnabled = prefs.getBoolean("do_not_disturb", current.doNotDisturbEnabled) && hasDnd,
+            keepScreenAwakeEnabled = prefs.getBoolean("keep_screen_awake", current.keepScreenAwakeEnabled),
+            hasDndPermission = hasDnd
+        )
     }
 
     fun openDndPermissionSettings() {

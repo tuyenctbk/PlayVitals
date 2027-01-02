@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">صندوق الإكراميات</string>
     <string name="tip_jar_header">حافظ على %1$s مجانيًا وبدون إعلانات</string>
-    <string name="tip_jar_subtitle">هذا التطبيق مجاني تمامًا وبدون إعلانات. الإكراميات اختيارية 100%%، وتتم معالجتها بأمان عبر Google Play، ولا تفتح أي ميزات إضافية.</string>
+    <string name="tip_jar_subtitle">هذا التطبيق مجاني تمامًا وبدون إعلانات. الإكراميات اختيارية 100%، وتتم معالجتها بأمان عبر Google Play، ولا تفتح أي ميزات إضافية.</string>
     <string name="tip_jar_tier_small_title">إكرامية قهوة</string>
     <string name="tip_jar_tier_small_desc">شكر سريع</string>
     <string name="tip_jar_tier_medium_title">إكرامية غداء</string>

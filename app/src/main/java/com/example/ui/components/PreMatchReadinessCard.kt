@@ -1,6 +1,12 @@
 package com.example.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -12,12 +18,15 @@ import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -45,11 +54,26 @@ fun PreMatchReadinessCard(
         PreMatchReadiness.evaluate(liveStats, hudSettings)
     }
 
-    val gradeColor = when (readiness.grade) {
+    val targetGradeColor = when (readiness.grade) {
         ReadinessGrade.READY -> AdaptivePositive
         ReadinessGrade.CAUTION -> WarningAmber
         ReadinessGrade.NOT_READY -> CriticalRed
     }
+    val gradeColor by animateColorAsState(
+        targetValue = targetGradeColor,
+        animationSpec = tween(350),
+        label = "readiness_grade_color"
+    )
+    val animatedScore by animateIntAsState(
+        targetValue = readiness.score,
+        animationSpec = tween(650, easing = FastOutSlowInEasing),
+        label = "readiness_score_num"
+    )
+    val animatedSweepFraction by animateFloatAsState(
+        targetValue = (readiness.score / 100f).coerceIn(0f, 1f),
+        animationSpec = tween(750, easing = FastOutSlowInEasing),
+        label = "readiness_ring_sweep"
+    )
 
     val gradeLabel = when (readiness.grade) {
         ReadinessGrade.READY -> stringResource(R.string.readiness_grade_ready)
@@ -91,18 +115,48 @@ fun PreMatchReadinessCard(
                     modifier = Modifier.weight(1f).padding(end = 8.dp)
                 ) {
                     Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(CircleShape)
-                            .background(gradeColor.copy(alpha = 0.15f))
-                            .border(1.5.dp, gradeColor, CircleShape),
+                        modifier = Modifier.size(46.dp),
                         contentAlignment = Alignment.Center
                     ) {
+                        val ringTrack = HighDensityCardElevated
+                        Canvas(modifier = Modifier.fillMaxSize().padding(2.dp)) {
+                            val strokePx = 3.2.dp.toPx()
+                            val sweep = 360f * animatedSweepFraction
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(gradeColor.copy(alpha = 0.22f), Color.Transparent)
+                                ),
+                                radius = size.minDimension * 0.56f
+                            )
+                            drawArc(
+                                color = ringTrack,
+                                startAngle = -90f,
+                                sweepAngle = 360f,
+                                useCenter = false,
+                                style = Stroke(width = strokePx, cap = StrokeCap.Round)
+                            )
+                            if (sweep > 0f) {
+                                drawArc(
+                                    color = gradeColor.copy(alpha = 0.28f),
+                                    startAngle = -90f,
+                                    sweepAngle = sweep,
+                                    useCenter = false,
+                                    style = Stroke(width = strokePx * 1.7f, cap = StrokeCap.Round)
+                                )
+                                drawArc(
+                                    color = gradeColor,
+                                    startAngle = -90f,
+                                    sweepAngle = sweep,
+                                    useCenter = false,
+                                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
+                                )
+                            }
+                        }
                         Text(
-                            text = "${readiness.score}",
+                            text = "$animatedScore",
                             color = gradeColor,
                             fontFamily = TelemetryMonoFontFamily,
-                            fontSize = 15.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Black
                         )
                     }
@@ -147,6 +201,7 @@ fun PreMatchReadinessCard(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier
                         .heightIn(min = 48.dp)
+                        .bounceClickScale()
                         .tvFocusHighlight(shape = RoundedCornerShape(10.dp))
                         .testTag("dashboard_ping_test_button")
                 ) {

@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">टिप जार</string>
     <string name="tip_jar_header">%1$s को मुफ़्त और विज्ञापन-मुक्त रखें</string>
-    <string name="tip_jar_subtitle">यह ऐप पूरी तरह मुफ़्त और विज्ञापन-मुक्त है। टिप 100%% वैकल्पिक हैं, Google Play द्वारा सुरक्षित रूप से प्रोसेस होती हैं, और कोई अतिरिक्त फ़ीचर अनलॉक नहीं करतीं।</string>
+    <string name="tip_jar_subtitle">यह ऐप पूरी तरह मुफ़्त और विज्ञापन-मुक्त है। टिप 100% वैकल्पिक हैं, Google Play द्वारा सुरक्षित रूप से प्रोसेस होती हैं, और कोई अतिरिक्त फ़ीचर अनलॉक नहीं करतीं।</string>
     <string name="tip_jar_tier_small_title">कॉफ़ी टिप</string>
     <string name="tip_jar_tier_small_desc">एक छोटा धन्यवाद</string>
     <string name="tip_jar_tier_medium_title">लंच टिप</string>

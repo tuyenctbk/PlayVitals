@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Hũ tiền boa</string>
     <string name="tip_jar_header">Giữ %1$s miễn phí &amp; không quảng cáo</string>
-    <string name="tip_jar_subtitle">Ứng dụng này hoàn toàn miễn phí và không có quảng cáo. Mọi khoản ủng hộ đều 100%% tự nguyện, được xử lý an toàn qua Google Play và không mở khóa thêm tính năng nào.</string>
+    <string name="tip_jar_subtitle">Ứng dụng này hoàn toàn miễn phí và không có quảng cáo. Mọi khoản ủng hộ đều 100% tự nguyện, được xử lý an toàn qua Google Play và không mở khóa thêm tính năng nào.</string>
     <string name="tip_jar_tier_small_title">Cà phê</string>
     <string name="tip_jar_tier_small_desc">Một lời cảm ơn nhỏ</string>
     <string name="tip_jar_tier_medium_title">Bữa trưa</string>

@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Caixinha de gorjetas</string>
     <string name="tip_jar_header">Mantenha o %1$s grátis e sem anúncios</string>
-    <string name="tip_jar_subtitle">Este aplicativo é totalmente gratuito e sem anúncios. As gorjetas são 100%% opcionais, processadas com segurança pelo Google Play e não desbloqueiam recursos extras.</string>
+    <string name="tip_jar_subtitle">Este aplicativo é totalmente gratuito e sem anúncios. As gorjetas são 100% opcionais, processadas com segurança pelo Google Play e não desbloqueiam recursos extras.</string>
     <string name="tip_jar_tier_small_title">Um café</string>
     <string name="tip_jar_tier_small_desc">Um agradecimento rápido</string>
     <string name="tip_jar_tier_medium_title">Um almoço</string>

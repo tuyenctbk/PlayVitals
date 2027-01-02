@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Balang Tip</string>
     <string name="tip_jar_header">Kekalkan %1$s Percuma &amp; Tanpa Iklan</string>
-    <string name="tip_jar_subtitle">Aplikasi ini percuma sepenuhnya dan tanpa iklan. Tip adalah 100%% sukarela, diproses dengan selamat melalui Google Play dan tidak membuka ciri tambahan.</string>
+    <string name="tip_jar_subtitle">Aplikasi ini percuma sepenuhnya dan tanpa iklan. Tip adalah 100% sukarela, diproses dengan selamat melalui Google Play dan tidak membuka ciri tambahan.</string>
     <string name="tip_jar_tier_small_title">Tip Kopi</string>
     <string name="tip_jar_tier_small_desc">Ucapan terima kasih ringkas</string>
     <string name="tip_jar_tier_medium_title">Tip Makan Tengah Hari</string>

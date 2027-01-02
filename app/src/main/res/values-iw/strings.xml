@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">צנצנת טיפים</string>
     <string name="tip_jar_header">שמרו על %1$s חינם וללא פרסומות</string>
-    <string name="tip_jar_subtitle">אפליקציה זו חינמית לחלוטין וללא פרסומות. טיפים הם 100%% לבחירה, מעובדים בבטחה דרך Google Play ואינם פותחים תכונות נוספות.</string>
+    <string name="tip_jar_subtitle">אפליקציה זו חינמית לחלוטין וללא פרסומות. טיפים הם 100% לבחירה, מעובדים בבטחה דרך Google Play ואינם פותחים תכונות נוספות.</string>
     <string name="tip_jar_tier_small_title">טיפ לקפה</string>
     <string name="tip_jar_tier_small_desc">תודה מהירה</string>
     <string name="tip_jar_tier_medium_title">טיפ לארוחה</string>

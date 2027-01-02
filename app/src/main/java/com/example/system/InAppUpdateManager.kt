@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
@@ -28,10 +29,11 @@ class InAppUpdateManager(private val context: Context) {
             ) {
                 onUpdateAvailable()
                 try {
+                    @Suppress("DEPRECATION")
                     appUpdateManager.startUpdateFlowForResult(
                         appUpdateInfo,
-                        updateType,
                         activity,
+                        AppUpdateOptions.defaultOptions(updateType),
                         requestCode
                     )
                 } catch (e: Exception) {

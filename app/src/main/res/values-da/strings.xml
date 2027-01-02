@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Drikkepengekrukke</string>
     <string name="tip_jar_header">Hold %1$s gratis og reklamefri</string>
-    <string name="tip_jar_subtitle">Denne app er helt gratis og reklamefri. Drikkepenge er 100%% frivillige, behandles sikkert via Google Play og låser ikke ekstra funktioner op.</string>
+    <string name="tip_jar_subtitle">Denne app er helt gratis og reklamefri. Drikkepenge er 100% frivillige, behandles sikkert via Google Play og låser ikke ekstra funktioner op.</string>
     <string name="tip_jar_tier_small_title">Kaffetip</string>
     <string name="tip_jar_tier_small_desc">Et hurtigt tak</string>
     <string name="tip_jar_tier_medium_title">Frokosttip</string>

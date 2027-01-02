@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Bote de propinas</string>
     <string name="tip_jar_header">Mantén %1$s gratis y sin anuncios</string>
-    <string name="tip_jar_subtitle">Esta aplicación es completamente gratuita y sin anuncios. Las propinas son 100%% opcionales, se procesan de forma segura mediante Google Play y no desbloquean funciones adicionales.</string>
+    <string name="tip_jar_subtitle">Esta aplicación es completamente gratuita y sin anuncios. Las propinas son 100% opcionales, se procesan de forma segura mediante Google Play y no desbloquean funciones adicionales.</string>
     <string name="tip_jar_tier_small_title">Un café</string>
     <string name="tip_jar_tier_small_desc">Un rápido agradecimiento</string>
     <string name="tip_jar_tier_medium_title">Un almuerzo</string>

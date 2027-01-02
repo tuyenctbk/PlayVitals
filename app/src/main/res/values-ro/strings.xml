@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Borcan de bacșiș</string>
     <string name="tip_jar_header">Păstrează %1$s gratuit și fără reclame</string>
-    <string name="tip_jar_subtitle">Această aplicație este complet gratuită și fără reclame. Bacșișurile sunt 100%% opționale, procesate în siguranță prin Google Play și nu deblochează funcții extra.</string>
+    <string name="tip_jar_subtitle">Această aplicație este complet gratuită și fără reclame. Bacșișurile sunt 100% opționale, procesate în siguranță prin Google Play și nu deblochează funcții extra.</string>
     <string name="tip_jar_tier_small_title">O cafea</string>
     <string name="tip_jar_tier_small_desc">Un mulțumesc rapid</string>
     <string name="tip_jar_tier_medium_title">Un prânz</string>

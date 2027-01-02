@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Barattolo delle mance</string>
     <string name="tip_jar_header">Mantieni %1$s gratis e senza pubblicità</string>
-    <string name="tip_jar_subtitle">Questa app è completamente gratuita e senza pubblicità. Le mance sono 100%% facoltative, elaborate in sicurezza tramite Google Play e non sbloccano funzionalità aggiuntive.</string>
+    <string name="tip_jar_subtitle">Questa app è completamente gratuita e senza pubblicità. Le mance sono 100% facoltative, elaborate in sicurezza tramite Google Play e non sbloccano funzionalità aggiuntive.</string>
     <string name="tip_jar_tier_small_title">Un caffè</string>
     <string name="tip_jar_tier_small_desc">Un rapido grazie</string>
     <string name="tip_jar_tier_medium_title">Un pranzo</string>

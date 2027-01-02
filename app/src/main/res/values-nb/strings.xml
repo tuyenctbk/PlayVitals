@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Tipsglass</string>
     <string name="tip_jar_header">Hold %1$s gratis og annonsefri</string>
-    <string name="tip_jar_subtitle">Denne appen er helt gratis og annonsefri. Tips er 100%% frivillig, behandles trygt via Google Play, og låser ikke opp ekstra funksjoner.</string>
+    <string name="tip_jar_subtitle">Denne appen er helt gratis og annonsefri. Tips er 100% frivillig, behandles trygt via Google Play, og låser ikke opp ekstra funksjoner.</string>
     <string name="tip_jar_tier_small_title">Kaffetips</string>
     <string name="tip_jar_tier_small_desc">En rask takk</string>
     <string name="tip_jar_tier_medium_title">Lunsjtips</string>

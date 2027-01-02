@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
@@ -15,6 +16,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,6 +42,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -64,11 +69,12 @@ fun GameModeScreen(
     val scrollState = rememberScrollState()
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Automatically refresh Do Not Disturb access status when returning from System Settings
+    // Automatically refresh Do Not Disturb access status and Game Mode prefs when returning from System Settings / Widget / QS Tile
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.refreshDndPermission()
+                viewModel.refreshGameModeStateFromPrefs()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -88,25 +94,6 @@ fun GameModeScreen(
         ),
         label = "orb_scale"
     )
-    val pulseTransition = rememberInfiniteTransition(label = "power_core_pulse")
-    val auraScale by pulseTransition.animateFloat(
-        initialValue = 1.0f,
-        targetValue = 1.24f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "aura_scale"
-    )
-    val auraAlpha by pulseTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 0.06f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "aura_alpha"
-    )
 
     val masterControlSection = @Composable {
         Column(
@@ -116,20 +103,10 @@ fun GameModeScreen(
             // Tactile Power Core Orb
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(144.dp)
+                modifier = Modifier.size(148.dp)
             ) {
                 if (gameModeState.isGameModeEnabled) {
-                    Box(
-                        modifier = Modifier
-                            .size(116.dp)
-                            .graphicsLayer {
-                                scaleX = auraScale
-                                scaleY = auraScale
-                            }
-                            .alpha(auraAlpha)
-                            .clip(CircleShape)
-                            .border(2.5.dp, AdaptivePositive, CircleShape)
-                    )
+                    ActivePowerCoreAura(accentColor = AdaptivePositive)
                 }
 
                 Box(
@@ -412,6 +389,66 @@ fun GameModeScreen(
             }
 
             Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun ActivePowerCoreAura(accentColor: Color) {
+    val pulseTransition = rememberInfiniteTransition(label = "power_core_pulse")
+    val auraScale by pulseTransition.animateFloat(
+        initialValue = 1.0f,
+        targetValue = 1.24f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "aura_scale"
+    )
+    val auraAlpha by pulseTransition.animateFloat(
+        initialValue = 0.4f,
+        targetValue = 0.06f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "aura_alpha"
+    )
+    val sweepAngle by pulseTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "aura_sweep_angle"
+    )
+
+    Box(
+        modifier = Modifier
+            .size(116.dp)
+            .graphicsLayer {
+                scaleX = auraScale
+                scaleY = auraScale
+            }
+            .alpha(auraAlpha)
+            .clip(CircleShape)
+            .border(2.5.dp, accentColor, CircleShape)
+    )
+    Canvas(modifier = Modifier.size(134.dp)) {
+        rotate(sweepAngle) {
+            drawArc(
+                brush = Brush.sweepGradient(
+                    0.0f to Color.Transparent,
+                    0.35f to NeonCyan.copy(alpha = 0.8f),
+                    0.70f to accentColor.copy(alpha = 0.95f),
+                    1.0f to Color.Transparent
+                ),
+                startAngle = 0f,
+                sweepAngle = 220f,
+                useCenter = false,
+                style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
+            )
         }
     }
 }

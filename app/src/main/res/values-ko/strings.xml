@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">팁 저금통</string>
     <string name="tip_jar_header">%1$s 무료·광고 없음 유지하기</string>
-    <string name="tip_jar_subtitle">이 앱은 완전히 무료이며 광고가 없습니다. 팁은 100%% 선택 사항이며 Google Play를 통해 안전하게 처리되고 추가 기능을 잠금 해제하지 않습니다.</string>
+    <string name="tip_jar_subtitle">이 앱은 완전히 무료이며 광고가 없습니다. 팁은 100% 선택 사항이며 Google Play를 통해 안전하게 처리되고 추가 기능을 잠금 해제하지 않습니다.</string>
     <string name="tip_jar_tier_small_title">커피 한 잔</string>
     <string name="tip_jar_tier_small_desc">짧은 감사 표시</string>
     <string name="tip_jar_tier_medium_title">점심 한 끼</string>

@@ -16,6 +16,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,16 +44,21 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.model.GameItem
 import com.example.data.model.GameSession
+import com.example.system.FrameStabilityGrade
 import com.example.system.GameLibraryFilter
 import com.example.system.GameSortMode
 import com.example.system.LiveDeviceStats
@@ -86,12 +92,24 @@ fun DashboardScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val scrollState = rememberScrollState()
     val isSimulating by viewModel.isSimulatedGamingSession.collectAsStateWithLifecycle()
     val simElapsed by viewModel.simulatedElapsedSeconds.collectAsStateWithLifecycle()
     val selectedGame by viewModel.selectedGame.collectAsStateWithLifecycle()
     val hudSettings by viewModel.hudSettings.collectAsStateWithLifecycle()
     val favoritePackages by viewModel.favoritePackages.collectAsStateWithLifecycle()
+    val framePacingSnapshot by viewModel.framePacingSnapshot.collectAsStateWithLifecycle()
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshGameModeStateFromPrefs()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     var isBoosting by remember { mutableStateOf(false) }
     var boostFeedback by remember { mutableStateOf<String?>(null) }
@@ -130,15 +148,6 @@ fun DashboardScreen(
             repeatMode = RepeatMode.Reverse
         ),
         label = "live_dot_alpha"
-    )
-    val boostRotation by pulseTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(700, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "boost_spin"
     )
 
     val storageUsedGb = liveStats.storageUsedBytes / (1024.0 * 1024.0 * 1024.0)
@@ -240,40 +249,67 @@ fun DashboardScreen(
                         )
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(
-                                    if (gameModeState.isGameModeEnabled) AdaptivePositive.copy(alpha = 0.14f)
-                                    else HighDensityCardElevated
-                                )
-                                .border(
-                                    1.dp,
-                                    if (gameModeState.isGameModeEnabled) AdaptivePositive.copy(alpha = 0.45f)
-                                    else HighDensityBorder,
-                                    RoundedCornerShape(8.dp)
-                                )
-                                .clickable { viewModel.navigateTo(ActiveScreen.GAME_MODE) }
-                                .padding(horizontal = 9.dp, vertical = 4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Box(
+                            if (framePacingSnapshot.fps > 0) {
+                                val fpsColor = when (framePacingSnapshot.grade) {
+                                    FrameStabilityGrade.SMOOTH -> StatusGreen
+                                    FrameStabilityGrade.MINOR_JANK -> WarningOrange
+                                    FrameStabilityGrade.STUTTERING -> CriticalRed
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(fpsColor.copy(alpha = 0.14f))
+                                        .border(1.dp, fpsColor.copy(alpha = 0.45f), RoundedCornerShape(8.dp))
+                                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.hud_pill_fps_fmt, framePacingSnapshot.fps),
+                                        color = fpsColor,
+                                        fontFamily = TelemetryMonoFontFamily,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
-                                    .size(6.dp)
-                                    .alpha(if (gameModeState.isGameModeEnabled) liveDotAlpha else 1f)
-                                    .clip(CircleShape)
-                                    .background(modeColor)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(
-                                    if (gameModeState.isGameModeEnabled) R.string.game_mode_badge_on
-                                    else R.string.game_mode_badge_std
-                                ),
-                                color = modeColor,
-                                fontFamily = DisplayFontFamily,
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.6.sp
-                            )
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(
+                                        if (gameModeState.isGameModeEnabled) AdaptivePositive.copy(alpha = 0.14f)
+                                        else HighDensityCardElevated
+                                    )
+                                    .border(
+                                        1.dp,
+                                        if (gameModeState.isGameModeEnabled) AdaptivePositive.copy(alpha = 0.45f)
+                                        else HighDensityBorder,
+                                        RoundedCornerShape(8.dp)
+                                    )
+                                    .clickable { viewModel.navigateTo(ActiveScreen.GAME_MODE) }
+                                    .padding(horizontal = 9.dp, vertical = 4.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .alpha(if (gameModeState.isGameModeEnabled) liveDotAlpha else 1f)
+                                        .clip(CircleShape)
+                                        .background(modeColor)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(
+                                        if (gameModeState.isGameModeEnabled) R.string.game_mode_badge_on
+                                        else R.string.game_mode_badge_std
+                                    ),
+                                    color = modeColor,
+                                    fontFamily = DisplayFontFamily,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.6.sp
+                                )
+                            }
                         }
                     }
 
@@ -519,16 +555,45 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(modifier = Modifier.size(34.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .align(Alignment.Center)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(Color(0xFF0A0F1B))
+                                .border(
+                                    1.2.dp,
+                                    Brush.linearGradient(listOf(NeonCyan, NeonGreen)),
+                                    RoundedCornerShape(9.dp)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_playvitals_icon),
+                                contentDescription = stringResource(R.string.brand_playvitals),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(1.5.dp)
+                                    .clip(RoundedCornerShape(7.5.dp))
+                            )
+                        }
                         Box(
                             modifier = Modifier
                                 .size(9.dp)
+                                .align(Alignment.BottomEnd)
                                 .alpha(liveDotAlpha)
                                 .clip(CircleShape)
                                 .background(StatusGreen)
+                                .border(1.5.dp, HighDensityCanvas, CircleShape)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                    Spacer(modifier = Modifier.width(9.dp))
+                    Column {
                         Text(
                             text = stringResource(R.string.brand_playvitals),
                             color = TextPrimary,
@@ -537,17 +602,17 @@ fun DashboardScreen(
                             fontWeight = FontWeight.Black,
                             letterSpacing = 1.2.sp
                         )
+                        Text(
+                            text = stringResource(R.string.no_ads_tagline),
+                            color = AdaptiveAccent,
+                            fontFamily = DisplayFontFamily,
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
-                    Text(
-                        text = stringResource(R.string.no_ads_tagline),
-                        color = AdaptiveAccent,
-                        fontFamily = DisplayFontFamily,
-                        fontSize = 9.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
                 }
 
                 Row(
@@ -574,26 +639,9 @@ fun DashboardScreen(
                         onClick = { viewModel.openOnboarding() }
                     )
 
-                    // Turbo Clean RAM Button with real result & spin animation
+                    // Turbo Clean RAM Button with real result & on-demand spin animation
                     IconButton(
-                        onClick = {
-                            if (!isBoosting) {
-                                isBoosting = true
-                                viewModel.recordBoostAction()
-                                coroutineScope.launch {
-                                    val optResult = viewModel.cleanBackgroundProcessesAndReturn()
-                                    delay(500)
-                                    isBoosting = false
-                                    boostFeedback = if (optResult.freedMemoryMb > 0) {
-                                        context.getString(R.string.memory_optimized_fmt, optResult.freedMemoryMb)
-                                    } else {
-                                        optResult.message
-                                    }
-                                    delay(3500)
-                                    boostFeedback = null
-                                }
-                            }
-                        },
+                        onClick = { triggerQuickBoost() },
                         modifier = Modifier
                             .testTag("turbo_boost_button")
                             .tvFocusHighlight(shape = CircleShape)
@@ -606,14 +654,7 @@ fun DashboardScreen(
                                 .border(1.dp, AccentPurple.copy(alpha = 0.65f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                imageVector = if (isBoosting) Icons.Default.Autorenew else Icons.Default.Bolt,
-                                contentDescription = stringResource(R.string.turbo_boost_cd),
-                                tint = if (isBoosting) Color.White else AdaptiveAccent,
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .rotate(if (isBoosting) boostRotation else 0f)
-                            )
+                            BoostActionIcon(isBoosting = isBoosting)
                         }
                     }
 
@@ -747,7 +788,8 @@ fun DashboardScreen(
                 hudSettings = hudSettings,
                 isBoosting = isBoosting,
                 onRunPingTest = { showPingDiagnostics = true },
-                onQuickBoost = { triggerQuickBoost() }
+                onQuickBoost = { triggerQuickBoost() },
+                modifier = Modifier.staggeredEntrance(0)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -762,25 +804,25 @@ fun DashboardScreen(
                         modifier = Modifier.weight(1.1f),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        performanceMetricsCard()
-                        actionButtonsGrid()
+                        Box(modifier = Modifier.staggeredEntrance(1)) { performanceMetricsCard() }
+                        Box(modifier = Modifier.staggeredEntrance(2)) { actionButtonsGrid() }
                     }
                     Column(
                         modifier = Modifier.weight(0.9f),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        reflexTrainerBanner()
-                        pingWaveform()
-                        performanceTrend()
+                        Box(modifier = Modifier.staggeredEntrance(1)) { reflexTrainerBanner() }
+                        Box(modifier = Modifier.staggeredEntrance(2)) { pingWaveform() }
+                        Box(modifier = Modifier.staggeredEntrance(3)) { performanceTrend() }
                     }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    performanceMetricsCard()
-                    actionButtonsGrid()
-                    pingWaveform()
-                    performanceTrend()
-                    reflexTrainerBanner()
+                    Box(modifier = Modifier.staggeredEntrance(1)) { performanceMetricsCard() }
+                    Box(modifier = Modifier.staggeredEntrance(2)) { actionButtonsGrid() }
+                    Box(modifier = Modifier.staggeredEntrance(3)) { pingWaveform() }
+                    Box(modifier = Modifier.staggeredEntrance(4)) { performanceTrend() }
+                    Box(modifier = Modifier.staggeredEntrance(5)) { reflexTrainerBanner() }
                 }
             }
 
@@ -1083,6 +1125,7 @@ fun DashboardScreen(
                         val isStarred = game.packageName in favoritePackages
                         Box(
                             modifier = Modifier
+                                .animateItem()
                                 .bounceClickScale()
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(HighDensityCard)
@@ -1204,6 +1247,37 @@ fun DashboardScreen(
     if (showPingDiagnostics) {
         NetworkPingDiagnosticsDialog(
             onDismiss = { showPingDiagnostics = false }
+        )
+    }
+}
+
+@Composable
+private fun BoostActionIcon(isBoosting: Boolean) {
+    if (isBoosting) {
+        val spinTransition = rememberInfiniteTransition(label = "boost_spin_active")
+        val rotation by spinTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(700, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "boost_spin_angle"
+        )
+        Icon(
+            imageVector = Icons.Default.Autorenew,
+            contentDescription = stringResource(R.string.turbo_boost_cd),
+            tint = Color.White,
+            modifier = Modifier
+                .size(20.dp)
+                .rotate(rotation)
+        )
+    } else {
+        Icon(
+            imageVector = Icons.Default.Bolt,
+            contentDescription = stringResource(R.string.turbo_boost_cd),
+            tint = AdaptiveAccent,
+            modifier = Modifier.size(20.dp)
         )
     }
 }

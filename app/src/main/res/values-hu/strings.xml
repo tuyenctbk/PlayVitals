@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Borravalós üveg</string>
     <string name="tip_jar_header">Tartsd a(z) %1$s-t ingyenesen és reklámmentesen</string>
-    <string name="tip_jar_subtitle">Ez az alkalmazás teljesen ingyenes és reklámmentes. A borravaló 100%% önkéntes, biztonságosan a Google Playen keresztül történik, és nem old fel extra funkciókat.</string>
+    <string name="tip_jar_subtitle">Ez az alkalmazás teljesen ingyenes és reklámmentes. A borravaló 100% önkéntes, biztonságosan a Google Playen keresztül történik, és nem old fel extra funkciókat.</string>
     <string name="tip_jar_tier_small_title">Kávé borravaló</string>
     <string name="tip_jar_tier_small_desc">Egy gyors köszönet</string>
     <string name="tip_jar_tier_medium_title">Ebéd borravaló</string>

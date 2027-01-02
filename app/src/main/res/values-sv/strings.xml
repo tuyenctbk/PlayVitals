@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">Dricksburk</string>
     <string name="tip_jar_header">Håll %1$s gratis och reklamfri</string>
-    <string name="tip_jar_subtitle">Denna app är helt gratis och reklamfri. Dricks är 100%% frivillig, behandlas säkert via Google Play och låser inte upp några extra funktioner.</string>
+    <string name="tip_jar_subtitle">Denna app är helt gratis och reklamfri. Dricks är 100% frivillig, behandlas säkert via Google Play och låser inte upp några extra funktioner.</string>
     <string name="tip_jar_tier_small_title">Kaffedricks</string>
     <string name="tip_jar_tier_small_desc">Ett snabbt tack</string>
     <string name="tip_jar_tier_medium_title">Lunchdricks</string>

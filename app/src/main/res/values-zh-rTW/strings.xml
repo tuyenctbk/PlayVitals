@@ -929,7 +929,7 @@
     <!-- Google Play Billing Tip Jar -->
     <string name="tip_jar_title">打賞罐</string>
     <string name="tip_jar_header">讓 %1$s 保持免費且無廣告</string>
-    <string name="tip_jar_subtitle">本應用程式完全免費且無廣告。打賞 100%% 自願，透過 Google Play 安全處理，且不會解鎖任何額外功能。</string>
+    <string name="tip_jar_subtitle">本應用程式完全免費且無廣告。打賞 100% 自願，透過 Google Play 安全處理，且不會解鎖任何額外功能。</string>
     <string name="tip_jar_tier_small_title">一杯咖啡</string>
     <string name="tip_jar_tier_small_desc">一份小小的感謝</string>
     <string name="tip_jar_tier_medium_title">一頓午餐</string>
